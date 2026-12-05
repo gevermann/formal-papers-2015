@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1509.06265"
+  description: "Lean 4 formalization of \"Exact Real Arithmetic with Perturbation Analysis and Proof of Correctness\" (arXiv:1509.06265)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact Real Arithmetic with Perturbation Analysis and Proof of Correctness"
+    authors:
+      - "Sarmen Keshishzadeh"
+      - "Jan Friso Groote"
+    id: "https://arxiv.org/abs/1509.06265"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1509.06265"
+    source_category: "arxiv"
+    arxiv: "1509.06265"
+    arxiv_version: "v1"
+    updated_date: "2026-06-04"
+    venue: "arXiv math.NA (2015)"
+    note: "source_tarball_sha256=c5b76dd85cb3eb037d466ef1f5e7e5829f119f3764835861e7aa75a296cf684f"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_1508_03843"
+  description: "Lean 4 formalization of \"The Gremlin Graph Traversal Machine and Language\" (arxiv:1508.03843)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Gremlin Graph Traversal Machine and Language"
+    authors:
+      - "Marko A. Rodriguez"
+    id: "arxiv:1508.03843"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1508.03843"
+    source_category: "arxiv"
+    arxiv: "1508.03843"
+    arxiv_version: "v1"
+    doi: "10.1145/2815072.2815073"
+    language: "en"
+    note: "arXiv open-access under CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

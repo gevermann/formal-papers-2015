@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1507.01448"
+  description: "Lean 4 formalization of \"Characterizations of Fuzzy Fated Filters of $R_0$-algebras Based on Fuzzy Points\" (arXiv:1507.01448)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Characterizations of Fuzzy Fated Filters of $R_0$-algebras Based on Fuzzy Points"
+    authors:
+      - "Young Bae Jun"
+      - "J. Kavikumar"
+      - "Muhmmad Akram"
+    id: "https://arxiv.org/abs/1507.01448"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1507.01448"
+    source_category: "arxiv"
+    arxiv: "1507.01448"
+    arxiv_version: "v1"
+    submitted_date: "2015-06-11"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

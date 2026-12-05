@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1506.04588"
+  description: "Lean 4 formalization of \"Splitting and successively solving augmented Lagrangian method for optimization with semicontinuous variables and cardinality constraint\" (arXiv:1506.04588)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Splitting and successively solving augmented Lagrangian method for optimization with semicontinuous variables and cardinality constraint"
+    authors:
+      - "Yanqin Bai"
+      - "Renli Liang"
+      - "Zhouwang Yang"
+    id: "https://arxiv.org/abs/1506.04588"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1506.04588"
+    source_category: "arxiv"
+    arxiv: "1506.04588"
+    arxiv_version: "v1"
+    venue: "arXiv math.OC (2015)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

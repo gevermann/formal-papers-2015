@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1511.00823"
+  description: "Lean 4 formalization of \"Genus Expanded Cut-and-Join operators and generalized Hurwtiz numbers\" (arXiv:1511.00823v5)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Genus Expanded Cut-and-Join operators and generalized Hurwtiz numbers"
+    authors:
+      - "Quan Zheng"
+    id: "https://arxiv.org/abs/1511.00823"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1511.00823"
+    source_category: "arxiv"
+    arxiv: "1511.00823"
+    arxiv_version: "v5"
+    submitted_date: "2015-11-03"
+    updated_date: "2022-11-21"
+    note: "source_tarball_sha256=ae39448bf947c22116e4d867e170d77ac75025e92fea90b042f5ed16989d56e3"
+
+classification:
+  arxiv:
+    - "math.SG"
+    - "math-ph"
+    - "math.MP"
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1503.03461"
+  description: "Lean 4 formalization of \"Skew polynomial rings over idempotent reflexive and abelian rings\" (arXiv:1503.03461v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Skew polynomial rings over idempotent reflexive and abelian rings"
+    authors:
+      - "Mohamed Louzari"
+    id: "https://arxiv.org/abs/1503.03461"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1503.03461"
+    source_category: "arxiv"
+    arxiv: "1503.03461"
+    arxiv_version: "v3"
+    submitted_date: "2015-03-11"
+    updated_date: "2017-11-16"
+    note: "source_tarball_sha256=c7482f39c3a0ad82f1c2c3d9f71b5ea8ce312f153514ecda8c6caf1ba295d162"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

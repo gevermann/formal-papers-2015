@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1512.00802"
+  description: "Lean 4 formalization of \"The steady states of coupled dynamical systems compose according to matrix arithmetic\" (arXiv:1512.00802v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The steady states of coupled dynamical systems compose according to matrix arithmetic"
+    authors:
+      - "David I. Spivak"
+    id: "https://arxiv.org/abs/1512.00802v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1512.00802v1"
+    source_category: "arxiv"
+    arxiv: "1512.00802"
+    arxiv_version: "v1"
+    submitted_date: "2015-12-02"
+    updated_date: "2016-02-23"
+    venue: "arXiv math.DS (2015)"
+    note: "Sole arXiv revision v1 (submitted 2015-12-02; arXiv OAI-PMH metadata record updated 2016-02-23)."
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "math.CT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

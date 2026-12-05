@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1503.05301"
+  description: "Lean 4 formalization of \"On Linear Recursive Sequences with Coefficients in Arithmetic-Geometric Progressions\" (arXiv:1503.05301v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Linear Recursive Sequences with Coefficients in Arithmetic-Geometric Progressions"
+    authors:
+      - "Jerico B. Bacani"
+      - "Julius Fergy T. Rabago"
+    id: "https://arxiv.org/abs/1503.05301"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1503.05301"
+    source_category: "arxiv"
+    arxiv: "1503.05301"
+    arxiv_version: "v1"
+    submitted_date: "2015-03-18"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

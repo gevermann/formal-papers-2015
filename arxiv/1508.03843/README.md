@@ -1,0 +1,61 @@
+# The Gremlin Graph Traversal Machine and Language (`arXiv:1508.03843`)
+
+Lean 4 formalization of Marko A. Rodriguez, *The Gremlin Graph Traversal Machine and Language* (`arXiv:1508.03843`, DOI `10.1145/2815072.2815073`, ACM DBPL 2015), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorems.
+
+## Source & Attribution
+
+- **Title**: *The Gremlin Graph Traversal Machine and Language*
+- **Author(s)**: Marko A. Rodriguez
+- **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
+- **Source**: https://arxiv.org/abs/1508.03843 (`arXiv:1508.03843`); DOI: https://doi.org/10.1145/2815072.2815073
+- **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Modules
+
+All declarations live in `namespace Papers.arxiv_1508_03843` and are re-exported by `Papers/arxiv_1508_03843.lean`:
+
+| Module | Paper Section(s) | Scope |
+| :--- | :--- | :--- |
+| `Papers.arxiv_1508_03843.Defs` | §2 (`main.tex:44-94`) | Property graphs, 6-tuple traversers, halting result multisets, core step classes (`map`, `flatMap`, `filter`, `sideEffect`, `branch`), and `flatMap` subsumption. |
+| `Papers.arxiv_1508_03843.Language` | §§3–4 (`main.tex:101-490`) | Navigation, branching, looping, path/simplePath, adjacency-matrix power semantics for `out()` and `groupCount()`, declarative `match()` order-independence, DSL compilation, and soundness of the 8 traversal optimization strategies. |
+| `Papers.arxiv_1508_03843.Distributed` | §5 (`main.tex:491-525`) | BSP distributed routing invariance, traverser bulking (`barrier`) semantics and state-space compression, and exact binomial analysis of the 20×20 lattice example. |
+| `Papers.arxiv_1508_03843.TuringComplete` | §6.1 (`main.tex:536-591`) | Minimal 8-step Gremlin instruction set, bi-infinite tape line graph, main Turing-completeness theorem (`gremlin_turing_complete`), bridges to `Cslib.Turing.SingleTapeTM`, Mathlib `Turing.TM0`, and `Nat.Partrec'`, and verification of the 3-state Busy Beaver traversal. |
+| `Papers.arxiv_1508_03843.Automata` | §6 (`main.tex:528-534`) | Automata-theoretic hierarchy of restricted Gremlin machines: regular-language characterization via Mathlib `DFA` and pushdown simulation via `Cslib.Automata.DPDA`. |
+| `Papers.arxiv_1508_03843.Universal` | §6.2 (`main.tex:593-637`) | Universal Gremlin Machine encoding both `Ψ` and `T` inside `G`, relational step execution via `PropertyGraph` primitives, tape-subgraph result extraction, lockstep universality (`ugm_is_universal`), and 3-state Busy Beaver witness. |
+| `Papers.arxiv_1508_03843.Parallel` | §6.3 (`main.tex:638-649`) | Multi-threaded Universal Gremlin Machines, `psiId`-indexed result isolation (`resultPsi`), single-step diamond commutation (`parallel_ugm_commute`), and interleaving-invariant co-located execution (`parallel_two_tm5_schedule_invariant`). |
+| `Papers.arxiv_1508_03843.Primordial` | §6.5 (`main.tex:654-660`) | Lossless injective encoding chain `MADG ↪ MDG ↪ DG ↪ UG` into Mathlib's `Digraph` and `SimpleGraph`. |
+
+## Formalized Results
+
+### Section 2: Property Graphs, Traversers, and Step Classes (`Defs.lean`)
+- **Property graph & mutation primitives (`main.tex:51-54, 325-329`)**: `PropertyGraph`, `GraphObj`, `PropertyGraph.vertexProp`, `PropertyGraph.edgeProp`, `PropertyGraph.setVertexProp`, `PropertyGraph.setEdgeProp`, `PropertyGraph.addVertex`, `PropertyGraph.addEdge`, `PropertyGraph.dropEdge`, `PropertyGraph.dropVertex`.
+- **6-tuple traverser & halting multiset (`main.tex:49, 75-94`)**: `Traverser` `(μ, ψ, Δ, β, ς, ι)` (using `bulk : ℕ+` and `0`-indexed `loops : ℕ` matching `main.tex:114, 179`), `IsHalted`, `resultMultiset`, `totalBulk`, `card_resultMultiset`, `totalBulk_pos_of_ne_nil`.
+- **Core step classes & `flatMap` subsumption (`main.tex:55-74`)**: `mapStep_eq_flatMap`, `filterStep_eq_flatMap`, `branchStep_eq_flatMap`, `sideEffectStep_eq_statefulFlatMap`, `length_mapStep`, `filterStep_subset`, `sideEffectStep_traversers`, `stepComp_assoc`.
+
+### Sections 3–4: Traversal Language, Matrix Semantics, Declarative `match()`, and Strategies (`Language.lean`)
+- **Looping & path semantics (`main.tex:179-260`)**: `repeatTimes_resets_loops`, `repeatEmitTimes_emits_self`, `simplePath_iff_nodup`.
+- **Adjacency-matrix power semantics (`main.tex:294-319`)**: `outStepBulk_eq_transpose_mulVec`, `iterate_outStepBulk_eq_pow_mulVec`, `groupCountCap_eq_sum_pow_mulVec`.
+- **Declarative `match()` order-independence (`main.tex:340-378`)**: `evalSchedule_iff_matchesClauses`, `match_order_independent`.
+- **DSL compilation (`main.tex:379-406`)**: `compileDsl`, `compileDsl_append`.
+- **Traversal optimization strategies (`main.tex:407-490`)**: category precedence chain (`strategyCategory_chain`) and soundness of `ConjunctionStrategy` (`conjunctionStrategy_and_sound`, `conjunctionStrategy_or_sound`, `conjunctionStrategy_or_and_sound`, `conjunctionStrategy_and_or_sound`), `IncidentToAdjacentStrategy` (`incidentToAdjacent_out_sound`, `incidentToAdjacent_both_sound`), `AdjacentToIncidentStrategy` (`adjacentToIncident_in_count_sound`, `adjacentToIncident_where_out_sound`, `adjacentToIncident_and_sound`), `IdentityRemovalStrategy` (`identityRemoval_sound`), `FilterRankingStrategy` (`filterRanking_comm_sound`, `filterRanking_order_dedup_sound`), `RangeByIsCountStrategy` (`rangeByIsCount_sound`, `rangeByIsCount_zero_sound`), `XGraphStepStrategy` (`xGraphStep_sound`), and `MatchPredicateStrategy` (`matchPredicate_hoist_has_sound`, `matchPredicate_fold_where_sound`).
+
+### Section 5: Distributed Execution, Bulking, and the 20×20 Lattice (`Distributed.lean`)
+- **BSP graph-computer routing equivalence (`main.tex:493-496`)**: `aggregatePartitions_routeToMachines`, `aggregatePartitions_bspRound`, `aggregatePartitions_bspRound_iterate`.
+- **Traverser equivalence and `barrier` bulking (`main.tex:502-518`)**: `traverserEquiv_equivalence`, `barrier_nodup_keys`, `weightedKeyMultiset_barrier`, `resultMultiset_barrier`, `totalBulk_barrier`, `barrier_idempotent`, `length_barrier_eq_card_keys`, `length_barrier_le_card`, `length_barrier_le_card_loc`, `resultMultiset_liftKeyStep_barrier`.
+- **20×20 lattice traversal (`main.tex:497-501`)**: `cellLattice_outStepBulk_eq_choose`, `cellLattice_times_two_mul_bottomRight`, `lattice20_bulk_exact`, and `vertexLattice20_times40_empty` (see `## Formalization Notes`).
+
+### Section 6: Computational Power, Universal, Parallel, and Primordial Machines (`TuringComplete.lean`, `Automata.lean`, `Universal.lean`, `Parallel.lean`, `Primordial.lean`)
+- **Main Theorem — Turing Completeness (Theorem, `main.tex:551-553`)**:
+  - `gremlin_turing_complete` and `gremlin_turing_complete_eval`: exact lockstep simulation of any 5-tuple Turing machine `M = (Q, F, Γ, Σ, δ)` by a minimal 8-step Gremlin traversal (`compileTM5 M`) over `tapeLineGraph`, preserving traverser-set cardinality `1` at every step (`compileTM5_step_sim`).
+  - Upstream bridges: `gremlin_simulates_singleTapeTM` (`Cslib.Turing.SingleTapeTM` via `CslibFrontier.Foundations.Data.BiTape` and `CslibFrontier.Computability.Machines.Turing.SingleTape.PostTuringMachine`), `gremlin_simulates_tm0` (Mathlib `Turing.TM0`), and `gremlin_computes_partrec` (all partial recursive functions `Nat.Partrec'` via Mathlib `Turing.PartrecToTM2` / `TM2to1` / `TM1to0`).
+  - **3-state Busy Beaver witness (`main.tex:571-591`)**: `busyBeaver3_gremlin_halts_in_13` verifies Rodriguez's exact Busy Beaver Gremlin traversal halts after 13 iterations in state `HALT` at vertex `2` with six `1`-cells on `[-2, 3]`.
+- **Automata hierarchy (`main.tex:528-534`)**: `gremlin_simulates_dfa` and `finiteStateGremlin_isRegular` (Mathlib `DFA`, `Language.IsRegular`), `gremlin_simulates_dpda` and `gremlin_recognizes_dcfl` (`Cslib.Automata.DPDA`, `Cslib.Language.IsDeterministicContextFree`).
+- **Universal Gremlin Machine (`main.tex:593-637`)**: `ugm_macroStep_simulates_tm5`, `ugmTapeResult_encodeTM5`, `ugm_is_universal`, and concrete Busy Beaver witness `ugm_simulates_busyBeaver3` (halting in `80 = 6 * 13 + 2` UGM steps with `Multiset.replicate 6 true`).
+- **Parallel Universal & `G`-encoded machines (`main.tex:638-649`)**: `parallel_ugm_commute`, `ugmStep_twoTM5_left`, `parallel_two_tm5_schedule_invariant`, and concrete witness `parallel_busyBeaver3_witness` (`Ψ¹²³` and `Ψ⁴⁵⁶`).
+- **Primordial encoding `MADG ↪ MDG ↪ DG ↪ UG` (`main.tex:654-660`)**: `madgToMdg_injective`, `mdgToDg_has_binary_chain`, `mdgToDg_injective` (Mathlib `Digraph`), `dgToUg_arrow_topology`, `dgToUg_injective` (Mathlib `SimpleGraph`), `madgToUg_injective`, and concrete witness `primordial_encoding_witness`.
+
+## Formalization Notes
+
+- **Section 5 (`main.tex:497-501`, `arXiv:1508.03843`) — `20 × 20` lattice vertex count vs. `times(40)` path length**: The paper describes a directed `20 × 20` lattice as having `|V| = 400` vertices while stating that `g.V(topLeft).repeat(out()).times(40)` produces `Nat.choose 40 20 = 137,846,528,820` traversers at the bottom-right vertex. On a `20 × 20`-vertex grid (`Fin 20 × Fin 20`, `|V| = 400`), the longest directed path has length `19 + 19 = 38`, so `times(40)` yields `0` traversers at every vertex (and `times(38)` yields `Nat.choose 38 19 = 35,345,263,800` at the bottom-right corner), as verified by `Papers.arxiv_1508_03843.vertexLattice20_times40_empty`. On a `20 × 20`-cell lattice (`Fin 21 × Fin 21`, `|V| = 441` vertices, i.e., `20` unit steps right and `20` unit steps down), `times(40)` produces exactly `Nat.choose 40 20 = 137,846,528,820` traversers at the bottom-right vertex, as proved in general by `Papers.arxiv_1508_03843.cellLattice_times_two_mul_bottomRight` and instantiated in `Papers.arxiv_1508_03843.lattice20_bulk_exact`.

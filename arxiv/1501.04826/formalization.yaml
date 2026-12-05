@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1501.04826"
+  description: "Lean 4 formalization of \"Relative Entailment Among Probabilistic Implications\" (arXiv:1501.04826)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Relative Entailment Among Probabilistic Implications"
+    authors:
+      - "Albert Atserias"
+      - "José L. Balcázar"
+      - "Marie Ely Piceno"
+    id: "https://arxiv.org/abs/1501.04826"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1501.04826"
+    source_category: "arxiv"
+    arxiv: "1501.04826"
+    arxiv_version: "v5"
+    submitted_date: "2015-01-20"
+    updated_date: "2019-02-05"
+    doi: "10.23638/LMCS-15(1:10)2019"
+    venue: "Logical Methods in Computer Science, Volume 15, Issue 1 (February 6, 2019) lmcs:3791"
+    note: "source_tarball_sha256=33339b7ee13a4dba460752adf6f9b07d666d319ad6484cc6b3b0b6cfdb0b9752"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.DB"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

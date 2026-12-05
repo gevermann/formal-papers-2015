@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1505.04714"
+  description: "Lean 4 formalization of \"Alan M. Turing: The Applications of Probability to Cryptography\" (arXiv:1505.04714)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Alan M. Turing: The Applications of Probability to Cryptography"
+    authors:
+      - "Ian Taylor"
+    id: "https://arxiv.org/abs/1505.04714"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-PDDC"
+    license_url: "https://creativecommons.org/licenses/publicdomain/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1505.04714"
+    source_category: "arxiv"
+    arxiv: "1505.04714"
+    arxiv_version: "v1"
+    submitted_date: "2015-05-18"
+    updated_date: "2015-05-26"
+
+classification:
+  arxiv:
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

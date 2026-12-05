@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_1501_05542"
+  description: "Lean 4 formalization of \"Mespotine-RLE-basic v0.9 - An overhead-reduced and improved Run-Length-Encoding Method\" (arXiv:1501.05542v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Mespotine-RLE-basic v0.9 - An overhead-reduced and improved Run-Length-Encoding Method"
+    authors:
+      - "Meo Mespotine"
+    id: "arxiv:1501.05542"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1501.05542"
+    source_category: "arxiv"
+    arxiv: "1501.05542"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv open-access (v1, submitted 2015-01-20) under CC-BY-3.0 (http://creativecommons.org/licenses/by/3.0/). Note: Section 5 of the preprint text mentions CC-BY-SA 3.0 Germany; arXiv metadata specifies CC-BY-3.0."
+
+classification:
+  arxiv:
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

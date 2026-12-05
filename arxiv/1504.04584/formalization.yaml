@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1504.04584"
+  description: "Lean 4 formalization of \"Diophantine Equations and Congruent Number Equation Solutions\" (arXiv:1504.04584)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Diophantine Equations and Congruent Number Equation Solutions"
+    authors:
+      - "Mamuka Meskhishvili"
+    id: "https://arxiv.org/abs/1504.04584"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1504.04584"
+    source_category: "arxiv"
+    arxiv: "1504.04584"
+    arxiv_version: "v1"
+    submitted_date: "2015-04-16"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor algebraic and domain refinements (tangent ordinate sign, rational scaling k, Eq. (9) denominator c, Eq. (28) exponent s^4, and non-degeneracy/ordering guards) are documented in README.md under Formalization Notes."
+
+review:
+  status: "agent-reviewed"

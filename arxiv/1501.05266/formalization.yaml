@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1501.05266"
+  description: "Lean 4 formalization of \"A Sum-of-Squares approach to the Stability and Control of Interconnected Systems using Vector Lyapunov Functions\" (arXiv:1501.05266v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Sum-of-Squares approach to the Stability and Control of Interconnected Systems using Vector Lyapunov Functions"
+    authors:
+      - "Soumya Kundu"
+      - "Marian Anghel"
+    id: "https://arxiv.org/abs/1501.05266v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-PDDC"
+    license_url: "https://creativecommons.org/licenses/publicdomain/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1501.05266v1"
+    source_category: "arxiv"
+    arxiv: "1501.05266"
+    arxiv_version: "v1"
+    submitted_date: "2015-01-21"
+    updated_date: "2015-01-21"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See ## Formalization Notes in Papers/arxiv_1501_05266/README.md (explicit sublevel compactness for Section III Eq. (12) and Section IV-A Lemma 1, positive dissipation margins for Putinar SOS Eqs. (16) and (20), and limit-sublevel convergence rather than origin Lyapunov stability for Lemma 1 Footnote 5)."
+
+review:
+  status: "agent-reviewed"

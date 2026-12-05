@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1506.03582"
+  description: "Lean 4 formalization of \"A continuous family of equilibria in ferromagnetic media are ground states\" (arXiv:1506.03582)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A continuous family of equilibria in ferromagnetic media are ground states"
+    authors:
+      - "Xifeng Su"
+      - "Rafael de la Llave"
+    id: "https://arxiv.org/abs/1506.03582"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1506.03582"
+    source_category: "arxiv"
+    arxiv: "1506.03582"
+    arxiv_version: "v1"
+    submitted_date: "2015-06-11"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.AP"
+    - "math.DS"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

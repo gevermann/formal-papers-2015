@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1505.07102"
+  description: "Lean 4 formalization of \"A new Lanczos type algorithm for system of linear equations\" (arXiv:1505.07102)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new Lanczos type algorithm for system of linear equations"
+    authors:
+      - "Muhammad Farooq"
+      - "Abdellah Salhi"
+    id: "https://arxiv.org/abs/1505.07102"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1505.07102"
+    source_category: "arxiv"
+    arxiv: "1505.07102"
+    arxiv_version: "v1"
+    submitted_date: "2015-05-26"
+    updated_date: "2026-06-04"
+    note: "source_tarball_sha256=1ffa1e0fc483c587e6b5cfb5e9ec03896215b6a74bed5ac1294e425819f1d2e0"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
