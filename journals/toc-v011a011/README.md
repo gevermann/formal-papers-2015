@@ -40,17 +40,16 @@ and Appendix A's Schur–Weyl, Cauchy, skew-Cauchy, and Pieri decompositions.
 | Section 2.2, eq. (2.2) | `Papers.toc_v011a011.equation_2_2_decomposition` | `RepTheory.lean` |
 | Lemma 3.1 (projection monotonicity) | `Papers.toc_v011a011.lemma_3_1_rank`, `lemma_3_1_borderRank` | `KoszulFlattening.lean` |
 | Factorization eq. (3.1) & injectivity of $\psi'_{n-1}$ (eq. 3.6) | `Papers.toc_v011a011.koszulFlattening_matrixMulTensor_factorization`, `psiProjMap_injective` | `MatrixMultiplication.lean` |
-| Lemma 4.2 (kernel module lower bound) | `Papers.toc_v011a011.lemma_4_2_psi`, `lemma_4_2`, `lemma_4_2_finrank_ker` | `KernelRep.lean` |
+| Lemma 4.2 (kernel module lower bound & $\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-equivariance) | `Papers.toc_v011a011.koszulFlattening_matrixMulTensor_isIntertwining`, `lemma_4_2_psi`, `lemma_4_2`, `lemma_4_2_finrank_ker` | `KernelRep.lean` |
 | Example 4.1 (exact kernel dim $72 l$ for $m = n = 3, p = 4$) | `Papers.toc_v011a011.example_4_1_ext4_decomp`, `example_4_1_dom_decomp`, `example_4_1_finrank_ker_psi4_eq_72`, `example_4_1_finrank_ker_eq_72_mul_l` | `Example41Decomp.lean`, `Example41.lean` |
 | Section 5: $\sigma_s(\mathrm{Seg}) \subseteq \mathrm{Sub}_s$ | `Papers.toc_v011a011.MemSubspaceVariety`, `hasBorderRankLe_memSubspaceVariety` | `LickteigReview.lean` |
-| Section 5: Lickteig's closed condition (eq. 5.1) | `Papers.toc_v011a011.lickteig_eq_5_1` | `LickteigReview.lean` |
+| Section 5: Lickteig's closed condition (eq. 5.1) | `Papers.toc_v011a011.lickteig_eq_5_1`, `lickteig_eq_5_1_symmetric` | `LickteigReview.lean` |
 | Appendix A.1 (Schur–Weyl, $S_{(d)} V \cong S^d V$, $S_{(1^d)} V \cong \Lambda^d V$) | `Papers.toc_v011a011.appendix_A1_schur_weyl`, `appendix_A1_symPower_equiv`, `appendix_A1_extPower_equiv` | `RepTheory.lean` |
 | Appendix A.2 (eqs. A.1–A.2, skew-Cauchy & Cauchy) | `Papers.toc_v011a011.appendix_A2_skew_cauchy`, `appendix_A2_sym_cauchy`, `appendix_A2_sym2_tprod`, `appendix_A2_ext2_tprod` | `RepTheory.lean` |
 | Appendix A.3 (Pieri rules for $V$, $S^d V$, $\Lambda^d V$) | `Papers.toc_v011a011.appendix_A3_pieri_std`, `appendix_A3_pieri_sym`, `appendix_A3_pieri_ext` | `RepTheory.lean` |
 
 ## Module Structure
 
-- [Papers/toc_v011a011.lean](Papers/toc_v011a011/): package entrypoint exporting all modules.
 - [Defs.lean](Papers/toc_v011a011/Defs.lean): tensor rank, coordinate-free weak/topological border rank, naive and
   Koszul flattenings, and bridges to `Cslib.Tensor` and `Cslib.Tensor.mm`.
 - [KoszulFlattening.lean](Papers/toc_v011a011/KoszulFlattening.lean): rank closedness, naive flattening bounds,
@@ -61,14 +60,17 @@ and Appendix A's Schur–Weyl, Cauchy, skew-Cauchy, and Pieri decompositions.
 - [RepTheory.lean](Papers/toc_v011a011/RepTheory.lean): dual Cauchy identity for Schur polynomials, two-factor
   unitarian trick for $\mathrm{GL}_m(\mathbb{C}) \times \mathrm{GL}_n(\mathbb{C})$, Appendix A,
   and Section 2.2 eq. (2.2).
+- [RepHelpers.lean](Papers/toc_v011a011/RepHelpers.lean): irreducibility of external tensor products,
+  bi-weight spaces, uniqueness of Weyl factors, and semisimple direct-sum decomposition helpers.
 - [KernelRep.lean](Papers/toc_v011a011/KernelRep.lean): $\mathrm{GL}_m(\mathbb{C}) \times \mathrm{GL}_n(\mathbb{C})$-
-  equivariance of $\psi_p$, target weight bound, and Lemma 4.2.
+  equivariance of $\psi_p$, $\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-equivariance
+  of $(M_{\langle m, n, l \rangle})_A^{\wedge p}$, target weight bound, and Lemma 4.2.
 - [Example41Decomp.lean](Papers/toc_v011a011/Example41Decomp.lean): Example 4.1 Weyl module shapes, dimensions, and
   irreducible decomposition of $\Lambda^4(M \otimes U)$ and $\Lambda^4(M \otimes U) \otimes U$.
 - [Example41.lean](Papers/toc_v011a011/Example41.lean): Example 4.1 exact kernel dimension $72 l$ and Lemma 4.2
   non-vacuity witness.
-- [LickteigReview.lean](Papers/toc_v011a011/LickteigReview.lean): Section 5 ($\mathrm{Sub}_s$ inclusion and eq. 5.1)
-  plus intended-domain joint non-vacuity witnesses.
+- [LickteigReview.lean](Papers/toc_v011a011/LickteigReview.lean): Section 5 ($\mathrm{Sub}_s$ inclusion,
+  eq. 5.1, and its three-factor symmetric form) plus intended-domain joint non-vacuity witnesses.
 
 ## Formalization Notes
 
@@ -80,10 +82,9 @@ and Appendix A's Schur–Weyl, Cauchy, skew-Cauchy, and Pieri decompositions.
   formula $\underline{\mathbf{R}}(M_{\langle \mathbf{m}, \mathbf{n}, \mathbf{l} \rangle}) \ge
   \frac{\mathbf{n}\mathbf{l}(\mathbf{n} + \mathbf{m} - 1)}{\mathbf{m}}$, which is formalized in
   `Papers.toc_v011a011.theorem_1_1` and `Papers.toc_v011a011.theorem_1_1_mul`.
-- **Lemma 4.2 equivariance scope**: In `KernelRep.lean`, `Papers.toc_v011a011.lemma_4_2_psi`
-  proves the $\mathrm{GL}_m(\mathbb{C}) \times \mathrm{GL}_n(\mathbb{C})$-equivariant injective
-  intertwining map into $\ker(\psi_p)$, while `Papers.toc_v011a011.lemma_4_2` states the existence
-  of a $\mathbb{C}$-linear injection into $\ker((M_{\langle m, n, l \rangle})_A^{\wedge p})$ (and
-  `Papers.toc_v011a011.lemma_4_2_finrank_ker` gives the corresponding kernel dimension lower bound)
-  rather than packaging the full $\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-
-  equivariance of the tensor-product transport.
+- **Section 5 / eq. (5.1) subspaces**: Equation (5.1) bounds
+  $\dim(T((A')^\perp \otimes B^* + A^* \otimes (B')^\perp))$, which depends only on $A' \subseteq A$
+  and $B' \subseteq B$; accordingly `Papers.toc_v011a011.lickteig_eq_5_1` quantifies only $A', B'$
+  under $s \le \min(\dim A, \dim B)$ (without an unused $C'$ or $s \le \dim C$). The simultaneous
+  three-subspace $(A', B', C')$ statement across all three cyclic flattenings (used in the
+  following paragraph of Section 5) is formalized in `Papers.toc_v011a011.lickteig_eq_5_1_symmetric`.

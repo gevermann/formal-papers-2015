@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.toc_v011a011.MatrixMultiplication
-public import Papers.toc_v011a011.RepTheory
+public import Papers.toc_v011a011.RepHelpers
 public import TauCeti.RepresentationTheory.ClassicalGroups.Standard
 public import TauCeti.RepresentationTheory.ClassicalGroups.WeylModule.Dimension
 import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -22,7 +22,6 @@ import Mathlib.LinearAlgebra.TensorProduct.Basis
 import TauCeti.LinearAlgebra.ExteriorPower.Basis
 import TauCeti.RepresentationTheory.ClassicalGroups.WeylModule.Irreducible
 import TauCeti.RepresentationTheory.ClassicalGroups.WeylModule.Weight.Basic
-import TauCeti.RepresentationTheory.Irreducible
 
 /-!
 # Representation-theoretic analysis of the Koszul kernel (Section 4)
@@ -36,14 +35,21 @@ Border Rank of Matrix Multiplication* (Theory of Computing, 2015,
 * `Papers.toc_v011a011.domRep`, `Papers.toc_v011a011.codRep`, and
   `Papers.toc_v011a011.psiRepMap`: the $\mathrm{GL}(M) \times \mathrm{GL}(U)$-equivariant
   Koszul map $\psi_p : \Lambda^p(M \otimes U) \otimes U \to M^* \otimes \Lambda^{p+1}(M \otimes U)$.
+* `Papers.toc_v011a011.koszulDomRep` and `Papers.toc_v011a011.koszulCodRep`: the
+  $\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-representations on the domain and
+  codomain of $(M_{\langle m, n, l \rangle})_A^{\wedge p}$.
 * `Papers.toc_v011a011.addFirstRowBox`, `addFirstRowPartition`, and `kernelPartitions`:
   the partitions $\pi = (m, \nu_1, \dots, \nu_{n-1}) \vdash p$ and $\pi + (1)$ indexing the
   kernel summands in Lemma 4.2.
 
 ## Main results
 
+* `Papers.toc_v011a011.koszulFlattening_matrixMulTensor_isIntertwining`:
+  $\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-equivariance of
+  $(M_{\langle m, n, l \rangle})_A^{\wedge p}$.
 * `Papers.toc_v011a011.lemma_4_2` and `Papers.toc_v011a011.lemma_4_2_finrank_ker`:
-  **Lemma 4.2**, showing that $\ker (M_{\langle m, n, l \rangle})_A^{\wedge p}$ contains
+  **Lemma 4.2**, showing that $\ker (M_{\langle m, n, l \rangle})_A^{\wedge p}$ contains a
+  $\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-equivariant copy of
   $\bigoplus_{\pi} S_{\pi'} M \otimes S_{\pi + (1)} U \otimes L$.
 -/
 
@@ -53,8 +59,6 @@ open scoped TensorProduct BigOperators DirectSum Matrix
 open TauCeti
 
 namespace Papers.toc_v011a011
-
-section RepHelpers
 
 private theorem tmul_ne_zero {V₁ V₂ : Type*} [AddCommGroup V₁] [Module ℂ V₁]
     [AddCommGroup V₂] [Module ℂ V₂] {v₁ : V₁} {v₂ : V₂} (h₁ : v₁ ≠ 0) (h₂ : v₂ ≠ 0) :
@@ -69,584 +73,6 @@ private theorem tmul_ne_zero {V₁ V₂ : Type*} [AddCommGroup V₁] [Module ℂ
       (fun _ _ _ ↦ by simp [mul_add]) (fun _ _ _ ↦ by simp [mul_left_comm])) (v₁ ⊗ₜ[ℂ] v₂) =
       f v₁ * g v₂ := rfl
   rw [h0, map_zero] at hval; exact mul_ne_zero hf hg hval.symm
-
-/-- The external tensor product of two finite-dimensional irreducible complex representations is
-irreducible. -/
-theorem isIrreducible_extTprod {G₁ G₂ V₁ V₂ : Type*} [Monoid G₁] [Monoid G₂]
-    [AddCommGroup V₁] [Module ℂ V₁] [FiniteDimensional ℂ V₁]
-    [AddCommGroup V₂] [Module ℂ V₂]
-    {ρ₁ : Representation ℂ G₁ V₁} {ρ₂ : Representation ℂ G₂ V₂}
-    (h₁ : ρ₁.IsIrreducible) (h₂ : ρ₂.IsIrreducible) :
-    (extTprod ρ₁ ρ₂).IsIrreducible := by
-  have : Nontrivial V₁ := h₁.nontrivial
-  have : Nontrivial V₂ := h₂.nontrivial
-  obtain ⟨v₁0, hv₁0⟩ := exists_ne (0 : V₁)
-  obtain ⟨v₂0, hv₂0⟩ := exists_ne (0 : V₂)
-  have : Nontrivial (V₁ ⊗[ℂ] V₂) :=
-    ⟨⟨v₁0 ⊗ₜ[ℂ] v₂0, 0, tmul_ne_zero hv₁0 hv₂0⟩⟩
-  refine ⟨fun P ↦ ?_⟩
-  by_cases hP : P = ⊥
-  · exact Or.inl hP
-  · right
-    obtain ⟨z, hzP, hz0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot fun h ↦
-      hP (Subrepresentation.toSubmodule_injective h)
-    have hP_left : ∀ g₁ : G₁, ∀ w ∈ P.toSubmodule, (ρ₁ g₁).rTensor V₂ w ∈ P.toSubmodule := by
-      intro g₁ w hw
-      have hact : extTprod ρ₁ ρ₂ (g₁, 1) w = (ρ₁ g₁).rTensor V₂ w := by
-        refine TensorProduct.inductionOn w (fun a b ↦ ?_) (fun x y hx hy ↦ by
-          rw [map_add, map_add, hx, hy])
-        simp
-      rw [← hact]
-      exact P.apply_mem_toSubmodule (g₁, 1) hw
-    obtain ⟨m, hm0, hmP⟩ :=
-      Representation.exists_ne_zero_forall_tmul_mem ρ₁ h₁ hP_left hzP hz0
-    let Q : Subrepresentation ρ₂ :=
-      { toSubmodule :=
-          { carrier := {w : V₂ | ∀ v₁ : V₁, v₁ ⊗ₜ[ℂ] w ∈ P.toSubmodule}
-            add_mem' := fun {w₁ w₂} hw₁ hw₂ v₁ ↦ by
-              rw [TensorProduct.tmul_add]; exact P.toSubmodule.add_mem (hw₁ v₁) (hw₂ v₁)
-            zero_mem' := fun v₁ ↦ by simp
-            smul_mem' := fun c w hw v₁ ↦ by
-              rw [TensorProduct.tmul_smul]; exact P.toSubmodule.smul_mem c (hw v₁) }
-        apply_mem_toSubmodule := fun g₂ w hw v₁ ↦ by
-          have hact : extTprod ρ₁ ρ₂ (1, g₂) (v₁ ⊗ₜ[ℂ] w) = v₁ ⊗ₜ[ℂ] ρ₂ g₂ w := by
-            simp
-          rw [← hact]
-          exact P.apply_mem_toSubmodule (1, g₂) (hw v₁) }
-    have hQ_ne : Q ≠ ⊥ := by
-      intro hQ
-      have hm_mem : m ∈ Q.toSubmodule := hmP
-      rw [hQ, Subrepresentation.toSubmodule_bot, Submodule.mem_bot] at hm_mem
-      exact hm0 hm_mem
-    have hQ_top : Q = ⊤ := (eq_bot_or_eq_top Q).resolve_left hQ_ne
-    refine Subrepresentation.toSubmodule_injective (eq_top_iff.mpr fun w _ ↦ ?_)
-    refine TensorProduct.inductionOn w (fun v₁ v₂ ↦ ?_)
-      (fun x y hx hy ↦ P.toSubmodule.add_mem hx hy)
-    have hv₂ : v₂ ∈ Q.toSubmodule := by rw [hQ_top]; trivial
-    exact hv₂ v₁
-
-/-- Bi-weight space of a `GL m ℂ × GL n ℂ`-representation for a pair of integer weights `(a, b)`. -/
-def biWeightSpace {m n : ℕ} {W : Type*} [AddCommMonoid W] [Module ℂ W]
-    (ρ : Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) W)
-    (a : Fin m → ℤ) (b : Fin n → ℤ) : Submodule ℂ W where
-  carrier := {w | (∀ s : Fin m → ℂˣ, ρ (diagGL s, 1) w = ((weightChar ℂ a s : ℂˣ) : ℂ) • w) ∧
-    (∀ t : Fin n → ℂˣ, ρ (1, diagGL t) w = ((weightChar ℂ b t : ℂˣ) : ℂ) • w)}
-  add_mem' := fun ⟨u1, u2⟩ ⟨v1, v2⟩ ↦ ⟨fun s ↦ by rw [LinearMap.map_add, u1 s, v1 s, smul_add],
-    fun t ↦ by rw [LinearMap.map_add, u2 t, v2 t, smul_add]⟩
-  zero_mem' := ⟨fun _ ↦ by rw [LinearMap.map_zero, smul_zero],
-    fun _ ↦ by rw [LinearMap.map_zero, smul_zero]⟩
-  smul_mem' := fun _ _ ⟨hw1, hw2⟩ ↦ ⟨fun s ↦ by rw [LinearMap.map_smul, hw1 s, smul_comm],
-    fun t ↦ by rw [LinearMap.map_smul, hw2 t, smul_comm]⟩
-
-/-- Membership in `biWeightSpace ρ a b`. -/
-theorem mem_biWeightSpace_iff {m n : ℕ} {W : Type*} [AddCommMonoid W] [Module ℂ W]
-    (ρ : Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) W) (a : Fin m → ℤ) (b : Fin n → ℤ) (w : W) :
-    w ∈ biWeightSpace ρ a b ↔
-      (∀ s : Fin m → ℂˣ, ρ (diagGL s, 1) w = ((weightChar ℂ a s : ℂˣ) : ℂ) • w) ∧
-      (∀ t : Fin n → ℂˣ, ρ (1, diagGL t) w = ((weightChar ℂ b t : ℂˣ) : ℂ) • w) :=
-  Iff.rfl
-
-/-- An intertwining map of `GL m ℂ × GL n ℂ`-representations preserves bi-weight spaces. -/
-theorem map_biWeightSpace_le {m n : ℕ} {V W : Type*} [AddCommMonoid V] [Module ℂ V]
-    [AddCommMonoid W] [Module ℂ W]
-    {ρ : Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) V}
-    {σ : Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) W}
-    (f : Representation.IntertwiningMap ρ σ) (a : Fin m → ℤ) (b : Fin n → ℤ) :
-    (biWeightSpace ρ a b).map f.toLinearMap ≤ biWeightSpace σ a b := by
-  rintro _ ⟨v, hv, rfl⟩
-  rw [SetLike.mem_coe, mem_biWeightSpace_iff] at hv
-  refine ⟨fun s ↦ ?_, fun t ↦ ?_⟩
-  · have h := LinearMap.congr_fun (f.isIntertwining' (diagGL s, 1)) v
-    change f.toLinearMap (ρ (diagGL s, 1) v) = σ (diagGL s, 1) (f.toLinearMap v) at h
-    rw [← h, hv.1 s, LinearMap.map_smul]
-  · have h := LinearMap.congr_fun (f.isIntertwining' (1, diagGL t)) v
-    change f.toLinearMap (ρ (1, diagGL t) v) = σ (1, diagGL t) (f.toLinearMap v) at h
-    rw [← h, hv.2 t, LinearMap.map_smul]
-
-/-- An equivalence of `GL m ℂ × GL n ℂ`-representations matches bi-weight spaces. -/
-theorem equiv_map_biWeightSpace {m n : ℕ} {V W : Type*} [AddCommMonoid V] [Module ℂ V]
-    [AddCommMonoid W] [Module ℂ W]
-    {ρ : Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) V}
-    {σ : Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) W}
-    (e : ρ.Equiv σ) (a : Fin m → ℤ) (b : Fin n → ℤ) :
-    (biWeightSpace ρ a b).map e.toLinearEquiv.toLinearMap = biWeightSpace σ a b :=
-  le_antisymm (map_biWeightSpace_le e.toIntertwiningMap a b) fun w hw ↦
-    ⟨e.symm w, map_biWeightSpace_le e.symm.toIntertwiningMap a b ⟨w, hw, rfl⟩,
-      e.apply_symm_apply w⟩
-
-private theorem tensor_eq_zero_of_forall_lid_rTensor_eq_zero {V₁ V₂ : Type*}
-    [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂]
-    (z : V₁ ⊗[ℂ] V₂)
-    (h : ∀ f : Module.Dual ℂ V₁, TensorProduct.lid ℂ V₂ (f.rTensor V₂ z) = 0) : z = 0 := by
-  let b₁ := Module.Basis.ofVectorSpace ℂ V₁
-  let b₂ := Module.Basis.ofVectorSpace ℂ V₂
-  apply (b₁.tensorProduct b₂).repr.injective
-  rw [map_zero]; ext ⟨i, j⟩
-  have hcoord : ∀ w : V₁ ⊗[ℂ] V₂, (b₁.tensorProduct b₂).repr w (i, j) =
-      b₂.repr (TensorProduct.lid ℂ V₂ ((b₁.coord i).rTensor V₂ w)) j := fun w ↦
-    TensorProduct.inductionOn w
-      (fun a v ↦ by simp [Module.Basis.tensorProduct_repr_tmul_apply, mul_comm])
-      (fun x y hx hy ↦ by simp [map_add, hx, hy])
-  rw [hcoord, h (b₁.coord i), map_zero, Finsupp.zero_apply, Finsupp.zero_apply]
-
-/-- The `GL m ℂ` weights of `extTprod ρ₁ ρ₂` (for nontrivial `V₂`) are precisely the weights of
-`ρ₁`. -/
-private theorem weightSpace_extTprod_inl_eq_bot_iff {m n : ℕ} {V₁ V₂ : Type*}
-    [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂] [Nontrivial V₂]
-    (ρ₁ : Representation ℂ (GL (Fin m) ℂ) V₁) (ρ₂ : Representation ℂ (GL (Fin n) ℂ) V₂)
-    (l : Fin m → ℤ) :
-    weightSpace ((extTprod ρ₁ ρ₂).comp (MonoidHom.inl (GL (Fin m) ℂ) (GL (Fin n) ℂ))) l = ⊥ ↔
-      weightSpace ρ₁ l = ⊥ := by
-  constructor
-  · intro h
-    rw [Submodule.eq_bot_iff]
-    intro v hv
-    obtain ⟨w, hw⟩ := exists_ne (0 : V₂)
-    have hmem : v ⊗ₜ[ℂ] w ∈
-        weightSpace ((extTprod ρ₁ ρ₂).comp (MonoidHom.inl (GL (Fin m) ℂ) (GL (Fin n) ℂ))) l := by
-      rw [mem_weightSpace_iff]
-      intro s
-      simp [apply_of_mem_weightSpace hv s, ← TensorProduct.smul_tmul']
-    rw [h, Submodule.mem_bot] at hmem
-    by_contra hv0
-    exact tmul_ne_zero hv0 hw hmem
-  · intro h
-    rw [Submodule.eq_bot_iff]
-    intro z hz
-    by_contra hz0
-    -- Contract the right factor with `g : Dual ℂ V₂` to get a nonzero vector in `V₁`.
-    have hex : ∃ g : Module.Dual ℂ V₂, TensorProduct.rid ℂ V₁ (g.lTensor V₁ z) ≠ 0 := by
-      by_contra! H
-      have hcomm : (TensorProduct.comm ℂ V₁ V₂) z = 0 :=
-        tensor_eq_zero_of_forall_lid_rTensor_eq_zero _ fun g ↦ by
-          have hmatch : TensorProduct.lid ℂ V₁ (g.rTensor V₁ ((TensorProduct.comm ℂ V₁ V₂) z)) =
-              TensorProduct.rid ℂ V₁ (g.lTensor V₁ z) := by
-            refine TensorProduct.inductionOn z (fun a b ↦ by simp)
-              (fun x y hx hy ↦ by simp [map_add, hx, hy])
-          rw [hmatch]
-          exact H g
-      exact hz0 (by have := congrArg (TensorProduct.comm ℂ V₁ V₂).symm hcomm; simpa using this)
-    obtain ⟨g, hg⟩ := hex
-    have hmem : TensorProduct.rid ℂ V₁ (g.lTensor V₁ z) ∈ weightSpace ρ₁ l := by
-      rw [mem_weightSpace_iff]
-      intro s
-      have hcomm_s : ∀ w : V₁ ⊗[ℂ] V₂,
-          ρ₁ (diagGL s) (TensorProduct.rid ℂ V₁ (g.lTensor V₁ w)) =
-            TensorProduct.rid ℂ V₁ (g.lTensor V₁ (extTprod ρ₁ ρ₂ (diagGL s, 1) w)) := by
-        intro w
-        refine TensorProduct.inductionOn w (fun a b ↦ by simp)
-          (fun x y hx hy ↦ by simp [map_add, hx, hy])
-      have hzs : extTprod ρ₁ ρ₂ (diagGL s, 1) z = ((weightChar ℂ l s : ℂˣ) : ℂ) • z :=
-        apply_of_mem_weightSpace hz s
-      rw [hcomm_s, hzs, map_smul, map_smul]
-    rw [h, Submodule.mem_bot] at hmem
-    exact hg hmem
-
-/-- The `GL n ℂ` weights of `extTprod ρ₁ ρ₂` (for nontrivial `V₁`) are precisely the weights of
-`ρ₂`. -/
-private theorem weightSpace_extTprod_inr_eq_bot_iff {m n : ℕ} {V₁ V₂ : Type*}
-    [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂] [Nontrivial V₁]
-    (ρ₁ : Representation ℂ (GL (Fin m) ℂ) V₁) (ρ₂ : Representation ℂ (GL (Fin n) ℂ) V₂)
-    (l : Fin n → ℤ) :
-    weightSpace ((extTprod ρ₁ ρ₂).comp (MonoidHom.inr (GL (Fin m) ℂ) (GL (Fin n) ℂ))) l = ⊥ ↔
-      weightSpace ρ₂ l = ⊥ := by
-  constructor
-  · intro h
-    rw [Submodule.eq_bot_iff]
-    intro w hw
-    obtain ⟨v, hv⟩ := exists_ne (0 : V₁)
-    have hmem : v ⊗ₜ[ℂ] w ∈
-        weightSpace ((extTprod ρ₁ ρ₂).comp (MonoidHom.inr (GL (Fin m) ℂ) (GL (Fin n) ℂ))) l := by
-      rw [mem_weightSpace_iff]
-      intro t
-      simp [apply_of_mem_weightSpace hw t, TensorProduct.tmul_smul]
-    rw [h, Submodule.mem_bot] at hmem
-    by_contra hw0
-    exact tmul_ne_zero hv hw0 hmem
-  · intro h
-    rw [Submodule.eq_bot_iff]
-    intro z hz
-    by_contra hz0
-    have hex : ∃ f : Module.Dual ℂ V₁, TensorProduct.lid ℂ V₂ (f.rTensor V₂ z) ≠ 0 := by
-      by_contra! H
-      exact hz0 (tensor_eq_zero_of_forall_lid_rTensor_eq_zero z H)
-    obtain ⟨f, hf⟩ := hex
-    have hmem : TensorProduct.lid ℂ V₂ (f.rTensor V₂ z) ∈ weightSpace ρ₂ l := by
-      rw [mem_weightSpace_iff]
-      intro t
-      have hcomm_t : ∀ w : V₁ ⊗[ℂ] V₂,
-          ρ₂ (diagGL t) (TensorProduct.lid ℂ V₂ (f.rTensor V₂ w)) =
-            TensorProduct.lid ℂ V₂ (f.rTensor V₂ (extTprod ρ₁ ρ₂ (1, diagGL t) w)) := by
-        intro w
-        refine TensorProduct.inductionOn w (fun a b ↦ by simp)
-          (fun x y hx hy ↦ by simp [map_add, hx, hy])
-      have hzt : extTprod ρ₁ ρ₂ (1, diagGL t) z = ((weightChar ℂ l t : ℂˣ) : ℂ) • z :=
-        apply_of_mem_weightSpace hz t
-      rw [hcomm_t, hzt, map_smul, map_smul]
-    rw [h, Submodule.mem_bot] at hmem
-    exact hf hmem
-
-/-- Two nonzero external tensor products of Weyl modules `S_{ν₁} M ⊗ S_{μ₁} U` and
-`S_{ν₂} M ⊗ S_{μ₂} U` are equivalent only if `ν₁ = ν₂` and `μ₁ = μ₂`. -/
-theorem eq_of_equiv_extTprod_weylRepOfShape {m n : ℕ} {ν₁ ν₂ μ₁ μ₂ : YoungDiagram}
-    (hν₁ : ν₁.colLen 0 ≤ m) (hμ₁ : μ₁.colLen 0 ≤ n)
-    (hν₂ : ν₂.colLen 0 ≤ m) (hμ₂ : μ₂.colLen 0 ≤ n)
-    (e : (extTprod (weylRepOfShape ℂ m ν₁) (weylRepOfShape ℂ n μ₁)).Equiv
-      (extTprod (weylRepOfShape ℂ m ν₂) (weylRepOfShape ℂ n μ₂))) :
-    ν₁ = ν₂ ∧ μ₁ = μ₂ := by
-  have : Nontrivial (weylModuleOfShape ℂ m ν₁).toSubmodule :=
-    ((isIrreducible_weylRepOfShape_iff ν₁).mpr hν₁).nontrivial
-  have : Nontrivial (weylModuleOfShape ℂ n μ₁).toSubmodule :=
-    ((isIrreducible_weylRepOfShape_iff μ₁).mpr hμ₁).nontrivial
-  have : Nontrivial (weylModuleOfShape ℂ m ν₂).toSubmodule :=
-    ((isIrreducible_weylRepOfShape_iff ν₂).mpr hν₂).nontrivial
-  have : Nontrivial (weylModuleOfShape ℂ n μ₂).toSubmodule :=
-    ((isIrreducible_weylRepOfShape_iff μ₂).mpr hμ₂).nontrivial
-  let ρ₁L : Representation ℂ (GL (Fin m) ℂ) _ :=
-    (extTprod (weylRepOfShape ℂ m ν₁) (weylRepOfShape ℂ n μ₁)).comp
-      (MonoidHom.inl (GL (Fin m) ℂ) (GL (Fin n) ℂ))
-  let ρ₂L : Representation ℂ (GL (Fin m) ℂ) _ :=
-    (extTprod (weylRepOfShape ℂ m ν₂) (weylRepOfShape ℂ n μ₂)).comp
-      (MonoidHom.inl (GL (Fin m) ℂ) (GL (Fin n) ℂ))
-  let ρ₁R : Representation ℂ (GL (Fin n) ℂ) _ :=
-    (extTprod (weylRepOfShape ℂ m ν₁) (weylRepOfShape ℂ n μ₁)).comp
-      (MonoidHom.inr (GL (Fin m) ℂ) (GL (Fin n) ℂ))
-  let ρ₂R : Representation ℂ (GL (Fin n) ℂ) _ :=
-    (extTprod (weylRepOfShape ℂ m ν₂) (weylRepOfShape ℂ n μ₂)).comp
-      (MonoidHom.inr (GL (Fin m) ℂ) (GL (Fin n) ℂ))
-  let eL : ρ₁L.Equiv ρ₂L :=
-    Representation.Equiv.mk e.toLinearEquiv fun g ↦ e.isIntertwining' (g, 1)
-  let eR : ρ₁R.Equiv ρ₂R :=
-    Representation.Equiv.mk e.toLinearEquiv fun g ↦ e.isIntertwining' (1, g)
-  have hwtL : (weightOfShape m ν₁).1 = (weightOfShape m ν₂).1 :=
-    eL.eq_of_forall_sum_filter_lt_le
-      ((weightSpace_extTprod_inl_eq_bot_iff _ _ _).not.mpr
-        (weightSpace_weylRepOfShape_weightOfShape_ne_bot hν₁))
-      (fun l hl ↦ sum_le_sum_weightOfShape_of_weightSpace_weylRepOfShape_ne_bot
-        ((weightSpace_extTprod_inl_eq_bot_iff _ _ _).not.mp hl))
-      ((weightSpace_extTprod_inl_eq_bot_iff _ _ _).not.mpr
-        (weightSpace_weylRepOfShape_weightOfShape_ne_bot hν₂))
-      (fun l hl ↦ sum_le_sum_weightOfShape_of_weightSpace_weylRepOfShape_ne_bot
-        ((weightSpace_extTprod_inl_eq_bot_iff _ _ _).not.mp hl))
-  have hwtR : (weightOfShape n μ₁).1 = (weightOfShape n μ₂).1 :=
-    eR.eq_of_forall_sum_filter_lt_le
-      ((weightSpace_extTprod_inr_eq_bot_iff _ _ _).not.mpr
-        (weightSpace_weylRepOfShape_weightOfShape_ne_bot hμ₁))
-      (fun l hl ↦ sum_le_sum_weightOfShape_of_weightSpace_weylRepOfShape_ne_bot
-        ((weightSpace_extTprod_inr_eq_bot_iff _ _ _).not.mp hl))
-      ((weightSpace_extTprod_inr_eq_bot_iff _ _ _).not.mpr
-        (weightSpace_weylRepOfShape_weightOfShape_ne_bot hμ₂))
-      (fun l hl ↦ sum_le_sum_weightOfShape_of_weightSpace_weylRepOfShape_ne_bot
-        ((weightSpace_extTprod_inr_eq_bot_iff _ _ _).not.mp hl))
-  constructor
-  · have hrow : ∀ i, ν₁.rowLen i = ν₂.rowLen i := fun i ↦ by
-      by_cases hi : i < m
-      · have h := congrFun hwtL ⟨i, hi⟩
-        simp only [weightOfShape_apply] at h
-        exact Int.ofNat.inj h
-      · have h1 : ν₁.rowLen i = 0 := Nat.eq_zero_of_not_pos fun hpos ↦
-          hi (lt_of_lt_of_le (YoungDiagram.mem_iff_lt_colLen.mp
-            (YoungDiagram.mem_iff_lt_rowLen.mpr hpos)) hν₁)
-        have h2 : ν₂.rowLen i = 0 := Nat.eq_zero_of_not_pos fun hpos ↦
-          hi (lt_of_lt_of_le (YoungDiagram.mem_iff_lt_colLen.mp
-            (YoungDiagram.mem_iff_lt_rowLen.mpr hpos)) hν₂)
-        rw [h1, h2]
-    refine YoungDiagram.ext (Finset.ext fun ⟨i, j⟩ ↦ ?_)
-    rw [YoungDiagram.mem_cells, YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen,
-      YoungDiagram.mem_iff_lt_rowLen, hrow i]
-  · have hrow : ∀ i, μ₁.rowLen i = μ₂.rowLen i := fun i ↦ by
-      by_cases hi : i < n
-      · have h := congrFun hwtR ⟨i, hi⟩
-        simp only [weightOfShape_apply] at h
-        exact Int.ofNat.inj h
-      · have h1 : μ₁.rowLen i = 0 := Nat.eq_zero_of_not_pos fun hpos ↦
-          hi (lt_of_lt_of_le (YoungDiagram.mem_iff_lt_colLen.mp
-            (YoungDiagram.mem_iff_lt_rowLen.mpr hpos)) hμ₁)
-        have h2 : μ₂.rowLen i = 0 := Nat.eq_zero_of_not_pos fun hpos ↦
-          hi (lt_of_lt_of_le (YoungDiagram.mem_iff_lt_colLen.mp
-            (YoungDiagram.mem_iff_lt_rowLen.mpr hpos)) hμ₂)
-        rw [h1, h2]
-    refine YoungDiagram.ext (Finset.ext fun ⟨i, j⟩ ↦ ?_)
-    rw [YoungDiagram.mem_cells, YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen,
-      YoungDiagram.mem_iff_lt_rowLen, hrow i]
-
-/-- A subrepresentation of a finite semisimple direct sum of pairwise non-isomorphic finite-
-dimensional irreducibles is the direct sum of the summands it contains. -/
-theorem subrep_eq_iSup_of_pairwise_not_equiv {G ι : Type*} [Monoid G] [Finite ι] [DecidableEq ι]
-    {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module ℂ (V i)]
-    [∀ i, FiniteDimensional ℂ (V i)]
-    {τ : ∀ i, Representation ℂ G (V i)}
-    (hirr : ∀ i, (τ i).IsIrreducible)
-    (hneq : ∀ i j, i ≠ j → IsEmpty ((τ i).Equiv (τ j)))
-    (hss : (Representation.directSum τ).IsSemisimpleRepresentation)
-    (K : Subrepresentation (Representation.directSum τ)) :
-    K.toSubmodule =
-      ⨆ (i : ι) (_ : ∀ v : V i, DirectSum.lof ℂ ι V i v ∈ K.toSubmodule),
-        LinearMap.range (DirectSum.lof ℂ ι V i) := by
-  classical
-  let _ : Fintype ι := Fintype.ofFinite ι
-  have hinv : ∀ g : G,
-      (⨆ (i : ι) (_ : ∀ v : V i, DirectSum.lof ℂ ι V i v ∈ K.toSubmodule),
-        LinearMap.range (DirectSum.lof ℂ ι V i)).map (Representation.directSum τ g) ≤
-      ⨆ (i : ι) (_ : ∀ v : V i, DirectSum.lof ℂ ι V i v ∈ K.toSubmodule),
-        LinearMap.range (DirectSum.lof ℂ ι V i) := by
-    intro g
-    simp only [Submodule.map_iSup]
-    refine iSup₂_le fun i hiS ↦ ?_
-    rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
-    refine Submodule.mem_iSup_of_mem i (Submodule.mem_iSup_of_mem hiS ⟨τ i g v, ?_⟩)
-    ext j
-    by_cases hj : j = i
-    · subst hj; simp
-    · simp
-  let K₀ : Subrepresentation (Representation.directSum τ) :=
-    { toSubmodule := ⨆ (i : ι) (_ : ∀ v : V i, DirectSum.lof ℂ ι V i v ∈ K.toSubmodule),
-        LinearMap.range (DirectSum.lof ℂ ι V i)
-      apply_mem_toSubmodule := fun g w hw ↦ hinv g ⟨w, hw, rfl⟩ }
-  have hle : K₀ ≤ K := by
-    change K₀.toSubmodule ≤ K.toSubmodule
-    refine iSup₂_le fun i hiS ↦ ?_
-    rintro _ ⟨v, rfl⟩
-    exact hiS v
-  -- If `K₀ < K`, semisimplicity gives a nonzero subrepresentation `C ≤ K` disjoint from `K₀`,
-  -- hence an irreducible subrepresentation `W ≤ K` disjoint from `K₀`.
-  suffices hge : K ≤ K₀ from le_antisymm hge hle
-  by_contra hnot
-  obtain ⟨K₀', hK₀'⟩ := hss.exists_isCompl K₀
-  let C : Subrepresentation (Representation.directSum τ) := K ⊓ K₀'
-  have hC_ne : C ≠ ⊥ := by
-    intro hC
-    apply hnot
-    intro x hx
-    have htop : x ∈ (K₀ ⊔ K₀').toSubmodule := by rw [hK₀'.sup_eq_top]; trivial
-    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp htop
-    have hzK : z ∈ K.toSubmodule := by
-      have : z = (y + z) - y := by abel
-      rw [this]
-      exact K.toSubmodule.sub_mem hx (hle hy)
-    have hzC : z ∈ C.toSubmodule := ⟨hzK, hz⟩
-    rw [hC, Subrepresentation.toSubmodule_bot, Submodule.mem_bot] at hzC
-    simpa [hzC] using hy
-  obtain ⟨W, hWC, hWatom⟩ := Representation.exists_isAtom_le hC_ne
-  have hWirr : W.toRepresentation.IsIrreducible :=
-    Representation.isIrreducible_toRepresentation_of_isAtom hWatom
-  have hWne : W ≠ ⊥ := hWatom.1
-  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot fun h ↦
-    hWne (Subrepresentation.toSubmodule_injective h)
-  -- Some coordinate `j` of `w` is nonzero.
-  have hex_j : ∃ j : ι, w j ≠ 0 := by
-    by_contra! H
-    exact hw0 (DFinsupp.ext H)
-  obtain ⟨j, hjw⟩ := hex_j
-  -- Define the `j`-th projection `π_j : W → τ j`.
-  let proj (i : ι) : Representation.IntertwiningMap W.toRepresentation (τ i) :=
-    ((DirectSum.component ℂ ι V i).comp W.toSubmodule.subtype).intertwiningMap_of_isIntertwiningMap
-      W.toRepresentation (τ i) fun g ⟨x, hx⟩ ↦ rfl
-  -- Any nonzero intertwining map between irreducibles is an equivalence.
-  have equiv_of_ne_zero : ∀ (i : ι) (f : Representation.IntertwiningMap W.toRepresentation (τ i)),
-      (∃ x, f x ≠ 0) → Nonempty (W.toRepresentation.Equiv (τ i)) := by
-    intro i f ⟨x₀, hx₀⟩
-    let kerSub : Subrepresentation W.toRepresentation :=
-      { toSubmodule := LinearMap.ker f.toLinearMap
-        apply_mem_toSubmodule := fun g v hv ↦ by
-          rw [LinearMap.mem_ker] at hv ⊢
-          have h := LinearMap.congr_fun (f.isIntertwining' g) v
-          simp only [LinearMap.comp_apply] at h
-          rw [h, hv, map_zero] }
-    have hker : kerSub = ⊥ := (eq_bot_or_eq_top kerSub).resolve_right fun htop ↦ by
-      have : x₀ ∈ kerSub.toSubmodule := by rw [htop]; trivial
-      exact hx₀ this
-    let ranSub : Subrepresentation (τ i) :=
-      { toSubmodule := LinearMap.range f.toLinearMap
-        apply_mem_toSubmodule := fun g _ hv ↦ by
-          obtain ⟨v, rfl⟩ := hv
-          exact ⟨W.toRepresentation g v, LinearMap.congr_fun (f.isIntertwining' g) v⟩ }
-    have hran : ranSub = ⊤ := (eq_bot_or_eq_top ranSub).resolve_left fun hbot ↦ by
-      have : f x₀ ∈ ranSub.toSubmodule := ⟨x₀, rfl⟩
-      rw [hbot, Subrepresentation.toSubmodule_bot, Submodule.mem_bot] at this
-      exact hx₀ this
-    have hinj : Function.Injective f.toLinearMap :=
-      LinearMap.ker_eq_bot.mp (congrArg Subrepresentation.toSubmodule hker)
-    have hsurj : Function.Surjective f.toLinearMap :=
-      LinearMap.range_eq_top.mp (congrArg Subrepresentation.toSubmodule hran)
-    exact ⟨Representation.Equiv.mk (LinearEquiv.ofBijective f.toLinearMap ⟨hinj, hsurj⟩)
-      fun g ↦ f.isIntertwining' g⟩
-  obtain ⟨ej⟩ := equiv_of_ne_zero j (proj j) ⟨⟨w, hwW⟩, hjw⟩
-  -- For `i ≠ j`, `proj i` MUST vanish, otherwise `τ j ≃ W ≃ τ i`.
-  have hproj_zero : ∀ i : ι, i ≠ j → ∀ x : W.toSubmodule, (x : ⨁ k, V k) i = 0 := by
-    intro i hij x
-    by_contra hxi
-    obtain ⟨ei⟩ := equiv_of_ne_zero i (proj i) ⟨x, hxi⟩
-    exact (hneq j i hij.symm).elim (ej.symm.trans ei)
-  -- Therefore `W.toSubmodule ≤ range (DirectSum.lof j)`.
-  have hW_le_j : W.toSubmodule ≤ LinearMap.range (DirectSum.lof ℂ ι V j) := by
-    intro x hx
-    refine ⟨x j, ?_⟩
-    ext i
-    by_cases hi : i = j
-    · subst hi; simp
-    · rw [DirectSum.lof_eq_of, DirectSum.of_eq_of_ne _ _ _ hi, hproj_zero i hi ⟨x, hx⟩]
-  -- Since `proj j` is surjective, `range (DirectSum.lof j) ≤ W.toSubmodule` too!
-  have hj_in_S : ∀ v : V j, DirectSum.lof ℂ ι V j v ∈ K.toSubmodule := fun v ↦ by
-    have hsurj : Function.Surjective (proj j) := by
-      have hne : ∃ x, proj j x ≠ 0 := ⟨⟨w, hwW⟩, hjw⟩
-      let ranSub : Subrepresentation (τ j) :=
-        { toSubmodule := LinearMap.range (proj j).toLinearMap
-          apply_mem_toSubmodule := fun g _ hv ↦ by
-            obtain ⟨x, rfl⟩ := hv
-            exact ⟨W.toRepresentation g x, LinearMap.congr_fun ((proj j).isIntertwining' g) x⟩ }
-      have hran : ranSub = ⊤ := (eq_bot_or_eq_top ranSub).resolve_left fun hbot ↦ by
-        obtain ⟨x, hx⟩ := hne
-        have : proj j x ∈ ranSub.toSubmodule := ⟨x, rfl⟩
-        rw [hbot, Subrepresentation.toSubmodule_bot, Submodule.mem_bot] at this
-        exact hx this
-      exact LinearMap.range_eq_top.mp (congrArg Subrepresentation.toSubmodule hran)
-    obtain ⟨⟨x, hxW⟩, hxv⟩ := hsurj v
-    have hxeq : DirectSum.lof ℂ ι V j v = x := by
-      ext i
-      by_cases hi : i = j
-      · subst hi
-        rw [DirectSum.lof_eq_of, DirectSum.of_eq_same]
-        exact hxv.symm
-      · rw [DirectSum.lof_eq_of, DirectSum.of_eq_of_ne _ _ _ hi, hproj_zero i hi ⟨x, hxW⟩]
-    rw [hxeq]
-    exact (hWC.trans inf_le_left) hxW
-  -- Contradiction: `w ∈ W ≤ K₀` and `w ∈ W ≤ C ≤ K₀'`, so `w = 0`.
-  have hwK₀ : w ∈ K₀.toSubmodule := by
-    have ⟨v, hv⟩ := hW_le_j hwW
-    rw [← hv]
-    exact Submodule.mem_iSup_of_mem j (Submodule.mem_iSup_of_mem hj_in_S ⟨v, rfl⟩)
-  have hwK₀' : w ∈ K₀'.toSubmodule := (hWC.trans inf_le_right) hwW
-  have hw_bot : w ∈ (K₀ ⊓ K₀').toSubmodule := ⟨hwK₀, hwK₀'⟩
-  rw [hK₀'.inf_eq_bot, Subrepresentation.toSubmodule_bot, Submodule.mem_bot] at hw_bot
-  exact hw0 hw_bot
-
-/-- A multivariate complex polynomial vanishing on all tuples of nonzero complex numbers is zero. -/
-private theorem mvPolynomial_eq_zero_of_forall_eval_units {n : ℕ} (p : MvPolynomial (Fin n) ℂ)
-    (hp : ∀ t : Fin n → ℂˣ, MvPolynomial.eval (fun i ↦ (t i : ℂ)) p = 0) :
-    p = 0 := by
-  let q : MvPolynomial (Fin n) ℂ := p * ∏ i : Fin n, MvPolynomial.X i
-  have hq0 : q = 0 := MvPolynomial.funext fun x ↦ by
-    by_cases hx : ∃ i : Fin n, x i = 0
-    · obtain ⟨i, hi⟩ := hx
-      simp only [q, map_mul, map_prod, map_zero, MvPolynomial.eval_X,
-        Finset.prod_eq_zero (Finset.mem_univ i) hi, mul_zero]
-    · push Not at hx
-      let t : Fin n → ℂˣ := fun i ↦ Units.mk0 (x i) (hx i)
-      have hxt : (fun i ↦ (t i : ℂ)) = x := funext fun i ↦ rfl
-      simp [q, ← hxt, hp t]
-  have hprod_ne : (∏ i : Fin n, MvPolynomial.X i : MvPolynomial (Fin n) ℂ) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr fun i _ ↦ MvPolynomial.X_ne_zero i
-  exact (mul_eq_zero.mp hq0).resolve_right hprod_ne
-
-/-- **Weight-space dimension of a Weyl module**: for a Young diagram `μ` and a nonnegative weight
-`c : Fin n → ℕ` with `∑ i, c i = μ.card`, the `c`-weight space of `weylRepOfShape ℂ n μ` has
-dimension equal to the number of bounded semistandard Young tableaux of shape `μ` and weight `c`. -/
-theorem finrank_weightSpace_weylRepOfShape (n : ℕ) (μ : YoungDiagram) (c : Fin n → ℕ)
-    (hc : ∑ i, c i = μ.card) :
-    Module.finrank ℂ
-        (weightSpace (W := (weylModuleOfShape ℂ n μ).toSubmodule)
-          (weylRepOfShape ℂ n μ) (fun i ↦ (c i : ℤ))) =
-      Nat.card {T : BoundedSSYT n μ // ⇑(BoundedSSYT.weight T) = c} := by
-  classical
-  let W := (weylModuleOfShape ℂ n μ).toSubmodule
-  let ρ := weylRepOfShape ℂ n μ
-  let A : Finset (Fin n → ℕ) := Finset.piAntidiag Finset.univ μ.card
-  let toInt : (Fin n → ℕ) → (Fin n → ℤ) := fun d i ↦ (d i : ℤ)
-  have htoInt_inj : Function.Injective toInt := fun d₁ d₂ h ↦
-    funext fun i ↦ Int.ofNat.inj (congrFun h i)
-  -- Every nonzero weight space has weight in `toInt '' A`.
-  have hsupp : ∀ l : Fin n → ℤ, weightSpace (W := W) ρ l ≠ ⊥ → ∃ d ∈ A, toInt d = l := by
-    intro l hl
-    obtain ⟨hnn, hsum⟩ := nonneg_and_sum_eq_of_weightSpace_weylRepOfShape_ne_bot hl
-    refine ⟨fun i ↦ (l i).toNat, Finset.mem_piAntidiag.mpr ⟨?_, fun _ _ ↦ Finset.mem_univ _⟩, ?_⟩
-    · have h1 : (∑ i, ((l i).toNat : ℤ)) = μ.card := by
-        rw [← hsum]
-        refine Finset.sum_congr rfl fun i _ ↦ Int.toNat_of_nonneg (hnn i)
-      exact Int.ofNat.inj (by simpa [Nat.cast_sum] using h1)
-    · funext i; exact Int.toNat_of_nonneg (hnn i)
-  -- Express `ρ.character (diagGL t)` as the sum of `finrank (W_d) * ∏ i, (t i)^(d i)`.
-  let fam : A → Submodule ℂ W := fun d ↦ weightSpace (W := W) ρ (toInt d.1)
-  have hinternal : DirectSum.IsInternal fam := by
-    rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
-    have hfull := isInternal_weightSpace_weylRepOfShape ℂ n μ
-    rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top] at hfull
-    refine ⟨hfull.1.comp (f := fun d : A ↦ toInt d.1)
-      (fun d₁ d₂ h ↦ Subtype.ext (htoInt_inj h)), ?_⟩
-    rw [← hfull.2]
-    refine le_antisymm (iSup_le fun d ↦ le_iSup (fun l ↦ weightSpace (W := W) ρ l) (toInt d.1))
-      (iSup_le fun l ↦ ?_)
-    by_cases hl : weightSpace (W := W) ρ l = ⊥
-    · rw [hl]; exact bot_le
-    · obtain ⟨d, hdA, rfl⟩ := hsupp l hl
-      exact le_iSup fam ⟨d, hdA⟩
-  let e : (⨁ d : A, fam d) ≃ₗ[ℂ] W := LinearEquiv.ofBijective (DirectSum.coeLinearMap fam) hinternal
-  let ePi : (∀ d : A, fam d) ≃ₗ[ℂ] W := (DirectSum.linearEquivFunOnFintype ℂ A _).symm.trans e
-  have hchar_eq : ∀ t : Fin n → ℂˣ,
-      ρ.character (diagGL t) =
-        ∑ d ∈ A, (Module.finrank ℂ (weightSpace (W := W) ρ (toInt d)) : ℂ) *
-          ∏ i : Fin n, (t i : ℂ) ^ (d i) := by
-    intro t
-    rw [Representation.character, ← LinearMap.trace_conj' (ρ (diagGL t)) ePi.symm]
-    have hconj' : (ePi.symm.toLinearMap ∘ₗ ρ (diagGL t) ∘ₗ ePi.toLinearMap) =
-        LinearMap.piMap (fun d : A ↦ ((weightChar ℂ (toInt d.1) t : ℂˣ) : ℂ) •
-          (LinearMap.id : fam d →ₗ[ℂ] fam d)) := by
-      apply LinearMap.ext
-      intro f
-      apply ePi.injective
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
-      have hePi_apply : ∀ h : ∀ d : A, fam d, ePi h = ∑ d : A, (h d : W) := fun h ↦ by
-        change DirectSum.coeLinearMap fam ((DirectSum.linearEquivFunOnFintype ℂ A _).symm h) = _
-        conv_lhs =>
-          rw [← DirectSum.sum_univ_of ((DirectSum.linearEquivFunOnFintype ℂ A _).symm h)]
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun d _ ↦ ?_
-        rw [DirectSum.coeLinearMap_of]
-        exact congrArg Subtype.val
-          (congrFun ((DirectSum.linearEquivFunOnFintype ℂ A _).apply_symm_apply h) d)
-      rw [hePi_apply, hePi_apply, map_sum]
-      refine Finset.sum_congr rfl fun d _ ↦ ?_
-      simpa [LinearMap.coe_piMap, Pi.map_apply] using apply_of_mem_weightSpace (f d).2 t
-    change LinearMap.trace ℂ _ (ePi.symm.toLinearMap ∘ₗ ρ (diagGL t) ∘ₗ ePi.toLinearMap) = _
-    rw [hconj', LinearMap.trace_piMap]
-    rw [← Finset.sum_coe_sort A]
-    refine Finset.sum_congr rfl fun d _ ↦ ?_
-    rw [map_smul, LinearMap.trace_id, smul_eq_mul, mul_comm]
-    congr 1
-    simp [weightChar_apply, torusCharacter_def, toInt]
-  -- Compare as polynomials in `MvPolynomial (Fin n) ℂ`.
-  let P : MvPolynomial (Fin n) ℂ :=
-    ∑ d ∈ A, MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm d)
-      (Module.finrank ℂ (weightSpace (W := W) ρ (toInt d)) : ℂ)
-  have hP_eq : P = TauCeti.diagramSchurPoly n ℂ μ := by
-    rw [← sub_eq_zero]
-    refine mvPolynomial_eq_zero_of_forall_eval_units _ fun t ↦ ?_
-    rw [map_sub, sub_eq_zero, ← char_weylRepOfShape_diagonal_eq_eval_diagramSchurPoly, hchar_eq]
-    simp only [P, map_sum, MvPolynomial.eval_monomial,
-      Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _)]
-    rfl
-  have hcA : c ∈ A := Finset.mem_piAntidiag.mpr ⟨hc, fun _ _ ↦ Finset.mem_univ _⟩
-  have hcoeff := congrArg (fun q : MvPolynomial (Fin n) ℂ ↦
-    q.coeff (Finsupp.equivFunOnFinite.symm c)) hP_eq
-  have hlhs : P.coeff (Finsupp.equivFunOnFinite.symm c) =
-      (Module.finrank ℂ (weightSpace (W := W) ρ (toInt c)) : ℂ) := by
-    simp only [P, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
-    rw [Finset.sum_eq_single c _ (fun h ↦ (h hcA).elim)]
-    · simp
-    · intro d _ hdc
-      have hne : Finsupp.equivFunOnFinite.symm d ≠ Finsupp.equivFunOnFinite.symm c := fun h ↦
-        hdc (Finsupp.equivFunOnFinite.symm.injective h)
-      simp [hne]
-  have hrhs : (TauCeti.diagramSchurPoly n ℂ μ).coeff (Finsupp.equivFunOnFinite.symm c) =
-      (Nat.card {T : BoundedSSYT n μ // ⇑(BoundedSSYT.weight T) = c} : ℂ) := by
-    rw [TauCeti.coeff_diagramSchurPoly, ← BoundedSSYT.card_weight_eq]
-    congr 1
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun T ↦ by
-      rw [← DFunLike.coe_fn_eq]; rfl)
-  rw [hlhs, hrhs] at hcoeff
-  exact Nat.cast_injective hcoeff
-
-end RepHelpers
 
 section PsiRepAndLemma42
 
@@ -1437,8 +863,578 @@ theorem lemma_4_2_psi (m n p : ℕ) :
     fun _ _ hxy ↦ hincl_inj (e.symm.injective (congrArg Subtype.val hxy)),
     fun g ↦ LinearMap.congr_fun (hraw_inter g)⟩
 
+/-- Conjugate a representation `ρ` along a linear equivalence `e : V ≃ₗ[ℂ] W`. -/
+noncomputable def conjRep {G V W : Type*} [Monoid G] [AddCommMonoid V] [Module ℂ V]
+    [AddCommMonoid W] [Module ℂ W] (e : V ≃ₗ[ℂ] W) (ρ : Representation ℂ G V) :
+    Representation ℂ G W where
+  toFun g := e.toLinearMap.comp ((ρ g).comp e.symm.toLinearMap)
+  map_one' := by ext x; simp
+  map_mul' g₁ g₂ := by ext x; simp
+
+@[simp]
+theorem conjRep_apply {G V W : Type*} [Monoid G] [AddCommMonoid V] [Module ℂ V]
+    [AddCommMonoid W] [Module ℂ W] (e : V ≃ₗ[ℂ] W) (ρ : Representation ℂ G V)
+    (g : G) (x : W) :
+    conjRep e ρ g x = e (ρ g (e.symm x)) := by
+  simp [conjRep]
+
+/-- Coordinate equivalence `(Fin n → ℂ)* ⊗ (Fin l → ℂ)* ≃ (Fin n × Fin l → ℂ)` for
+`B = U* ⊗ L*`. -/
+noncomputable def bDualEquiv (n l : ℕ) :
+    (Module.Dual ℂ (Fin n → ℂ) ⊗[ℂ] Module.Dual ℂ (Fin l → ℂ)) ≃ₗ[ℂ]
+      (Fin n × Fin l → ℂ) :=
+  (TensorProduct.congr (Pi.basisFun ℂ (Fin n)).dualBasis.equivFun
+    (Pi.basisFun ℂ (Fin l)).dualBasis.equivFun).trans (muEquiv n l)
+
+/-- Coordinate equivalence `(Fin n × Fin l → ℂ)* ≃ (Fin n → ℂ) ⊗ (Fin l → ℂ)` for
+`B* ≃ U ⊗ L`. -/
+noncomputable def bStarEquiv (n l : ℕ) :
+    Module.Dual ℂ (Fin n × Fin l → ℂ) ≃ₗ[ℂ] ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)) :=
+  (Module.Basis.dualBasis (Pi.basisFun ℂ (Fin n × Fin l))).equivFun.trans
+    ((Pi.basisFun ℂ (Fin n)).tensorProduct (Pi.basisFun ℂ (Fin l))).equivFun.symm
+
+/-- Coordinate equivalence `(Fin m → ℂ)* ⊗ (Fin l → ℂ) ≃ (Fin m × Fin l → ℂ)` for
+`C = M* ⊗ L`. -/
+noncomputable def cDualEquiv (m l : ℕ) :
+    (Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) ≃ₗ[ℂ] (Fin m × Fin l → ℂ) :=
+  (TensorProduct.congr (Pi.basisFun ℂ (Fin m)).dualBasis.equivFun
+    (LinearEquiv.refl ℂ (Fin l → ℂ))).trans (muEquiv m l)
+
+/-- Natural `GL(M) × GL(U)`-representation on `A = M ⊗ U ≃ (Fin m × Fin n → ℂ)`. -/
+noncomputable def repA (m n : ℕ) :
+    Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) (Fin m × Fin n → ℂ) :=
+  conjRep (muEquiv m n) (extTprod (stdRep ℂ m) (stdRep ℂ n))
+
+/-- Natural `GL(U) × GL(L)`-representation on `B = U* ⊗ L* ≃ (Fin n × Fin l → ℂ)`. -/
+noncomputable def repB (n l : ℕ) :
+    Representation ℂ (GL (Fin n) ℂ × GL (Fin l) ℂ) (Fin n × Fin l → ℂ) :=
+  conjRep (bDualEquiv n l) (extTprod (stdDualRep ℂ n) (stdDualRep ℂ l))
+
+/-- Natural `GL(M) × GL(L)`-representation on `C = M* ⊗ L ≃ (Fin m × Fin l → ℂ)`. -/
+noncomputable def repC (m l : ℕ) :
+    Representation ℂ (GL (Fin m) ℂ × GL (Fin l) ℂ) (Fin m × Fin l → ℂ) :=
+  conjRep (cDualEquiv m l) (extTprod (stdDualRep ℂ m) (stdRep ℂ l))
+
+private def projMU (m n l : ℕ) :
+    (GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ) →* (GL (Fin m) ℂ × GL (Fin n) ℂ) where
+  toFun g := (g.1, g.2.1)
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+private def projUL (m n l : ℕ) :
+    (GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ) →* (GL (Fin n) ℂ × GL (Fin l) ℂ) :=
+  MonoidHom.snd _ _
+
+private def projML (m n l : ℕ) :
+    (GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ) →* (GL (Fin m) ℂ × GL (Fin l) ℂ) where
+  toFun g := (g.1, g.2.2)
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+private def assocProdHom (m n l : ℕ) :
+    (GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ) →*
+      ((GL (Fin m) ℂ × GL (Fin n) ℂ) × GL (Fin l) ℂ) where
+  toFun g := ((g.1, g.2.1), g.2.2)
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+/-- Natural `GL(M) × GL(U) × GL(L)`-representation on the domain `B* ⊗ ⋀^p A` of
+`(M_{\langle m, n, l \rangle})_A^{\wedge p}`. -/
+noncomputable def koszulDomRep (m n l p : ℕ) :
+    Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ)
+      (Module.Dual ℂ (Fin n × Fin l → ℂ) ⊗[ℂ] ⋀[ℂ]^p (Fin m × Fin n → ℂ)) :=
+  Representation.tprod
+    ((repB n l).dual.comp (projUL m n l) : Representation ℂ _ _)
+    (Representation.exteriorPower ((repA m n).comp (projMU m n l)) p)
+
+/-- Natural `GL(M) × GL(U) × GL(L)`-representation on the codomain `⋀^{p+1} A ⊗ C` of
+`(M_{\langle m, n, l \rangle})_A^{\wedge p}`. -/
+noncomputable def koszulCodRep (m n l p : ℕ) :
+    Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ)
+      (⋀[ℂ]^(p + 1) (Fin m × Fin n → ℂ) ⊗[ℂ] (Fin m × Fin l → ℂ)) :=
+  Representation.tprod
+    (Representation.exteriorPower ((repA m n).comp (projMU m n l)) (p + 1))
+    ((repC m l).comp (projML m n l) : Representation ℂ _ _)
+
+private theorem bStarEquiv_isIntertwining (n l : ℕ) :
+    (repB n l).dual.IsIntertwiningMap (extTprod (stdRep ℂ n) (stdRep ℂ l)) (bStarEquiv n l) := by
+  refine ⟨fun ⟨gU, gL⟩ β ↦ ?_⟩
+  let b := Pi.basisFun ℂ (Fin n × Fin l)
+  let bn := Pi.basisFun ℂ (Fin n)
+  let bl := Pi.basisFun ℂ (Fin l)
+  have hcoord : ∀ (α : Module.Dual ℂ (Fin n × Fin l → ℂ)) (q : Fin n × Fin l),
+      b.dualBasis.equivFun α q = α (b q) := fun α q ↦ by
+    rw [Module.Basis.equivFun_apply, Module.Basis.dualBasis_repr]
+  have hsingle : ∀ (q : Fin n × Fin l),
+      b q = bDualEquiv n l (bn.dualBasis q.1 ⊗ₜ[ℂ] bl.dualBasis q.2) := fun ⟨j', k'⟩ ↦ by
+    ext ⟨r, s⟩
+    have h1 : bn.dualBasis.equivFun (bn.dualBasis j') = Pi.single j' (1 : ℂ) := by
+      ext x
+      simp [Module.Basis.equivFun_apply, Module.Basis.dualBasis_repr,
+        Pi.single_apply, Finsupp.single_apply, eq_comm]
+    have h2 : bl.dualBasis.equivFun (bl.dualBasis k') = Pi.single k' (1 : ℂ) := by
+      ext y
+      simp [Module.Basis.equivFun_apply, Module.Basis.dualBasis_repr,
+        Pi.single_apply, Finsupp.single_apply, eq_comm]
+    rw [bDualEquiv, LinearEquiv.trans_apply, TensorProduct.congr_tmul, h1, h2, muEquiv_tmul]
+    simp only [b, Pi.basisFun_apply, Pi.single_apply, Prod.mk.injEq]
+    by_cases hj : r = j' <;> by_cases hk : s = k' <;> simp [hj, hk]
+  have hbDual_apply : ∀ (α : Module.Dual ℂ (Fin n → ℂ)) (γ : Module.Dual ℂ (Fin l → ℂ))
+      (q : Fin n × Fin l), bDualEquiv n l (α ⊗ₜ[ℂ] γ) q = α (bn q.1) * γ (bl q.2) :=
+    fun α γ ⟨j, k⟩ ↦ by
+      have hα : bn.dualBasis.equivFun α j = α (bn j) := by
+        rw [Module.Basis.equivFun_apply, Module.Basis.dualBasis_repr]
+      have hγ : bl.dualBasis.equivFun γ k = γ (bl k) := by
+        rw [Module.Basis.equivFun_apply, Module.Basis.dualBasis_repr]
+      rw [bDualEquiv, LinearEquiv.trans_apply, TensorProduct.congr_tmul, muEquiv_tmul, hα, hγ]
+  have hdual_eval : ∀ {d : ℕ} (g : GL (Fin d) ℂ) (i j : Fin d),
+      stdDualRep ℂ d g⁻¹ ((Pi.basisFun ℂ (Fin d)).dualBasis i) (Pi.basisFun ℂ (Fin d) j) =
+        (g : Matrix (Fin d) (Fin d) ℂ) i j := fun {d} g i j ↦ by
+    rw [stdDualRep_apply, Module.Dual.transpose_apply, inv_inv]
+    have hmul : ((g : Matrix (Fin d) (Fin d) ℂ) *ᵥ Pi.basisFun ℂ (Fin d) j) =
+        fun r ↦ (g : Matrix (Fin d) (Fin d) ℂ) r j := by
+      ext r; simp [Matrix.mulVec, dotProduct, Pi.basisFun_apply, Pi.single_apply]
+    change (Pi.basisFun ℂ (Fin d)).dualBasis i
+      ((g : Matrix (Fin d) (Fin d) ℂ) *ᵥ Pi.basisFun ℂ (Fin d) j) = _
+    rw [hmul, Module.Basis.dualBasis_apply]
+    rfl
+  suffices hlin : (bStarEquiv n l).toLinearMap.comp ((repB n l).dual (gU, gL)) =
+      (extTprod (stdRep ℂ n) (stdRep ℂ l) (gU, gL)).comp (bStarEquiv n l).toLinearMap from
+    LinearMap.congr_fun hlin β
+  apply b.dualBasis.ext
+  rintro ⟨j, k⟩
+  apply (muEquiv n l).injective
+  ext ⟨j', k'⟩
+  have hmu_bStar : ∀ α : Module.Dual ℂ (Fin n × Fin l → ℂ),
+      muEquiv n l (bStarEquiv n l α) = b.dualBasis.equivFun α := fun α ↦
+    (bn.tensorProduct bl).equivFun.apply_symm_apply (b.dualBasis.equivFun α)
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
+  rw [hmu_bStar, hcoord]
+  change (b.dualBasis (j, k)) (repB n l (gU, gL)⁻¹ (b (j', k'))) =
+    muEquiv n l (extTprod (stdRep ℂ n) (stdRep ℂ l) (gU, gL)
+      (bStarEquiv n l (b.dualBasis (j, k)))) (j', k')
+  rw [hsingle (j', k')]
+  simp only [repB, conjRep_apply, LinearEquiv.symm_apply_apply, extTprod_apply_tmul, Prod.inv_mk]
+  rw [Module.Basis.dualBasis_apply, Pi.basisFun_repr, hbDual_apply, hdual_eval, hdual_eval]
+  have hb_jk : bStarEquiv n l (b.dualBasis (j, k)) = bn j ⊗ₜ[ℂ] bl k := by
+    apply (muEquiv n l).injective
+    rw [hmu_bStar]
+    ext ⟨r, s⟩
+    rw [hcoord, Module.Basis.dualBasis_apply, Module.Basis.repr_self, Finsupp.single_apply,
+      muEquiv_tmul]
+    simp only [bn, bl, Pi.basisFun_apply, Pi.single_apply, Prod.mk.injEq]
+    by_cases hj : r = j <;> by_cases hk : s = k <;> simp [hj, hk]
+  rw [hb_jk, extTprod_apply_tmul, muEquiv_tmul]
+  simp [bn, bl, Matrix.mulVec, dotProduct, Pi.basisFun_apply, Pi.single_apply]
+
+private noncomputable def extMuEquiv (m n k : ℕ) :
+    ⋀[ℂ]^k ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ≃ₗ[ℂ] ⋀[ℂ]^k (Fin m × Fin n → ℂ) :=
+  LinearEquiv.ofLinearMap
+    (exteriorPower.map k (muEquiv m n).toLinearMap)
+    (exteriorPower.map k (muEquiv m n).symm.toLinearMap)
+    (by rw [← exteriorPower.map_comp]; simp)
+    (by rw [← exteriorPower.map_comp]; simp)
+
+private noncomputable def kerDomEquiv (m n l p : ℕ) :
+    (Module.Dual ℂ (Fin n × Fin l → ℂ) ⊗[ℂ] ⋀[ℂ]^p (Fin m × Fin n → ℂ)) ≃ₗ[ℂ]
+      ((⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin l → ℂ)) :=
+  ((TensorProduct.congr (bStarEquiv n l) (extMuEquiv m n p).symm).trans
+    (TensorProduct.comm ℂ _ _)).trans (TensorProduct.assoc ℂ _ _ _).symm
+
+private noncomputable def kerCodEquiv (m n l p : ℕ) :
+    (⋀[ℂ]^(p + 1) (Fin m × Fin n → ℂ) ⊗[ℂ] (Fin m × Fin l → ℂ)) ≃ₗ[ℂ]
+      ((Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] ⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ))) ⊗[ℂ]
+        (Fin l → ℂ)) :=
+  (TensorProduct.congr (extMuEquiv m n (p + 1)).symm (cDualEquiv m l).symm).trans
+    ((TensorProduct.assoc ℂ _ _ _).symm.trans
+      (TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _)))
+
+private theorem kerDomEquiv_isIntertwining (m n l p : ℕ) :
+    (koszulDomRep m n l p).IsIntertwiningMap
+      ((extTprod (domRep m n p) (stdRep ℂ l)).comp (assocProdHom m n l))
+      (kerDomEquiv m n l p) := by
+  refine ⟨fun ⟨gM, gU, gL⟩ v ↦ ?_⟩
+  suffices hlin : (kerDomEquiv m n l p).toLinearMap.comp (koszulDomRep m n l p (gM, gU, gL)) =
+      (extTprod (domRep m n p) (stdRep ℂ l) ((gM, gU), gL)).comp
+        (kerDomEquiv m n l p).toLinearMap from
+    LinearMap.congr_fun hlin v
+  apply TensorProduct.ext'
+  intro β ω
+  have hb : bStarEquiv n l ((repB n l).dual (gU, gL) β) =
+      extTprod (stdRep ℂ n) (stdRep ℂ l) (gU, gL) (bStarEquiv n l β) :=
+    (bStarEquiv_isIntertwining n l).isIntertwining (gU, gL) β
+  have hfun : (muEquiv m n).symm.toLinearMap.comp (repA m n (gM, gU)) =
+      (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU)).comp (muEquiv m n).symm.toLinearMap := by
+    ext w; simp [repA]
+  have hext : (extMuEquiv m n p).symm (exteriorPower.map p (repA m n (gM, gU)) ω) =
+      exteriorPower.map p (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU))
+        ((extMuEquiv m n p).symm ω) := by
+    change exteriorPower.map p (muEquiv m n).symm.toLinearMap
+        (exteriorPower.map p (repA m n (gM, gU)) ω) =
+      exteriorPower.map p (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU))
+        (exteriorPower.map p (muEquiv m n).symm.toLinearMap ω)
+    rw [← LinearMap.comp_apply, ← exteriorPower.map_comp,
+      ← LinearMap.comp_apply, ← exteriorPower.map_comp, hfun]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, koszulDomRep,
+    Representation.tprod_apply, TensorProduct.map_tmul, MonoidHom.comp_apply,
+    Representation.exteriorPower_apply, projUL, projMU, MonoidHom.coe_snd, MonoidHom.coe_mk,
+    OneHom.coe_mk]
+  let x := bStarEquiv n l β
+  let η := (extMuEquiv m n p).symm ω
+  have hleft : kerDomEquiv m n l p
+      (((repB n l).dual (gU, gL) β) ⊗ₜ[ℂ] (exteriorPower.map p (repA m n (gM, gU)) ω)) =
+      (TensorProduct.assoc ℂ _ _ _).symm
+        (TensorProduct.comm ℂ _ _
+          (extTprod (stdRep ℂ n) (stdRep ℂ l) (gU, gL) x ⊗ₜ[ℂ]
+            exteriorPower.map p (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU)) η)) := by
+    simp only [kerDomEquiv, LinearEquiv.trans_apply, TensorProduct.congr_tmul]
+    rw [hb, hext]
+  have hright : extTprod (domRep m n p) (stdRep ℂ l) ((gM, gU), gL)
+      (kerDomEquiv m n l p (β ⊗ₜ[ℂ] ω)) =
+      extTprod (domRep m n p) (stdRep ℂ l) ((gM, gU), gL)
+        ((TensorProduct.assoc ℂ _ _ _).symm (TensorProduct.comm ℂ _ _ (x ⊗ₜ[ℂ] η))) := rfl
+  rw [hleft, hright]
+  let F : ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+      ((⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin l → ℂ)) :=
+    ((TensorProduct.assoc ℂ _ _ _).symm.toLinearMap.comp
+      (TensorProduct.comm ℂ _ _).toLinearMap).comp
+      (((TensorProduct.mk ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)) _).flip
+          (exteriorPower.map p (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU)) η)).comp
+        (extTprod (stdRep ℂ n) (stdRep ℂ l) (gU, gL)))
+  let G : ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+      ((⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin l → ℂ)) :=
+    (extTprod (domRep m n p) (stdRep ℂ l) ((gM, gU), gL)).comp
+      (((TensorProduct.assoc ℂ _ _ _).symm.toLinearMap.comp
+        (TensorProduct.comm ℂ _ _).toLinearMap).comp
+        ((TensorProduct.mk ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)) _).flip η))
+  change F x = G x
+  suffices hFG : F = G from LinearMap.congr_fun hFG x
+  apply TensorProduct.ext'
+  intro u v'
+  simp [F, G, domRep]
+
+private theorem kerCodEquiv_isIntertwining (m n l p : ℕ) :
+    (koszulCodRep m n l p).IsIntertwiningMap
+      ((extTprod (codRep m n p) (stdRep ℂ l)).comp (assocProdHom m n l))
+      (kerCodEquiv m n l p) := by
+  refine ⟨fun ⟨gM, gU, gL⟩ v ↦ ?_⟩
+  suffices hlin : (kerCodEquiv m n l p).toLinearMap.comp (koszulCodRep m n l p (gM, gU, gL)) =
+      (extTprod (codRep m n p) (stdRep ℂ l) ((gM, gU), gL)).comp
+        (kerCodEquiv m n l p).toLinearMap from
+    LinearMap.congr_fun hlin v
+  apply TensorProduct.ext'
+  intro ω c
+  have hc : (cDualEquiv m l).symm (repC m l (gM, gL) c) =
+      extTprod (stdDualRep ℂ m) (stdRep ℂ l) (gM, gL) ((cDualEquiv m l).symm c) := by
+    simp [repC]
+  have hfun : (muEquiv m n).symm.toLinearMap.comp (repA m n (gM, gU)) =
+      (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU)).comp (muEquiv m n).symm.toLinearMap := by
+    ext w; simp [repA]
+  have hext : (extMuEquiv m n (p + 1)).symm (exteriorPower.map (p + 1) (repA m n (gM, gU)) ω) =
+      exteriorPower.map (p + 1) (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU))
+        ((extMuEquiv m n (p + 1)).symm ω) := by
+    change exteriorPower.map (p + 1) (muEquiv m n).symm.toLinearMap
+        (exteriorPower.map (p + 1) (repA m n (gM, gU)) ω) =
+      exteriorPower.map (p + 1) (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU))
+        (exteriorPower.map (p + 1) (muEquiv m n).symm.toLinearMap ω)
+    rw [← LinearMap.comp_apply, ← exteriorPower.map_comp,
+      ← LinearMap.comp_apply, ← exteriorPower.map_comp, hfun]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, koszulCodRep,
+    Representation.tprod_apply, TensorProduct.map_tmul, MonoidHom.comp_apply,
+    Representation.exteriorPower_apply, projMU, projML, MonoidHom.coe_mk, OneHom.coe_mk]
+  let η := (extMuEquiv m n (p + 1)).symm ω
+  let y := (cDualEquiv m l).symm c
+  have hleft : kerCodEquiv m n l p
+      ((exteriorPower.map (p + 1) (repA m n (gM, gU)) ω) ⊗ₜ[ℂ] (repC m l (gM, gL) c)) =
+      TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _)
+        ((TensorProduct.assoc ℂ _ _ _).symm
+          (exteriorPower.map (p + 1) (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU)) η ⊗ₜ[ℂ]
+            extTprod (stdDualRep ℂ m) (stdRep ℂ l) (gM, gL) y)) := by
+    simp only [kerCodEquiv, LinearEquiv.trans_apply, TensorProduct.congr_tmul]
+    rw [hext, hc]
+  have hright : extTprod (codRep m n p) (stdRep ℂ l) ((gM, gU), gL)
+      (kerCodEquiv m n l p (ω ⊗ₜ[ℂ] c)) =
+      extTprod (codRep m n p) (stdRep ℂ l) ((gM, gU), gL)
+        (TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _)
+          ((TensorProduct.assoc ℂ _ _ _).symm (η ⊗ₜ[ℂ] y))) := rfl
+  rw [hleft, hright]
+  let F : (Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+      ((Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] ⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ))) ⊗[ℂ]
+        (Fin l → ℂ)) :=
+    ((TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _)).toLinearMap.comp
+      (TensorProduct.assoc ℂ _ _ _).symm.toLinearMap).comp
+      ((TensorProduct.mk ℂ (⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)))
+          (Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ))
+          (exteriorPower.map (p + 1) (extTprod (stdRep ℂ m) (stdRep ℂ n) (gM, gU)) η)).comp
+        (extTprod (stdDualRep ℂ m) (stdRep ℂ l) (gM, gL)))
+  let G : (Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+      ((Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] ⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ))) ⊗[ℂ]
+        (Fin l → ℂ)) :=
+    (extTprod (codRep m n p) (stdRep ℂ l) ((gM, gU), gL)).comp
+      (((TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _)).toLinearMap.comp
+        (TensorProduct.assoc ℂ _ _ _).symm.toLinearMap).comp
+        (TensorProduct.mk ℂ (⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)))
+          (Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) η))
+  change F y = G y
+  suffices hFG : F = G from LinearMap.congr_fun hFG y
+  apply TensorProduct.ext'
+  intro α w
+  simp [F, G, codRep]
+
+private theorem kerCodEquiv_comp_koszulFlattening (m n l p : ℕ) :
+    (kerCodEquiv m n l p).toLinearMap.comp (koszulFlattening p (matrixMulTensor m n l)) =
+      ((psiRepMap m n p).rTensor (Fin l → ℂ)).comp (kerDomEquiv m n l p).toLinearMap := by
+  have hfac := koszulFlattening_matrixMulTensor_factorization m n l p
+  dsimp only at hfac
+  let eDom : (⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) ≃ₗ[ℂ]
+      (⋀[ℂ]^p (Fin m × Fin n → ℂ) ⊗[ℂ] (Fin n → ℂ)) :=
+    TensorProduct.congr (extMuEquiv m n p) (LinearEquiv.refl ℂ _)
+  let eCod : (Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ]
+        ⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ))) ≃ₗ[ℂ]
+      ((Fin m → ℂ) ⊗[ℂ] ⋀[ℂ]^(p + 1) (Fin m × Fin n → ℂ)) :=
+    TensorProduct.congr (Pi.basisFun ℂ (Fin m)).dualBasis.equivFun (extMuEquiv m n (p + 1))
+  have hcomm : eCod.toLinearMap.comp (psiRepMap m n p) = (psiMap m n p).comp eDom.toLinearMap := by
+    apply TensorProduct.ext'
+    intro ω u
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, eDom, eCod,
+      TensorProduct.congr_tmul, LinearEquiv.refl_apply, psiRepMap_tmul, psiMap_tmul, map_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hdual_eq : (Pi.basisFun ℂ (Fin m)).dualBasis.equivFun
+        ((Pi.basisFun ℂ (Fin m)).dualBasis i) = Pi.single i (1 : ℂ) := by
+      ext j
+      simp [Module.Basis.equivFun_apply, Module.Basis.dualBasis_repr, Pi.single_apply, eq_comm]
+    have hmu_eq : muEquiv m n (Pi.basisFun ℂ (Fin m) i ⊗ₜ[ℂ] u) =
+        fun q : Fin m × Fin n ↦ if q.1 = i then u q.2 else 0 := by
+      funext ⟨i', j'⟩
+      simp only [muEquiv_tmul, Pi.basisFun_apply, Pi.single_apply]
+      by_cases h : i' = i <;> simp [h]
+    rw [hdual_eq]
+    congr 1
+    rw [← hmu_eq]
+    exact map_wedgeRight p (muEquiv m n).toLinearMap ω (Pi.basisFun ℂ (Fin m) i ⊗ₜ[ℂ] u)
+  have hkerDom_aux :
+      ((TensorProduct.comm ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ))
+          (⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)))).trans
+          (TensorProduct.assoc ℂ _ _ _).symm).toLinearMap.comp
+        (TensorProduct.congr (LinearEquiv.refl ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)))
+          (extMuEquiv m n p).symm).toLinearMap =
+      (eDom.symm.toLinearMap.rTensor (Fin l → ℂ)).comp
+        ((TensorProduct.comm ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ))
+          (⋀[ℂ]^p (Fin m × Fin n → ℂ))).trans
+          (TensorProduct.assoc ℂ _ _ _).symm).toLinearMap := by
+    apply TensorProduct.ext'
+    intro x ω
+    let F : ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+        ((⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin l → ℂ)) :=
+      (((TensorProduct.comm ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ))
+            (⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)))).trans
+          (TensorProduct.assoc ℂ _ _ _).symm).toLinearMap.comp
+        (TensorProduct.congr (LinearEquiv.refl ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)))
+          (extMuEquiv m n p).symm).toLinearMap).comp
+        ((TensorProduct.mk ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ))
+          (⋀[ℂ]^p (Fin m × Fin n → ℂ))).flip ω)
+    let G : ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+        ((⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin l → ℂ)) :=
+      ((eDom.symm.toLinearMap.rTensor (Fin l → ℂ)).comp
+        ((TensorProduct.comm ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ))
+            (⋀[ℂ]^p (Fin m × Fin n → ℂ))).trans
+          (TensorProduct.assoc ℂ _ _ _).symm).toLinearMap).comp
+        ((TensorProduct.mk ℂ ((Fin n → ℂ) ⊗[ℂ] (Fin l → ℂ))
+          (⋀[ℂ]^p (Fin m × Fin n → ℂ))).flip ω)
+    change F x = G x
+    suffices hFG : F = G from LinearMap.congr_fun hFG x
+    apply TensorProduct.ext'
+    intro u v
+    simp [F, G, eDom]
+  have hkerDom : (kerDomEquiv m n l p).toLinearMap =
+      (eDom.symm.toLinearMap.rTensor (Fin l → ℂ)).comp
+        ((TensorProduct.congr
+          ((Module.Basis.dualBasis (Pi.basisFun ℂ (Fin n × Fin l))).equivFun.trans
+            ((Pi.basisFun ℂ (Fin n)).tensorProduct (Pi.basisFun ℂ (Fin l))).equivFun.symm)
+          (LinearEquiv.refl ℂ _)).trans
+          ((TensorProduct.comm ℂ _ _).trans (TensorProduct.assoc ℂ _ _ _).symm)).toLinearMap := by
+    apply TensorProduct.ext'; intro β ω
+    exact LinearMap.congr_fun hkerDom_aux (bStarEquiv n l β ⊗ₜ[ℂ] ω)
+  have hkerCod_aux :
+      ((TensorProduct.assoc ℂ (⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)))
+          (Module.Dual ℂ (Fin m → ℂ)) (Fin l → ℂ)).symm.trans
+          (TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _))).toLinearMap.comp
+        (TensorProduct.congr (extMuEquiv m n (p + 1)).symm
+          (TensorProduct.congr (Pi.basisFun ℂ (Fin m)).dualBasis.equivFun.symm
+            (LinearEquiv.refl ℂ (Fin l → ℂ)))).toLinearMap =
+      (eCod.symm.toLinearMap.rTensor (Fin l → ℂ)).comp
+        ((TensorProduct.assoc ℂ (⋀[ℂ]^(p + 1) (Fin m × Fin n → ℂ))
+          (Fin m → ℂ) (Fin l → ℂ)).symm.trans
+          (TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _))).toLinearMap := by
+    apply TensorProduct.ext'
+    intro ω y
+    let F : ((Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+        ((Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ]
+          ⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ))) ⊗[ℂ] (Fin l → ℂ)) :=
+      (((TensorProduct.assoc ℂ (⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)))
+            (Module.Dual ℂ (Fin m → ℂ)) (Fin l → ℂ)).symm.trans
+          (TensorProduct.congr (TensorProduct.comm ℂ _ _) (LinearEquiv.refl ℂ _))).toLinearMap.comp
+        (TensorProduct.congr (extMuEquiv m n (p + 1)).symm
+          (TensorProduct.congr (Pi.basisFun ℂ (Fin m)).dualBasis.equivFun.symm
+            (LinearEquiv.refl ℂ (Fin l → ℂ)))).toLinearMap).comp
+        (TensorProduct.mk ℂ (⋀[ℂ]^(p + 1) (Fin m × Fin n → ℂ))
+          ((Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) ω)
+    let G : ((Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+        ((Module.Dual ℂ (Fin m → ℂ) ⊗[ℂ]
+          ⋀[ℂ]^(p + 1) ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ))) ⊗[ℂ] (Fin l → ℂ)) :=
+      ((eCod.symm.toLinearMap.rTensor (Fin l → ℂ)).comp
+        ((TensorProduct.assoc ℂ (⋀[ℂ]^(p + 1) (Fin m × Fin n → ℂ))
+            (Fin m → ℂ) (Fin l → ℂ)).symm.trans
+          (TensorProduct.congr (TensorProduct.comm ℂ _ _)
+            (LinearEquiv.refl ℂ _))).toLinearMap).comp
+        (TensorProduct.mk ℂ (⋀[ℂ]^(p + 1) (Fin m × Fin n → ℂ))
+          ((Fin m → ℂ) ⊗[ℂ] (Fin l → ℂ)) ω)
+    change F y = G y
+    suffices hFG : F = G from LinearMap.congr_fun hFG y
+    apply TensorProduct.ext'
+    intro a b
+    simp [F, G, eCod]
+  have hkerCod : (kerCodEquiv m n l p).toLinearMap =
+      (eCod.symm.toLinearMap.rTensor (Fin l → ℂ)).comp
+        ((TensorProduct.congr (LinearEquiv.refl ℂ _)
+          ((Pi.basisFun ℂ (Fin m)).tensorProduct (Pi.basisFun ℂ (Fin l))).equivFun.symm).trans
+          ((TensorProduct.assoc ℂ _ _ _).symm.trans
+            (TensorProduct.congr (TensorProduct.comm ℂ _ _)
+              (LinearEquiv.refl ℂ _)))).toLinearMap := by
+    apply TensorProduct.ext'; intro ω c
+    have hc : (cDualEquiv m l).symm c =
+        TensorProduct.congr (Pi.basisFun ℂ (Fin m)).dualBasis.equivFun.symm
+          (LinearEquiv.refl ℂ (Fin l → ℂ)) ((muEquiv m l).symm c) := by
+      rw [cDualEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply]
+      rfl
+    have h1 := LinearMap.congr_fun hkerCod_aux (ω ⊗ₜ[ℂ] (muEquiv m l).symm c)
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_toLinearMap, TensorProduct.congr_tmul, ← hc] at h1
+    exact h1
+  have hcomm_symm : eCod.symm.toLinearMap.comp (psiMap m n p) =
+      (psiRepMap m n p).comp eDom.symm.toLinearMap := by
+    apply LinearMap.ext; intro x
+    apply eCod.injective
+    have h1 := LinearMap.congr_fun hcomm (eDom.symm x)
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.apply_symm_apply] at h1 ⊢
+    exact h1.symm
+  rw [hkerCod, hkerDom, LinearMap.comp_assoc, hfac, ← LinearMap.comp_assoc,
+    ← LinearMap.comp_assoc, ← LinearMap.rTensor_comp, hcomm_symm,
+    LinearMap.rTensor_comp, LinearMap.comp_assoc]
+
+/-- **$\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-equivariance of
+$(M_{\langle m, n, l \rangle})_A^{\wedge p}$**: the Koszul flattening of `matrixMulTensor m n l`
+intertwines `koszulDomRep m n l p` and `koszulCodRep m n l p`. -/
+theorem koszulFlattening_matrixMulTensor_isIntertwining (m n l p : ℕ) :
+    (koszulDomRep m n l p).IsIntertwiningMap (koszulCodRep m n l p)
+      (koszulFlattening p (matrixMulTensor m n l)) := by
+  refine ⟨fun g z ↦ ?_⟩
+  apply (kerCodEquiv m n l p).injective
+  have h1 := LinearMap.congr_fun (kerCodEquiv_comp_koszulFlattening m n l p)
+    (koszulDomRep m n l p g z)
+  have h2 := LinearMap.congr_fun (kerCodEquiv_comp_koszulFlattening m n l p) z
+  have hcod := (kerCodEquiv_isIntertwining m n l p).isIntertwining g
+    (koszulFlattening p (matrixMulTensor m n l) z)
+  have hdom := (kerDomEquiv_isIntertwining m n l p).isIntertwining g z
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, MonoidHom.comp_apply,
+    assocProdHom, MonoidHom.coe_mk, OneHom.coe_mk] at h1 h2 hcod hdom
+  rw [hcod, h2, h1, hdom]
+  have hlin : ((psiRepMap m n p).rTensor (Fin l → ℂ)).comp
+        (extTprod (domRep m n p) (stdRep ℂ l) ((g.1, g.2.1), g.2.2)) =
+      (extTprod (codRep m n p) (stdRep ℂ l) ((g.1, g.2.1), g.2.2)).comp
+        ((psiRepMap m n p).rTensor (Fin l → ℂ)) := by
+    apply TensorProduct.ext'
+    intro a b
+    simp only [LinearMap.comp_apply, extTprod_apply_tmul, LinearMap.rTensor_tmul]
+    congr 1
+    exact (psiRepMap_isIntertwining m n p).isIntertwining (g.1, g.2.1) a
+  exact LinearMap.congr_fun hlin (kerDomEquiv m n l p z)
+
+private theorem rTensor_fin_injective {V W : Type*}
+    [AddCommMonoid V] [Module ℂ V] [AddCommMonoid W] [Module ℂ W]
+    (l : ℕ) {f : V →ₗ[ℂ] W} (hf : Function.Injective f) :
+    Function.Injective (f.rTensor (Fin l → ℂ)) := by
+  let eV : (V ⊗[ℂ] (Fin l → ℂ)) ≃ₗ[ℂ] (Fin l → V) := TensorProduct.piScalarRight ℂ ℂ V (Fin l)
+  let eW : (W ⊗[ℂ] (Fin l → ℂ)) ≃ₗ[ℂ] (Fin l → W) := TensorProduct.piScalarRight ℂ ℂ W (Fin l)
+  have hpi : eW.toLinearMap.comp (f.rTensor (Fin l → ℂ)) =
+      (LinearMap.piMap fun _ : Fin l ↦ f).comp eV.toLinearMap := by
+    apply TensorProduct.ext'
+    intro y v
+    ext k
+    simp [eV, eW, LinearMap.coe_piMap, Pi.map_apply]
+  intro x y hxy
+  apply eV.injective
+  have h1 := congrArg eW hxy
+  change (eW.toLinearMap.comp (f.rTensor (Fin l → ℂ))) x =
+    (eW.toLinearMap.comp (f.rTensor (Fin l → ℂ))) y at h1
+  rw [hpi] at h1
+  funext k
+  exact hf (congrFun h1 k)
+
+private theorem lemma_4_2_lift {m n l p : ℕ} {DS : Type*} [AddCommMonoid DS] [Module ℂ DS]
+    (ρ₁ : Representation ℂ (GL (Fin m) ℂ × GL (Fin n) ℂ) DS)
+    (ι₀ : DS →ₗ[ℂ] LinearMap.ker (psiRepMap m n p))
+    (hι₀_inj : Function.Injective ι₀)
+    (hι₀_eqv : ∀ (g : GL (Fin m) ℂ × GL (Fin n) ℂ) (y : DS),
+      (ι₀ (ρ₁ g y) : ⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) =
+        domRep m n p g (ι₀ y)) :
+    ∃ ι : (DS ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+        LinearMap.ker (koszulFlattening p (matrixMulTensor m n l)),
+      Function.Injective ι ∧
+      ∀ (g : GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ) (x),
+        (ι ((extTprod ρ₁ (stdRep ℂ l)) ((g.1, g.2.1), g.2.2) x) :
+          Module.Dual ℂ (Fin n × Fin l → ℂ) ⊗[ℂ] ⋀[ℂ]^p (Fin m × Fin n → ℂ)) =
+          koszulDomRep m n l p g (ι x) := by
+  let ι₀' : DS →ₗ[ℂ] (⋀[ℂ]^p ((Fin m → ℂ) ⊗[ℂ] (Fin n → ℂ)) ⊗[ℂ] (Fin n → ℂ)) :=
+    (LinearMap.ker (psiRepMap m n p)).subtype.comp ι₀
+  let rawMap : (DS ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
+      (Module.Dual ℂ (Fin n × Fin l → ℂ) ⊗[ℂ] ⋀[ℂ]^p (Fin m × Fin n → ℂ)) :=
+    (kerDomEquiv m n l p).symm.toLinearMap.comp (ι₀'.rTensor (Fin l → ℂ))
+  have hvanish : ∀ x,
+      rawMap x ∈ LinearMap.ker (koszulFlattening p (matrixMulTensor m n l)) := by
+    intro x
+    rw [LinearMap.mem_ker]
+    apply (kerCodEquiv m n l p).injective
+    rw [(kerCodEquiv m n l p).map_zero]
+    have hfac := LinearMap.congr_fun (kerCodEquiv_comp_koszulFlattening m n l p) (rawMap x)
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hfac
+    have hraw : kerDomEquiv m n l p (rawMap x) = (ι₀'.rTensor (Fin l → ℂ)) x :=
+      (kerDomEquiv m n l p).apply_symm_apply _
+    rw [hfac, hraw, ← LinearMap.comp_apply, ← LinearMap.rTensor_comp]
+    have hcomp0 : (psiRepMap m n p).comp ι₀' = 0 := LinearMap.ext fun y ↦ (ι₀ y).2
+    rw [hcomp0, LinearMap.rTensor_zero, LinearMap.zero_apply]
+  have hrTensor_inj : Function.Injective (ι₀'.rTensor (Fin l → ℂ)) :=
+    rTensor_fin_injective l (fun _ _ h ↦ hι₀_inj (Subtype.ext h))
+  have heqv : ∀ (g : GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ) (x : DS ⊗[ℂ] (Fin l → ℂ)),
+      rawMap ((extTprod ρ₁ (stdRep ℂ l)) ((g.1, g.2.1), g.2.2) x) =
+        koszulDomRep m n l p g (rawMap x) := by
+    intro g x
+    apply (kerDomEquiv m n l p).injective
+    have hinter := (kerDomEquiv_isIntertwining m n l p).isIntertwining g (rawMap x)
+    simp only [LinearEquiv.coe_toLinearMap, MonoidHom.comp_apply, assocProdHom,
+      MonoidHom.coe_mk, OneHom.coe_mk] at hinter
+    have hraw : ∀ z, kerDomEquiv m n l p (rawMap z) = (ι₀'.rTensor (Fin l → ℂ)) z := fun z ↦
+      (kerDomEquiv m n l p).apply_symm_apply _
+    rw [hinter, hraw, hraw]
+    have hlin : (ι₀'.rTensor (Fin l → ℂ)).comp
+          ((extTprod ρ₁ (stdRep ℂ l)) ((g.1, g.2.1), g.2.2)) =
+        (extTprod (domRep m n p) (stdRep ℂ l) ((g.1, g.2.1), g.2.2)).comp
+          (ι₀'.rTensor (Fin l → ℂ)) := by
+      apply TensorProduct.ext'
+      intro y v
+      simp only [LinearMap.comp_apply, extTprod_apply_tmul, LinearMap.rTensor_tmul, ι₀',
+        Submodule.coe_subtype]
+      congr 1
+      exact hι₀_eqv (g.1, g.2.1) y
+    exact LinearMap.congr_fun hlin x
+  exact ⟨rawMap.codRestrict (LinearMap.ker (koszulFlattening p (matrixMulTensor m n l))) hvanish,
+    fun _ _ hxy ↦ hrTensor_inj ((kerDomEquiv m n l p).symm.injective (congrArg Subtype.val hxy)),
+    heqv⟩
+
 /-- **Lemma 4.2** (Landsberg–Ottaviani, `toc-v011a011`, §4.1):
-$\ker (M_{\langle m, n, l \rangle})_A^{\wedge p}$ contains a subspace isomorphic to
+$\ker (M_{\langle m, n, l \rangle})_A^{\wedge p}$ contains a
+$\mathrm{GL}(M) \times \mathrm{GL}(U) \times \mathrm{GL}(L)$-equivariant copy of
 $\bigoplus_{\pi} S_{\pi'} M \otimes S_{\pi + (1)} U \otimes L$ over
 $\pi \in \mathrm{kernelPartitions}(m, n, p)$. -/
 theorem lemma_4_2 (m n l p : ℕ) :
@@ -1447,27 +1443,18 @@ theorem lemma_4_2 (m n l p : ℕ) :
         (weylModuleOfShape ℂ n (YoungDiagram.ofPartition (addFirstRowPartition π.1))).toSubmodule)
         ⊗[ℂ] (Fin l → ℂ)) →ₗ[ℂ]
       LinearMap.ker (koszulFlattening p (matrixMulTensor m n l)),
-      Function.Injective ι := by
+      Function.Injective ι ∧
+      ∀ (g : GL (Fin m) ℂ × GL (Fin n) ℂ × GL (Fin l) ℂ) (x),
+        (ι ((extTprod
+          (Representation.directSum fun π : kernelPartitions m n p ↦
+            extTprod (weylRepOfShape ℂ m (YoungDiagram.ofPartition π.1.conjugate))
+              (weylRepOfShape ℂ n (YoungDiagram.ofPartition (addFirstRowPartition π.1))))
+          (stdRep ℂ l)) ((g.1, g.2.1), g.2.2) x) :
+          Module.Dual ℂ (Fin n × Fin l → ℂ) ⊗[ℂ] ⋀[ℂ]^p (Fin m × Fin n → ℂ)) =
+          koszulDomRep m n l p g (ι x) := by
   classical
-  obtain ⟨ι₀, hι₀_inj, _⟩ := lemma_4_2_psi m n p
-  let DS := ⨁ π : kernelPartitions m n p,
-    (weylModuleOfShape ℂ m (YoungDiagram.ofPartition π.1.conjugate)).toSubmodule ⊗[ℂ]
-    (weylModuleOfShape ℂ n (YoungDiagram.ofPartition (addFirstRowPartition π.1))).toSubmodule
-  let _ : AddCommGroup DS := Module.addCommMonoidToAddCommGroup ℂ
-  have hdim_le : Module.finrank ℂ (DS ⊗[ℂ] (Fin l → ℂ)) ≤
-      Module.finrank ℂ (LinearMap.ker (koszulFlattening p (matrixMulTensor m n l))) := by
-    rw [Module.finrank_tensorProduct, Module.finrank_fin_fun,
-      finrank_ker_koszulFlattening_eq_mul_psiRepMap, mul_comm]
-    exact Nat.mul_le_mul_left l (LinearMap.finrank_le_finrank_of_injective hι₀_inj)
-  let b1 := Module.finBasis ℂ (DS ⊗[ℂ] (Fin l → ℂ))
-  let b2 := Module.finBasis ℂ (LinearMap.ker (koszulFlattening p (matrixMulTensor m n l)))
-  refine ⟨b1.constr ℂ (fun i ↦ b2 (Fin.castLE hdim_le i)),
-    LinearMap.ker_eq_bot.mp ((Submodule.eq_bot_iff _).mpr fun x hx ↦ b1.repr.injective (by
-      rw [LinearMap.mem_ker, ← b1.sum_repr x] at hx
-      rw [LinearEquiv.map_zero]
-      exact Finsupp.ext (Fintype.linearIndependent_iff.mp
-        (b2.linearIndependent.comp (Fin.castLE hdim_le) (Fin.castLE_injective hdim_le)) _
-        (by simpa [map_sum, map_smul, Module.Basis.constr_basis] using hx))))⟩
+  obtain ⟨ι₀, hι₀_inj, hι₀_eqv⟩ := lemma_4_2_psi m n p
+  exact lemma_4_2_lift _ ι₀ hι₀_inj hι₀_eqv
 
 /-- **Lemma 4.2 (dimension lower bound)**:
 $\dim \ker (M_{\langle m, n, l \rangle})_A^{\wedge p} \ge

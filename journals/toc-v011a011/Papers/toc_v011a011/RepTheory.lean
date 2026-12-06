@@ -643,8 +643,13 @@ section AppendixA
 /-- **Appendix A.1 (Schur–Weyl duality)**: recall of `TauCeti.schurWeylDecomposition`,
 $V^{\otimes d} \cong \bigoplus_{|\pi|=d,\,\ell(\pi)\le v} [\pi] \otimes S_\pi V$ as a
 $\mathfrak{S}_d \times \mathrm{GL}(V)$-module. -/
-noncomputable def appendix_A1_schur_weyl (v d : ℕ) :=
-  TauCeti.schurWeylDecomposition v d
+theorem appendix_A1_schur_weyl (v d : ℕ) :
+    Nonempty ((permTensorPowerRep ℂ v d).Equiv
+      (Representation.directSum fun μ : {μ : d.Partition // μ.parts.card ≤ v} ↦
+        Representation.tprod ((spechtModuleℂ μ.1).ρ.comp (MonoidHom.fst _ (GL (Fin v) ℂ)))
+          ((schurFunctor v (YoungDiagram.ofPartition μ.1)).ρ.comp
+            (MonoidHom.snd (Equiv.Perm (Fin d)) _)))) :=
+  ⟨TauCeti.schurWeylDecomposition v d⟩
 
 /-- **Appendix A.1**: $S_{(d)} V \cong S^d V$ as $\mathrm{GL}(V)$-representations. -/
 theorem appendix_A1_symPower_equiv (n d : ℕ) :
