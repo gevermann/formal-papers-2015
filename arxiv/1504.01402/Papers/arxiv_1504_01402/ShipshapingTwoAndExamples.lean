@@ -27,9 +27,10 @@ under standard Lean axioms:
    division by two (`divideFourViaTwo`).
 2. **Asynchronous Confluence for $n = 2$ and Non-Confluence for $n = 3$**: single-rack asynchronous
    steps (`twoAsyncStep`, `twoAsyncStep_comm`, `twoAsyncStep_not_comm_of_disabled`), convergence of
-   every fair asynchronous schedule for $n = 2$ to the canonical synchronous limit
-   (`twoAsync_confluent`), and an explicit finite counterexample on `Fin 3 × Fin 2` showing
-   asynchronous Shipshaping fails confluence for $n = 3$ (`threeAsync_not_confluent`).
+   every asynchronous schedule for $n = 2$ under which every two-spade rack is eventually attended
+   to (`twoAsync_confluent`, `twoAsync_confluent_uncountable_witness`), and an explicit finite
+   counterexample on `Fin 3 × Fin 2` showing asynchronous Shipshaping fails confluence for $n = 3$
+   (`threeAsync_not_confluent`).
 3. **Worked $4 \times 10$ Card Example**: entry-for-entry verification of all seven configuration
    tables on a full $4 \times 10$ deck (`workedStart`, `worked_tables_match`,
    `worked_stabilizes_at_4`, `worked_limit_eq`).
@@ -38,7 +39,7 @@ under standard Lean axioms:
 
 - `twoShipOut`, `twoLimit`, `twoLimit_rightmost_heart`, `twoDivide`, `divideFourViaTwo`,
   `twoAsyncStep`, `twoAsyncStep_comm`, `twoAsyncStep_not_comm_of_disabled`,
-  `twoAsync_confluent`, `threeAsync_not_confluent`
+  `twoAsync_confluent`, `twoAsync_confluent_uncountable_witness`, `threeAsync_not_confluent`
 - `workedStart`, `workedStart_bijective`, `worked_tables_match`, `worked_stabilizes_at_4`,
   `worked_limit_eq`
 
@@ -53,7 +54,7 @@ under standard Lean axioms:
     `twoAsyncStep_not_comm_of_disabled`, `twoAsync_confluent`, `threeAsync_not_confluent`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1504_01402
 
@@ -128,7 +129,7 @@ theorem twoCardSwap_involutive {A : Type u} {B : Type v}
       rw [hfx, hfx]
 
 /-- Synchronous Ship Out round for `n = 2` (without Shape Up). -/
-noncomputable def twoShipOut {A : Type u} {B : Type v}
+@[expose] noncomputable def twoShipOut {A : Type u} {B : Type v}
     (f : Fin 2 × A → Fin 2 × B) : Fin 2 × A → Fin 2 × B := twoCardSwap f ∘ f
 
 @[simp] theorem twoShipOut_apply {A : Type u} {B : Type v}
@@ -139,7 +140,7 @@ theorem twoShipOut_injective {A : Type u} {B : Type v}
   (twoCardSwap_involutive hf).injective.comp hf
 
 /-- Synchronous sequence for `n = 2`. -/
-noncomputable def twoSeq {A : Type u} {B : Type v}
+@[expose] noncomputable def twoSeq {A : Type u} {B : Type v}
     (f : Fin 2 × A → Fin 2 × B) : ℕ → Fin 2 × A → Fin 2 × B
   | 0 => f | k + 1 => twoShipOut (twoSeq f k)
 
@@ -576,7 +577,7 @@ noncomputable def divideFourViaTwo {A : Type u} {B : Type v}
     ((finFourEquivProdTwo A).symm.toEmbedding.trans (f.trans (finFourEquivProdTwo B).toEmbedding)))
 
 /-- Asynchronous sequence for `n = 2` along rack schedule `s : ℕ → A`. -/
-noncomputable def twoAsyncSeq {A : Type u} {B : Type v}
+@[expose] noncomputable def twoAsyncSeq {A : Type u} {B : Type v}
     (f : Fin 2 × A → Fin 2 × B) (s : ℕ → A) : ℕ → Fin 2 × A → Fin 2 × B
   | 0 => f | k + 1 => twoAsyncStep (s k) (twoAsyncSeq f s k)
 
@@ -592,11 +593,15 @@ theorem twoAsyncSeq_injective {A : Type u} {B : Type v}
     Injective (twoAsyncSeq f s k) := by
   induction k with | zero => exact hf | succ k ih => exact twoAsyncStep_injective (s k) ih
 
-/-- Confluence of fair asynchronous Shipshaping for `n = 2`: every fair schedule stabilizes
-pointwise to the exact same limit `twoLimit f` as synchronous Shipshaping. -/
+/-- Confluence of asynchronous Shipshaping for `n = 2` (Section 3, `four.tex:396-402`): any schedule
+`s : ℕ → A` under which every two-spade rack eventually gets attended to stabilizes pointwise to
+the exact same limit `twoLimit f` as synchronous Shipshaping. -/
 theorem twoAsync_confluent {A : Type u} {B : Type v}
     (f : Fin 2 × A ↪ Fin 2 × B) (s : ℕ → A)
-    (hs : ∀ (r : A) (k : ℕ), ∃ m ≥ k, s m = r) :
+    (hs : ∀ (k : ℕ) (r : A),
+      (twoAsyncSeq f s k (0, r)).1 = 0 →
+      (twoAsyncSeq f s k (1, r)).1 = 0 →
+      ∃ m ≥ k, s m = r) :
     ∀ p : Fin 2 × A, ∃ K : ℕ, ∀ k ≥ K, twoAsyncSeq f s k p = twoLimit f p := by
   classical
   refine twoExec_converges (twoAsyncSeq f s)
@@ -642,7 +647,7 @@ theorem twoAsync_confluent {A : Type u} {B : Type v}
     exact Equiv.swap_apply_right ((0 : Fin 2), y) ((1 : Fin 2), x)
   · intro k r h0k h1k
     have hex : ∃ d : ℕ, s (k + d) = r := by
-      obtain ⟨m, hm, hsm⟩ := hs r k; exact ⟨m - k, by rw [Nat.add_sub_of_le hm]; exact hsm⟩
+      obtain ⟨m, hm, hsm⟩ := hs k r h0k h1k; exact ⟨m - k, by rw [Nat.add_sub_of_le hm]; exact hsm⟩
     let d₀ := Nat.find hex
     have hstay : ∀ d ≤ d₀,
         (twoAsyncSeq f s (k + d) (0, r)).1 = 0 ∧ (twoAsyncSeq f s (k + d) (1, r)).1 = 0 := by
@@ -672,6 +677,84 @@ theorem twoAsync_confluent {A : Type u} {B : Type v}
         · rw [twoAsyncStep_of_not r' hen]; exact ⟨h0d, h1d⟩
     obtain ⟨h0m, h1m⟩ := hstay d₀ le_rfl
     exact ⟨k + d₀, Nat.le_add_right k d₀, Nat.find_spec hex, h0m, h1m⟩
+
+/-- Non-vacuity witness for `twoAsync_confluent` on the uncountable type `ℕ → Bool`: a concrete
+embedding with an active two-spade rack and a non-surjective schedule that still satisfies the
+two-spade fairness hypothesis and converges to `twoLimit`. -/
+theorem twoAsync_confluent_uncountable_witness :
+    ∃ (A : Type) (f : Fin 2 × A ↪ Fin 2 × A) (s : ℕ → A),
+      (¬ ∃ g : ℕ → A, Surjective g) ∧
+      ¬ Surjective s ∧
+      (∃ r : A, (f (0, r)).1 = 0 ∧ (f (1, r)).1 = 0) ∧
+      (∀ (k : ℕ) (r : A),
+        (twoAsyncSeq f s k (0, r)).1 = 0 →
+        (twoAsyncSeq f s k (1, r)).1 = 0 →
+        ∃ m ≥ k, s m = r) ∧
+      (∀ p : Fin 2 × A, ∃ K : ℕ, ∀ k ≥ K, twoAsyncSeq f s k p = twoLimit f p) := by
+  classical
+  let r₀ : ℕ → Bool := fun _ => false
+  let r₁ : ℕ → Bool := fun _ => true
+  let e : Equiv.Perm (Fin 2 × (ℕ → Bool)) := Equiv.swap ((1 : Fin 2), r₀) ((0 : Fin 2), r₁)
+  let f : Fin 2 × (ℕ → Bool) ↪ Fin 2 × (ℕ → Bool) := e.toEmbedding
+  let s : ℕ → (ℕ → Bool) := fun _ => r₀
+  have hr01 : r₀ ≠ r₁ := fun h => Bool.false_ne_true (congrFun h 0)
+  have hp0 : ((0 : Fin 2), r₀) ≠ ((1 : Fin 2), r₀) := fun h =>
+    fin2_zero_ne_one (Prod.ext_iff.mp h).1
+  have hp1 : ((0 : Fin 2), r₀) ≠ ((0 : Fin 2), r₁) := fun h =>
+    hr01 (Prod.ext_iff.mp h).2
+  have hf0 : f (0, r₀) = (0, r₀) := Equiv.swap_apply_of_ne_of_ne hp0 hp1
+  have hf1 : f (1, r₀) = (0, r₁) := Equiv.swap_apply_left ((1 : Fin 2), r₀) ((0 : Fin 2), r₁)
+  have hstep1 : twoAsyncSeq f s 1 = id := by
+    funext p
+    have hsw : twoAsyncSwap r₀ f = e := by
+      unfold twoAsyncSwap
+      have hen : (f (0, r₀)).1 = 0 ∧ (f (1, r₀)).1 = 0 := by rw [hf0, hf1]; exact ⟨rfl, rfl⟩
+      rw [ite_eq_left hen, hf0, hf1]
+      exact Equiv.swap_comm ((0 : Fin 2), r₁) ((1 : Fin 2), r₀)
+    rw [twoAsyncSeq_succ, twoAsyncSeq_zero, twoAsyncStep, Function.comp_apply, hsw]
+    change Equiv.swap ((1 : Fin 2), r₀) ((0 : Fin 2), r₁)
+      (Equiv.swap ((1 : Fin 2), r₀) ((0 : Fin 2), r₁) p) = p
+    exact Equiv.swap_apply_self ((1 : Fin 2), r₀) ((0 : Fin 2), r₁) p
+  have hfixed : ∀ k ≥ 1, twoAsyncSeq f s k = id := by
+    intro k hk
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
+    induction d with
+    | zero => simpa using hstep1
+    | succ d ih =>
+      have hk' : 1 ≤ 1 + d := Nat.le_add_right 1 d
+      rw [← Nat.add_assoc, twoAsyncSeq_succ, ih hk']
+      exact twoAsyncStep_of_not _ (by simp)
+  have hfair : ∀ (k : ℕ) (r : ℕ → Bool),
+      (twoAsyncSeq f s k (0, r)).1 = 0 →
+      (twoAsyncSeq f s k (1, r)).1 = 0 →
+      ∃ m ≥ k, s m = r := by
+    intro k r h0 h1
+    cases k with
+    | zero =>
+      rw [twoAsyncSeq_zero] at h0 h1
+      by_cases hr_eq : r = r₀
+      · exact ⟨0, le_rfl, hr_eq.symm⟩
+      · have hne_b : ((1 : Fin 2), r) ≠ ((1 : Fin 2), r₀) := fun h =>
+          hr_eq (Prod.ext_iff.mp h).2
+        have hne_c : ((1 : Fin 2), r) ≠ ((0 : Fin 2), r₁) := fun h =>
+          fin2_one_ne_zero (Prod.ext_iff.mp h).1
+        have hfr : f (1, r) = (1, r) := Equiv.swap_apply_of_ne_of_ne hne_b hne_c
+        rw [hfr] at h1
+        exact absurd h1 fin2_one_ne_zero
+    | succ k =>
+      rw [hfixed (k + 1) (Nat.succ_pos k)] at h1
+      exact absurd h1 fin2_one_ne_zero
+  refine ⟨ℕ → Bool, f, s, ?_, ?_, ⟨r₀, ?_, ?_⟩, hfair, twoAsync_confluent f s hfair⟩
+  · rintro ⟨g, hg⟩
+    obtain ⟨n, hn⟩ := hg (fun n => !(g n n))
+    have hnn := congrFun hn n
+    cases hgn : g n n <;> simp [hgn] at hnn
+  · intro hs_surj
+    obtain ⟨m, hm⟩ := hs_surj r₁
+    exact hr01 hm
+  · rw [hf0]
+  · rw [hf1]
+
 
 /-- Single-rack Shape Up spot swap on `Fin 3 × A`. -/
 def threeRackSpotSwap {A : Type u} {B : Type v} [DecidableEq A]

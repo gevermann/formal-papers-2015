@@ -40,7 +40,8 @@ Myhill–Nerode framework in `Cslib.Computability.Languages.MyhillNerode` and Ma
   `pangramDA_isMinimal`, `pangramLanguage_min_dfa_states` (Proposition 2.3, `main.tex:99-102`).
 * `isRegular_perfectPangramLanguage`, `card_nerodeQuotient_perfectPangramLanguage`,
   `perfectPangramDA_isMinimal`, `perfectPangramLanguage_min_dfa_states`
-  (Proposition 2.4, `main.tex:104-111`, over any nonempty finite alphabet `Σ`).
+  (Proposition 2.4, `main.tex:104-111`, over any nonempty finite alphabet `Σ`), plus empty-alphabet
+  counterexample `perfectPangramLanguage_min_dfa_states_empty_counterexample`.
 -/
 
 public section
@@ -416,6 +417,27 @@ theorem card_nerodeQuotient_perfectPangramLanguage_of_isEmpty (α : Type) [IsEmp
     subst hx; subst hy; rfl
   have hne : Nonempty (Language.NerodeQuotient (perfectPangramLanguage α)) := ⟨⟦[]⟧⟩
   exact Nat.card_unique
+
+/-- Counterexample at `Σ = Empty` to the unguarded `2 ^ |Σ| + 1` state count in Proposition 2.4
+(`main.tex:104-111`): the `1`-state DFA over `Unit` recognizes `E_∅ = {[]}` and is minimal, yet
+`1 ≠ 2 ^ 0 + 1 = 2`. -/
+theorem perfectPangramLanguage_min_dfa_states_empty_counterexample :
+    ∃ (State : Type) (_ : Finite State) (M : DA.FinAcc State Empty),
+      M.IsMinimalAutomaton (perfectPangramLanguage Empty) ∧
+        Nat.card State ≠ 2 ^ Fintype.card Empty + 1 := by
+  let M : DA.FinAcc Unit Empty :=
+    { tr := fun _ a => isEmptyElim a
+      start := ()
+      accept := {()} }
+  refine ⟨Unit, inferInstance, M, ⟨?_, ?_⟩, by simp⟩
+  · ext w
+    have hw : w = [] := List.eq_nil_iff_forall_not_mem.mpr fun a => isEmptyElim a
+    subst hw
+    change M.mtr () [] ∈ M.accept ↔ [] ∈ perfectPangramLanguage Empty
+    rw [mem_perfectPangramLanguage_iff]
+    simp [M, FLTS.mtr]
+  · rw [card_nerodeQuotient_perfectPangramLanguage_of_isEmpty, Nat.card_eq_fintype_card,
+      Fintype.card_unit]
 
 /-- Over a nonempty finite alphabet `α`, `perfectPangramDA α` is a minimal DFA for `E_Σ`
 (Proposition 2.4, `main.tex:106`). -/

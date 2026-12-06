@@ -53,31 +53,30 @@ for signal periodic decomposition* (`arXiv:1512.08112v1`), proved under standard
 
 ## Source correspondence (`arXiv:1512.08112v1`, `script_RSP.tex`)
 
-* `\label{DEF:periodicity_cp}`, `\label{Eq:PTMeasure}`, `\label{EQ:ACF}` (Definition 3): `acf`,
-  `periodicityMetric`.
-* `\label{EQ:PMxq}` (Theorem 2): `periodicityMetric_periodicExtend`,
+* Definition 3, Equations (20)–(21) (`script_RSP.tex:963-973`): `acf`, `periodicityMetric`.
+* Theorem 2, Equation (22) (`script_RSP.tex:978-983`): `periodicityMetric_periodicExtend`,
   `periodicityMetric_eq_of_dvd_of_mem_periodicSubspace`, `periodicityMetric_eq_of_dvd`,
   `periodicityMetric_starProjection_eq_of_dvd`, `norm_sq_le_periodicityMetric`,
   `periodicityMetric_le_of_mem_periodicSubspace`.
-* `\label{EQ:RSResidue}`, `\label{EQ:RSResidueEnergy}`: `rspSelectPeriod`, `rspResidual`,
-  `rspPeriod`, `rspComponent`, `rspResidual_norm_sq_succ`, `rsp_partial_sum`,
+* Section 4.2, Equations (24), (26) (`script_RSP.tex:1059-1081`): `rspSelectPeriod`,
+  `rspResidual`, `rspPeriod`, `rspComponent`, `rspResidual_norm_sq_succ`, `rsp_partial_sum`,
   `rsp_energy_partial_sum`.
-* `\label{EQ:PRule}`, `\label{EQ:NQq}`, `\label{EQ:DEINF}`, `\label{EQ:ENINF}` (Theorem 3):
+* Theorem 3, Equations (30)–(31), (33), (40) (`script_RSP.tex:1086-1148`):
   `periodicityRatio_ge_alpha`, `rsp_exponential_convergence`, `rspResidual_tendsto_zero`,
   `rsp_hasSum`, `rsp_tendsto_tsum`, `rsp_energy_hasSum`, `rsp_energy_tsum`.
 
 ## Formalization notes
 
-* In `\label{EQ:PMxq}` (Theorem 2), the proof partitions $\mathbf{x}_q \in \mathbb{R}^N$ into
-  $M = \lceil N / q \rceil$ full blocks of length $q$ (`Mq = N`), implicitly assuming $q \mid N$.
-  When $q \nmid N$, the last block is truncated and the identity fails in general, as witnessed
-  by `periodicityMetric_ne_formula_when_not_dvd` ($N = 4$, $q = 3$, where $P(\mathbf{x}_3, 3) = 4$
-  while $\frac{N + q}{2 q} \|\mathbf{x}_3\|^2 = \frac{7}{2}$). Nevertheless, for arbitrary $N$
-  and $q \ge 1$, `norm_sq_le_periodicityMetric` and
-  `periodicityMetric_le_of_mem_periodicSubspace` establish two-sided comparability with
-  $\|\mathbf{x}_q\|^2$, so Theorem 3 (`rsp_exponential_convergence`, `rsp_tendsto_tsum`,
-  `rsp_energy_tsum`) holds unconditionally for every signal length $N$ satisfying
-  $\Phi(Q) \ge N$. See `README.md#formalization-notes`.
+* In Theorem 2, Equation (22) (`script_RSP.tex:978-1033`), the proof partitions
+  $\mathbf{x}_q \in \mathbb{R}^N$ into $M = \lceil N / q \rceil$ full blocks of length $q$
+  (`Mq = N`), implicitly assuming $q \mid N$. When $q \nmid N$, the last block is truncated and
+  the identity fails in general, as witnessed by `periodicityMetric_ne_formula_when_not_dvd`
+  ($N = 4$, $q = 3$, where $P(\mathbf{x}_3, 3) = 4$ while
+  $\frac{N + q}{2 q} \|\mathbf{x}_3\|^2 = \frac{7}{2}$). Nevertheless, for arbitrary $N$ and
+  $q \ge 1$, `norm_sq_le_periodicityMetric` and `periodicityMetric_le_of_mem_periodicSubspace`
+  establish two-sided comparability with $\|\mathbf{x}_q\|^2$, so Theorem 3
+  (`rsp_exponential_convergence`, `rsp_tendsto_tsum`, `rsp_energy_tsum`) holds unconditionally
+  for every signal length $N$ satisfying $\Phi(Q) \ge N$. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -88,8 +87,8 @@ open scoped InnerProductSpace
 
 /-! ### Autocorrelation function and periodicity metric -/
 
-/-- Finite-signal autocorrelation function at non-negative lag `k` for a length-`N` signal
-`x : EuclideanSpace ℝ (Fin N)`. -/
+/-- Definition 3, Equation (21) (`script_RSP.tex:970-972`): finite-signal autocorrelation
+function at non-negative lag `k` for a length-`N` signal `x : EuclideanSpace ℝ (Fin N)`. -/
 noncomputable def acf {N : ℕ} (x : EuclideanSpace ℝ (Fin N)) (k : ℕ) : ℝ :=
   ∑ j ∈ Finset.range (N - k),
     (if h1 : j < N then x ⟨j, h1⟩ else 0) * (if h2 : j + k < N then x ⟨j + k, h2⟩ else 0)
@@ -171,8 +170,9 @@ theorem acf_mul_nonneg_of_mem_periodicSubspace {N q : ℕ} [NeZero q]
   rw [acf_mul_of_isPeriodicSignal ((mem_periodicSubspace_iff x).mp hx)]
   exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
-/-- Periodicity metric `P(x, q) = ∑_{l = 0}^{⌈N / q⌉ - 1} acf x (l * q)` over lags that are
-non-negative multiples of `q`. -/
+/-- Definition 3, Equations (20)–(21) (`script_RSP.tex:963-973`): periodicity metric
+`P(x, q) = ∑_{l = 0}^{⌈N / q⌉ - 1} acf x (l * q)` over lags that are non-negative multiples of
+`q`. -/
 noncomputable def periodicityMetric {N : ℕ} (q : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   ∑ l ∈ Finset.range ((N + q - 1) / q), acf x (l * q)
 
@@ -398,7 +398,8 @@ theorem periodicityMetric_eq_of_dvd_of_mem_periodicSubspace {q N : ℕ} [NeZero 
     push_cast
     field_simp [hq_ne]
 
-/-- Closed-form periodicity-metric identity on `ramanujanSubspace q N` when `q ∣ N`:
+/-- Theorem 2, Equation (22) (`script_RSP.tex:978-983`): closed-form periodicity-metric identity
+on `ramanujanSubspace q N` when `q ∣ N`:
 `periodicityMetric q x = ((N + q) / (2 * q)) * ‖x‖ ^ 2`. -/
 theorem periodicityMetric_eq_of_dvd {q N : ℕ} [NeZero q] (hdvd : q ∣ N)
     {x : EuclideanSpace ℝ (Fin N)} (hx : x ∈ ramanujanSubspace q N) :
@@ -632,8 +633,8 @@ theorem periodicityMetric_le_rspSelectPeriod {N : ℕ} (Q : ℕ) [NeZero Q]
     (fun p : Finset.Icc 1 Q ↦
       periodicityMetric p.1 ((ramanujanSubspace p.1 N).starProjection r)) ⟨q, hq⟩
 
-/-- Residual signal sequence `r^k` generated by Ramanujan subspace pursuit with maximum period
-`Q` starting from `r^0 = x`. -/
+/-- Equation (24) (`script_RSP.tex:1061-1064`): residual signal sequence `r^k` generated by
+Ramanujan subspace pursuit with maximum period `Q` starting from `r^0 = x`. -/
 noncomputable def rspResidual {N : ℕ} (Q : ℕ) [NeZero Q]
     (x : EuclideanSpace ℝ (Fin N)) : ℕ → EuclideanSpace ℝ (Fin N)
   | 0 => x
@@ -725,8 +726,8 @@ theorem inner_rspResidual_succ_rspComponent {N : ℕ} (Q : ℕ) [NeZero Q]
     Submodule.starProjection_apply_mem _ _
   exact Submodule.inner_left_of_mem_orthogonal hmem horth
 
-/-- Step energy conservation `‖r^{k+1}‖ ^ 2 = ‖r^k‖ ^ 2 - ‖x_{q_k}‖ ^ 2` for Ramanujan
-subspace pursuit. -/
+/-- Equation (26) (`script_RSP.tex:1071-1073`): step energy conservation
+`‖r^{k+1}‖ ^ 2 = ‖r^k‖ ^ 2 - ‖x_{q_k}‖ ^ 2` for Ramanujan subspace pursuit. -/
 theorem rspResidual_norm_sq_succ {N : ℕ} (Q : ℕ) [NeZero Q]
     (x : EuclideanSpace ℝ (Fin N)) (k : ℕ) :
     ‖rspResidual Q x (k + 1)‖ ^ 2 =
@@ -763,9 +764,9 @@ theorem rsp_energy_partial_sum {N : ℕ} (Q : ℕ) [NeZero Q]
     rw [Finset.sum_range_succ, rspResidual_norm_sq_succ, ih]
     ring
 
-/-- Uniform positive lower bound on the periodicity-weight ratio
-`((N + q) * q') / ((N + q') * q) ≥ (N / Q + 1) / (N + 1)` across candidate periods
-`q, q' ∈ Finset.Icc 1 Q`. -/
+/-- Equations (33) and (40) (`script_RSP.tex:1114-1148`): uniform positive lower bound on the
+periodicity-weight ratio `((N + q) * q') / ((N + q') * q) ≥ (N / Q + 1) / (N + 1)` across
+candidate periods `q, q' ∈ Finset.Icc 1 Q`. -/
 theorem periodicityRatio_ge_alpha {N Q q q' : ℕ} (hq : q ∈ Finset.Icc 1 Q)
     (hq' : q' ∈ Finset.Icc 1 Q) :
     ((N : ℝ) / (Q : ℝ) + 1) / ((N : ℝ) + 1) ≤
@@ -801,10 +802,10 @@ private lemma sqrt_pow_eq {a : ℝ} (ha : 0 ≤ a) :
   | k + 1 => by
     rw [pow_succ, Real.sqrt_mul (pow_nonneg ha k), sqrt_pow_eq ha k, pow_succ]
 
-/-- **Exponential convergence of Ramanujan subspace pursuit**: whenever the cumulative totient
-dimension satisfies `N ≤ totientSum Q`, there exists a constant `μ ∈ (0, 1]` (depending only on
-`N` and `Q`) such that `‖rspResidual Q x k‖ ^ 2 ≤ (1 - μ) ^ k * ‖x‖ ^ 2` for every signal `x`
-and iteration `k`. -/
+/-- **Exponential convergence of Ramanujan subspace pursuit** (Theorem 3, Equations (39) and (44),
+`script_RSP.tex:1086-1101`, `1141-1164`): whenever the cumulative totient dimension satisfies
+`N ≤ totientSum Q`, there exists a constant `μ ∈ (0, 1]` (depending only on `N` and `Q`) such that
+`‖rspResidual Q x k‖ ^ 2 ≤ (1 - μ) ^ k * ‖x‖ ^ 2` for every signal `x` and iteration `k`. -/
 theorem rsp_exponential_convergence {N Q : ℕ} [NeZero Q] (hPhi : N ≤ totientSum Q) :
     ∃ μ : ℝ, 0 < μ ∧ μ ≤ 1 ∧
       ∀ (x : EuclideanSpace ℝ (Fin N)) (k : ℕ),
@@ -905,8 +906,9 @@ theorem rspResidual_tendsto_zero {N Q : ℕ} [NeZero Q] (hPhi : N ≤ totientSum
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hρ_nonneg hρ_lt_one).mul_const ‖x‖
   exact squeeze_zero (fun k ↦ norm_nonneg _) hnorm_le htend_upper
 
-/-- Under `N ≤ totientSum Q`, the sequence of extracted periodic components `rspComponent Q x`
-is unconditionally summable to `x`. -/
+/-- Theorem 3, Equations (30)–(31) (`script_RSP.tex:1086-1101`): under `N ≤ totientSum Q`, the
+sequence of extracted periodic components `rspComponent Q x` is unconditionally summable to
+`x`. -/
 theorem rsp_hasSum {N Q : ℕ} [NeZero Q] (hPhi : N ≤ totientSum Q)
     (x : EuclideanSpace ℝ (Fin N)) :
     HasSum (fun k ↦ rspComponent Q x k) x := by
@@ -950,8 +952,8 @@ theorem rsp_tendsto_tsum {N Q : ℕ} [NeZero Q] (hPhi : N ≤ totientSum Q)
   have h := rsp_hasSum hPhi x
   exact ⟨h, h.tsum_eq⟩
 
-/-- Under `N ≤ totientSum Q`, the squared norms `‖rspComponent Q x k‖ ^ 2` sum unconditionally
-to the signal energy `‖x‖ ^ 2`. -/
+/-- Theorem 3, Equation (31) (`script_RSP.tex:1098-1101`): under `N ≤ totientSum Q`, the squared
+norms `‖rspComponent Q x k‖ ^ 2` sum unconditionally to the signal energy `‖x‖ ^ 2`. -/
 theorem rsp_energy_hasSum {N Q : ℕ} [NeZero Q] (hPhi : N ≤ totientSum Q)
     (x : EuclideanSpace ℝ (Fin N)) :
     HasSum (fun k ↦ ‖rspComponent Q x k‖ ^ 2) (‖x‖ ^ 2) := by

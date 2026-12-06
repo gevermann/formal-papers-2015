@@ -47,10 +47,10 @@ length `L[f]` and uniformity index `U(f)` on bounded intervals `[a, b]` (`a < b`
 ## Source correspondence
 
 * `SPDLaTeX.tex` (`arXiv:1508.01146v1`):
-  - Section 2 (Uniformity): `strictConvexOn_sqrt_one_add_sq`–
-    `uniformityIndex_lt_iff_cdfPathLength_gt`.
-  - Section 5.1 (`Uniform (m=0)`): `uniformDensity_isMinOn_cdfPathLength`,
-    `uniformDensity_isMaxOn_uniformityIndex`.
+  - Section 2 (`sec:unif`, Definition: Uniformity Index, `SPDLaTeX.tex:101-125`):
+    `strictConvexOn_sqrt_one_add_sq`–`uniformityIndex_lt_iff_cdfPathLength_gt`.
+  - Section 5.1 (`Uniform (m=0)`, `SPDLaTeX.tex:224-225`):
+    `uniformDensity_isMinOn_cdfPathLength`, `uniformDensity_isMaxOn_uniformityIndex`.
 -/
 
 public section

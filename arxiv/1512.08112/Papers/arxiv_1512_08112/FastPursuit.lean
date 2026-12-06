@@ -44,19 +44,18 @@ for signal periodic decomposition* (`arXiv:1512.08112v1`), proved under standard
 
 ## Source correspondence (`arXiv:1512.08112v1`, `script_RSP.tex`)
 
-* `\label{Alg_EPSD}`, `\label{EQ:ENEPSD}`, `\label{EQ:EMLE}` (Equations (53)–(54)):
-  `mlePeriodicEnergy`, `mlePeriodicEnergy_eq_starProjection_periodicSubspace_norm_sq`,
-  `epmExactEnergy`, `epmPeriodicMetric`,
-  `epmExactEnergy_eq_starProjection_ramanujanSubspace_norm_sq`,
+* Algorithm 1, Equations (53)–(54) (`script_RSP.tex:1338-1381`): `mlePeriodicEnergy`,
+  `mlePeriodicEnergy_eq_starProjection_periodicSubspace_norm_sq`, `epmExactEnergy`,
+  `epmPeriodicMetric`, `epmExactEnergy_eq_starProjection_ramanujanSubspace_norm_sq`,
   `epmPeriodicMetric_eq_periodicityMetric_starProjection`.
-* `\label{Alg_EstimatHP}`: `frspSelectPeriod`, `frspResidual`, `frspPeriod`, `frspComponent`,
-  `frsp_eq_rsp_of_lcm_dvd`, `frsp_hasSum_starProjection_iSup_of_lcm_dvd`,
+* Algorithm 2 (`script_RSP.tex:1398-1421`): `frspSelectPeriod`, `frspResidual`, `frspPeriod`,
+  `frspComponent`, `frsp_eq_rsp_of_lcm_dvd`, `frsp_hasSum_starProjection_iSup_of_lcm_dvd`,
   `frsp_hasSum_of_mem_iSup_of_lcm_dvd`, `frspPeriodComponent`,
   `frspPeriodComponent_mem_ramanujanSubspace`, `sum_frspPeriodComponent_add_frspResidual`.
 
 ## Formalization notes
 
-* In `\label{Alg_EPSD}` (`\label{EQ:ENEPSD}`, `\label{EQ:EMLE}`), when $q \nmid N$, the MLE
+* In Algorithm 1, Equations (53)–(54) (`script_RSP.tex:1338-1381`), when $q \nmid N$, the MLE
   periodic energy is an approximate estimator rather than $\|\mathrm{Proj}_{\mathcal{P}_q}
   (\mathbf{x})\|^2$, and divisor subtraction can yield negative values: for $N = 5$, $q = 4$, and
   $\mathbf{x} = (1, -1, 1, -1, 1)$, `epmExactEnergy_neg_when_not_dvd` shows
@@ -72,8 +71,9 @@ open Matrix
 
 /-! ### Maximum-likelihood periodic energy and EPM divisor recursion -/
 
-/-- Maximum-likelihood estimator of the `q`-periodic component energy computed from the
-autocorrelation function at multiples of `q`. -/
+/-- Algorithm 1, Equation (54) (`script_RSP.tex:1375-1378`): maximum-likelihood estimator of
+the `q`-periodic component energy computed from the autocorrelation function at multiples of `q`.
+-/
 noncomputable def mlePeriodicEnergy {N : ℕ} (q : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   ((q : ℝ) / (N : ℝ)) * (acf x 0 + 2 * ∑ l ∈ Finset.Icc 1 (N / q - 1), acf x (l * q))
 
@@ -350,8 +350,9 @@ private lemma sum_block_sum_sq_eq_acf_sum (q : ℕ) :
     rw [hlhs, ih xPref, Nat.add_sub_cancel, hacf0, hIcc_sum]
     ring
 
-/-- **MLE Periodic Energy Identity**: when `1 ≤ N` and `q ∣ N`, `mlePeriodicEnergy q x` equals
-the squared norm of the orthogonal projection of `x` onto `periodicSubspace q N`. -/
+/-- **MLE Periodic Energy Identity** (Equation (54), `script_RSP.tex:1375-1378`): when `1 ≤ N`
+and `q ∣ N`, `mlePeriodicEnergy q x` equals the squared norm of the orthogonal projection of `x`
+onto `periodicSubspace q N`. -/
 theorem mlePeriodicEnergy_eq_starProjection_periodicSubspace_norm_sq {q N : ℕ} [NeZero q]
     (hN : 1 ≤ N) (hdvd : q ∣ N) (x : EuclideanSpace ℝ (Fin N)) :
     mlePeriodicEnergy q x = ‖(periodicSubspace q N).starProjection x‖ ^ 2 := by
@@ -378,8 +379,8 @@ theorem mlePeriodicEnergy_eq_starProjection_periodicSubspace_norm_sq {q N : ℕ}
   push_cast
   field_simp [hq0, hM0]
 
-/-- Divisor-recursion EPM estimator for the squared norm of the orthogonal projection of `x` onto
-`ramanujanSubspace q N`. -/
+/-- Algorithm 1, Equation (53) (`script_RSP.tex:1338-1369`): divisor-recursion EPM estimator for
+the squared norm of the orthogonal projection of `x` onto `ramanujanSubspace q N`. -/
 noncomputable def epmExactEnergy {N : ℕ} (x : EuclideanSpace ℝ (Fin N)) (q : ℕ) : ℝ :=
   mlePeriodicEnergy q x - ∑ d ∈ q.properDivisors.attach, epmExactEnergy x d.1
 termination_by q
@@ -414,8 +415,9 @@ theorem epmPeriodicMetric_apply {N : ℕ} (q : ℕ) (x : EuclideanSpace ℝ (Fin
     epmPeriodicMetric q x = ((N + q : ℝ) / (2 * (q : ℝ))) * epmExactEnergy x q := by
   rfl
 
-/-- **EPM Exactness Theorem (Energy)**: when `1 ≤ N` and `q ∣ N` (`q ≥ 1`), `epmExactEnergy x q`
-equals `‖(ramanujanSubspace q N).starProjection x‖ ^ 2`. -/
+/-- **EPM Exactness Theorem (Energy)** (Algorithm 1, Equation (53), `script_RSP.tex:1338-1369`):
+when `1 ≤ N` and `q ∣ N` (`q ≥ 1`), `epmExactEnergy x q` equals
+`‖(ramanujanSubspace q N).starProjection x‖ ^ 2`. -/
 theorem epmExactEnergy_eq_starProjection_ramanujanSubspace_norm_sq {q N : ℕ} [NeZero q]
     (hN : 1 ≤ N) (hdvd : q ∣ N) (x : EuclideanSpace ℝ (Fin N)) :
     epmExactEnergy x q = ‖(ramanujanSubspace q N).starProjection x‖ ^ 2 := by
@@ -678,10 +680,10 @@ private lemma starProjection_ramanujanSubspace_congr {a b N : ℕ} [NeZero a] [N
   subst hab
   rfl
 
-/-- **FRSP–RSP Equivalence Theorem**: whenever `1 ≤ N` and every candidate period
-`q ∈ Finset.Icc 1 Q` divides `N`, Fast Ramanujan Subspace Pursuit produces the exact same
-selected periods, periodic components, and residuals as Ramanujan Subspace Pursuit at every
-iteration `k`. -/
+/-- **FRSP–RSP Equivalence Theorem** (Algorithm 2, `script_RSP.tex:1398-1421`): whenever `1 ≤ N`
+and every candidate period `q ∈ Finset.Icc 1 Q` divides `N`, Fast Ramanujan Subspace Pursuit
+produces the exact same selected periods, periodic components, and residuals as Ramanujan Subspace
+Pursuit at every iteration `k`. -/
 theorem frsp_eq_rsp_of_lcm_dvd {N Q : ℕ} [NeZero Q] (hN : 1 ≤ N)
     (hdvd : ∀ q ∈ Finset.Icc 1 Q, q ∣ N) (x : EuclideanSpace ℝ (Fin N)) (k : ℕ) :
     frspPeriod Q x k = rspPeriod Q x k ∧

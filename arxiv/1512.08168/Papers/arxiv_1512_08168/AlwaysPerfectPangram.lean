@@ -31,7 +31,7 @@ import Mathlib.Data.List.GetD
 /-!
 # Always-Perfect-Pangram Problem (Corollary 7.2) and Table 1 Always-Pangram Corollaries
 
-Formalization of **Corollary 7.2** (`main.tex:499-510`, `CFGAlwaysPerfectPangram ∈ P encCFG`)
+Formalization of **Corollary 7.2** (`main.tex:495-506`, `CFGAlwaysPerfectPangram ∈ P encCFG`)
 and all Table 1 (`tbl:summary`) always-pangram `P` and trivial-cell characterizations across
 `NFA`, `DFA`, `FinDFA`, `CofinDFA`, `2-SLT`, `3-SLT`, and `k-SPT`.
 -/

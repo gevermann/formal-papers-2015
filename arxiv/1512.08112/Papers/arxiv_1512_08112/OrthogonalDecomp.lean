@@ -58,21 +58,21 @@ decomposition* (`arXiv:1512.08112v1`), proved under standard Lean axioms.
 
 ## Source correspondence (`arXiv:1512.08112v1`, `script_RSP.tex`)
 
-* `\label{LEMMA1}` (Lemma 1): `ramanujanSubspace_le_periodicSubspace_of_dvd`,
+* Lemma 1 (`script_RSP.tex:1223-1229`): `ramanujanSubspace_le_periodicSubspace_of_dvd`,
   `ramanujanSubspace_eq_periodicSubspace_one`,
   `ramanujanSubspace_ne_periodicSubspace_of_one_lt`,
   `ramanujanSubspace_lt_periodicSubspace_of_dvd_of_one_lt`.
-* `\label{THE:ORTH}` (Theorem 4): `sum_intRamanujanSum_mul_sub_eq_zero_of_dvd_ne`,
-  `isOrtho_ramanujanSubspaceBase_of_dvd_ne`, `isOrtho_ramanujanSubspace_of_dvd_ne`, and errata
+* Theorem 4 (`script_RSP.tex:1253-1260`): `sum_intRamanujanSum_mul_sub_eq_zero_of_dvd_ne`,
+  `isOrtho_ramanujanSubspaceBase_of_dvd_ne`, `isOrtho_ramanujanSubspace_of_dvd_ne`, and
   counterexample `ramanujanSubspace_not_isOrtho_when_not_dvd` when $q \nmid N$.
-* `\label{COR:DEC}`, `\label{EQ:SUBDEC}`, `\label{EQ:SUBEN}` (Corollary 1):
+* Corollary 1, Equations (51)–(52) (`script_RSP.tex:1291-1314`):
   `orthogonalFamily_ramanujanSubspace_divisors`,
   `iSup_ramanujanSubspace_divisors_eq_periodicSubspace`,
   `directSum_isInternal_ramanujanSubspace_divisors`,
   `periodicSubspace_eq_sum_starProjection`, `periodicSubspace_norm_sq_eq_sum_starProjection`,
   `finrank_periodicSubspace_eq_sum_totient`.
-* Section 4.2 spanning condition ($\Phi(Q) \ge N$) and Mallat dictionary lower bound:
-  `totientSum`, `iSup_ramanujanSubspace_Icc_eq_top_of_totient_sum_ge`,
+* Section 4.2 spanning condition ($\Phi(Q) \ge N$, `script_RSP.tex:1054-1056`) and Mallat
+  dictionary lower bound: `totientSum`, `iSup_ramanujanSubspace_Icc_eq_top_of_totient_sum_ge`,
   `exists_max_starProjection_norm_sq_pos_of_totient_sum_ge`.
 -/
 
@@ -85,7 +85,8 @@ open Matrix Polynomial
 
 /-! ### Containment of divisor Ramanujan subspaces in the periodic subspace -/
 
-/-- Whenever `d ∣ q`, the `d`-Ramanujan subspace is contained in the `q`-periodic subspace. -/
+/-- Lemma 1 (`script_RSP.tex:1223-1229`): whenever `d ∣ q`, the `d`-Ramanujan subspace is
+contained in the `q`-periodic subspace. -/
 theorem ramanujanSubspace_le_periodicSubspace_of_dvd {d q N : ℕ} [NeZero d] [NeZero q]
     (hdq : d ∣ q) :
     ramanujanSubspace d N ≤ periodicSubspace q N :=
@@ -345,8 +346,9 @@ private lemma inner_periodicExtend_mul (q M : ℕ) [NeZero q]
   rw [hbij, Fintype.sum_prod_type]
   simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-/-- For distinct divisors `d₁, d₂` of `q` and any signal length `N` divisible by `q`, the
-Ramanujan subspaces `ramanujanSubspace d₁ N` and `ramanujanSubspace d₂ N` are orthogonal. -/
+/-- Theorem 4 (`script_RSP.tex:1253-1260`): for distinct divisors `d₁, d₂` of `q` and any signal
+length `N` divisible by `q`, the Ramanujan subspaces `ramanujanSubspace d₁ N` and
+`ramanujanSubspace d₂ N` are orthogonal. -/
 theorem isOrtho_ramanujanSubspace_of_dvd_ne {N q d₁ d₂ : ℕ} [NeZero d₁] [NeZero d₂]
     (hqN : q ∣ N) (hd₁ : d₁ ∣ q) (hd₂ : d₂ ∣ q) (hne : d₁ ≠ d₂) :
     Submodule.IsOrtho (ramanujanSubspace d₁ N) (ramanujanSubspace d₂ N) := by
@@ -421,8 +423,8 @@ theorem orthogonalFamily_ramanujanSubspace_divisors {q N : ℕ} (hqN : q ∣ N) 
   exact isOrtho_ramanujanSubspace_of_dvd_ne hqN (Nat.dvd_of_mem_divisors d₁.2)
     (Nat.dvd_of_mem_divisors d₂.2) (Subtype.coe_ne_coe.mpr hne)
 
-/-- The supremum of `ramanujanSubspace d N` over all divisors `d` of `q` equals
-`periodicSubspace q N`. -/
+/-- Corollary 1 (`script_RSP.tex:1291-1303`): the supremum of `ramanujanSubspace d N` over all
+divisors `d` of `q` equals `periodicSubspace q N`. -/
 theorem iSup_ramanujanSubspace_divisors_eq_periodicSubspace (q N : ℕ) [NeZero q] :
     (⨆ d : q.divisors, ramanujanSubspace d.1 N) = periodicSubspace q N := by
   apply le_antisymm
@@ -508,17 +510,18 @@ theorem iSup_ramanujanSubspace_divisors_eq_periodicSubspace (q N : ℕ) [NeZero 
     rw [← hw_sum]
     exact Submodule.sum_mem _ fun d _ ↦ hw_mem d
 
-/-- Every signal in `periodicSubspace q N` decomposes as the sum of its orthogonal projections
-onto the divisor Ramanujan subspaces `ramanujanSubspace d N` when `q ∣ N`. -/
+/-- Corollary 1, Equation (51) (`script_RSP.tex:1308-1310`): every signal in `periodicSubspace q N`
+decomposes as the sum of its orthogonal projections onto the divisor Ramanujan subspaces
+`ramanujanSubspace d N` when `q ∣ N`. -/
 theorem periodicSubspace_eq_sum_starProjection {q N : ℕ} [NeZero q] (hqN : q ∣ N)
     {x : EuclideanSpace ℝ (Fin N)} (hx : x ∈ periodicSubspace q N) :
     x = ∑ d : q.divisors, (ramanujanSubspace d.1 N).starProjection x := by
   rw [← iSup_ramanujanSubspace_divisors_eq_periodicSubspace q N] at hx
   exact ((orthogonalFamily_ramanujanSubspace_divisors hqN).sum_projection_of_mem_iSup x hx).symm
 
-/-- Parseval energy identity for `periodicSubspace q N`: when `q ∣ N`, the squared norm of any
-`q`-periodic signal equals the sum of squared norms of its projections onto the divisor
-Ramanujan subspaces. -/
+/-- Corollary 1, Equation (52) (`script_RSP.tex:1312-1314`): Parseval energy identity for
+`periodicSubspace q N`: when `q ∣ N`, the squared norm of any `q`-periodic signal equals the sum
+of squared norms of its projections onto the divisor Ramanujan subspaces. -/
 theorem periodicSubspace_norm_sq_eq_sum_starProjection {q N : ℕ} [NeZero q] (hqN : q ∣ N)
     {x : EuclideanSpace ℝ (Fin N)} (hx : x ∈ periodicSubspace q N) :
     ‖x‖ ^ 2 = ∑ d : q.divisors, ‖(ramanujanSubspace d.1 N).starProjection x‖ ^ 2 := by

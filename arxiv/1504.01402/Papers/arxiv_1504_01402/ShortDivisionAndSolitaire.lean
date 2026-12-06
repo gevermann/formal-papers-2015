@@ -56,7 +56,7 @@ Single-card Ship Out moves on `SolitaireBoard n m := Equiv.Perm (Fin n × Fin m)
     columns, and dynamics.
 -/
 
-@[expose] public section
+public section
 
 open Function Set
 
@@ -76,7 +76,7 @@ abbrev Solitaire52 : Type :=
 
 /-- Column `r` of `board` is fixed when all `n` cards in column `r` have the same rank `x` and each
 card sits in its suit-appropriate spot `(i, r)`. -/
-def IsFixedColumn {n m : ℕ} (board : SolitaireBoard n m) (r : Fin m) : Prop :=
+@[expose] def IsFixedColumn {n m : ℕ} (board : SolitaireBoard n m) (r : Fin m) : Prop :=
   ∃ x : Fin m, ∀ i : Fin n, board (i, r) = (i, x)
 
 /-- Decidability of `IsFixedColumn board r`. -/
@@ -90,7 +90,7 @@ theorem isFixedColumn_iff {n m : ℕ} (board : SolitaireBoard n m) (r : Fin m) :
   Iff.rfl
 
 /-- A board is won when every column `r : Fin m` is fixed. -/
-def IsWonBoard {n m : ℕ} (board : SolitaireBoard n m) : Prop :=
+@[expose] def IsWonBoard {n m : ℕ} (board : SolitaireBoard n m) : Prop :=
   ∀ r : Fin m, IsFixedColumn board r
 
 /-- Decidability of `IsWonBoard board`. -/
@@ -140,7 +140,8 @@ theorem solitaireMove_target_apply {n m : ℕ} (board : SolitaireBoard n m)
 
 /-- Conjugating a board by a suit permutation `σ : Equiv.Perm (Fin n)` relabels both card suits and
 row indices by `σ`. -/
-def solitaireSuitConjugate {n m : ℕ} (σ : Equiv.Perm (Fin n)) (board : SolitaireBoard n m) :
+@[expose] def solitaireSuitConjugate {n m : ℕ}
+    (σ : Equiv.Perm (Fin n)) (board : SolitaireBoard n m) :
     SolitaireBoard n m :=
   Equiv.permCongr (Equiv.prodCongr σ (Equiv.refl (Fin m))) board
 

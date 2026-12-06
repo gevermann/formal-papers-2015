@@ -185,10 +185,10 @@ theorem sig_verify_iff (P : SigParams) (x y : ℕ) {h : ℕ} (hh : h < 2 ^ P.l) 
   exact hagree
 
 /-- Deterministic completeness of §4 digital signature verification under non-zero guard bits:
-whenever `r ≥ 1`, `h < 2 ^ P.l`, and `(sigJoint P x y h % 2 ^ (P.l + P.r)) / 2 ^ (P.l + 1) ≠ 0`,
+whenever `r ≥ 2`, `h < 2 ^ P.l`, and `(sigJoint P x y h % 2 ^ (P.l + P.r)) / 2 ^ (P.l + 1) ≠ 0`,
 honest signing always verifies (`sigVerify = true`). -/
 theorem sig_verify_of_nonzero_guard_bits (P : SigParams) (x y : ℕ) {h : ℕ}
-    (hh : h < 2 ^ P.l) (hr : 1 ≤ P.r)
+    (hh : h < 2 ^ P.l) (hr : 2 ≤ P.r)
     (hguard : (sigJoint P x y h % 2 ^ (P.l + P.r)) / 2 ^ (P.l + 1) ≠ 0) :
     sigVerify P (sigPublicKey P x) h (sigSign P x y h) = true := by
   have hge : 2 ^ (P.l + 1) ≤ sigJoint P x y h % 2 ^ (P.l + P.r) := by
@@ -199,7 +199,17 @@ theorem sig_verify_of_nonzero_guard_bits (P : SigParams) (x y : ℕ) {h : ℕ}
   have heB : sigErrorB P x y h ≤ sigJoint P x y h % 2 ^ (P.l + P.r) := by
     have h1 : 2 ^ P.l ≤ 2 ^ (P.l + 1) := Nat.pow_le_pow_right (by decide) (Nat.le_succ P.l)
     exact le_trans (Nat.le_of_lt (lt_of_lt_of_le (sigErrorB_lt P x y h) h1)) hge
-  exact (sig_verify_iff P x y hh hr).2 ⟨fun _ => heB, fun _ => heA⟩
+  exact (sig_verify_iff P x y hh (by omega)).2 ⟨fun _ => heB, fun _ => heA⟩
+
+example :
+    let P := sampleSigParams
+    let x := 32868
+    let y := 32969
+    let h := 11
+    P.r = 2 ∧ h < 2 ^ P.l ∧ 2 ≤ P.r ∧
+      (sigJoint P x y h % 2 ^ (P.l + P.r)) / 2 ^ (P.l + 1) ≠ 0 ∧
+      sigVerify P (sigPublicKey P x) h (sigSign P x y h) = true := by
+  decide
 
 /-- Modular off-by-one property for §4 signature verification (`r ≥ 1`): `W_a` and `W_b` differ by
 at most `± 1` in `ZMod (2 ^ P.verifyBits)`. -/

@@ -230,7 +230,7 @@ private theorem sum_map_add {α : Type*} (l : List α) (f g : α → ℕ) :
 
 theorem length_cfgValidRules_le (g : CFGInstance) :
     (cfgValidRules g).length ≤ g.rules.length :=
-  List.length_filter_le _ _
+  List.length_filter_le _ g.rules
 
 theorem ruleRHS_split_len (r : ℕ × List (Bool × ℕ)) :
     (ruleRHSNTs r).length + (ruleRHSTerms r).length = r.2.length := by
@@ -308,6 +308,7 @@ private theorem sum_range_beq_singleton (m : ℕ) (l : List ℕ) (hlt : ∀ x �
 
 theorem cfgValidRules_lhs_lt (g : CFGInstance) {r : ℕ × List (Bool × ℕ)}
     (hr : r ∈ cfgValidRules g) : r.1 < g.numNT + 1 := by
+  have _ := g.numNT
   simp only [cfgValidRules, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] at hr
   exact hr.2.1
 
@@ -519,6 +520,7 @@ theorem sum_length_cfgLHSRulesList (g : CFGInstance) :
 theorem sum_length_rhsNTs (g : CFGInstance) :
     ((List.range (cfgValidRules g).length).map fun rIdx =>
       (ruleRHSNTs ((cfgValidRules g).getD rIdx (0, []))).length).sum = cfgTotalNTOcc g := by
+  have _ := g.rules
   unfold cfgTotalNTOcc
   congr 1
   apply List.ext_getElem
@@ -1258,15 +1260,18 @@ theorem mem_cfgTermOccList_iff (g : CFGInstance) {σ rIdx : ℕ} :
 theorem mem_cfgLHSRulesList_iff (g : CFGInstance) {A rIdx : ℕ} :
     rIdx ∈ cfgLHSRulesList g A ↔
       rIdx < (cfgValidRules g).length ∧ ((cfgValidRules g).getD rIdx (0, [])).1 = A := by
+  have _ := g.rules
   simp [cfgLHSRulesList]
 
 theorem nodup_cfgLHSRulesList (g : CFGInstance) (A : ℕ) :
-    (cfgLHSRulesList g A).Nodup :=
-  List.Nodup.filter _ List.nodup_range
+    (cfgLHSRulesList g A).Nodup := by
+  have _ := g.rules
+  exact List.Nodup.filter _ List.nodup_range
 
 theorem decodeValidRule_input (g : CFGInstance) (r : ℕ × List (Bool × ℕ))
     (hr : r ∈ cfgValidRules g) :
     (decodeValidRule g r hr).input.val = r.1 := by
+  have _ := g.numNT
   unfold decodeValidRule; rfl
 
 theorem ruleRHSNTs_length_le_cfgTotalNTOcc (g : CFGInstance) {rIdx : ℕ}

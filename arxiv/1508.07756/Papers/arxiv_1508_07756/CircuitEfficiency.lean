@@ -246,9 +246,8 @@ theorem size_kexEndToEndCircuit_le {p q m r : ℕ} (hq : q ≤ p) (hmr : m + r �
   change (modDivCircuit p q hq).size + 0 + (modDivCircuit (p - q) (m + r) hmr).size ≤ _
   nlinarith
 
-/-- Boolean circuit computing a §4 digital signature `(S1, S2)` from `(Z, H, X, Y)` (`p`-bit words,
-with `X + Y < 2 ^ p` so modular addition equals integer addition):
-computes `S1 = modDiv Z p q Y` and `S2 = modDiv H p q ((X + Y) % 2 ^ p)`. -/
+/-- Boolean circuit computing a §4 digital signature `(S1, S2)` from `(Z, H, X, Y)` (`p`-bit words):
+computes `S1 = modDiv Z p q Y` and `S2 = modDiv H p q ((X + Y) % 2 ^ p) = modDiv H p q (X + Y)`. -/
 @[expose] def sigSignCircuit (p q : ℕ) (hq : q ≤ p) :
     Circuit signature ((p + p) + (p + p)) ((p - q) + (p - q)) :=
   let s1 : Circuit signature ((p + p) + (p + p)) (p - q) :=
@@ -263,9 +262,9 @@ computes `S1 = modDiv Z p q Y` and `S2 = modDiv H p q ((X + Y) % 2 ^ p)`. -/
     (modDivCircuit p q hq).comp (passH.append addXY)
   s1.append s2
 
-/-- Exact functional correctness of `sigSignCircuit` whenever `val x + val y < 2 ^ p`. -/
-theorem val_eval_sigSignCircuit {p q : ℕ} (hq : q ≤ p) (z h x y : BitString p)
-    (hxy : (BitString.equivFin p x : ℕ) + (BitString.equivFin p y : ℕ) < 2 ^ p) :
+/-- Exact functional correctness of `sigSignCircuit` for all `p`-bit inputs `z, h, x, y`
+(even when `val x + val y ≥ 2 ^ p`, since `modDiv` depends on `x + y` only modulo `2 ^ p`). -/
+theorem val_eval_sigSignCircuit {p q : ℕ} (hq : q ≤ p) (z h x y : BitString p) :
     let out := (sigSignCircuit p q hq).eval interpretation
       (Fin.append (Fin.append z h) (Fin.append x y))
     (BitString.equivFin (p - q) (BitString.fstBits out) : ℕ) =
@@ -296,8 +295,10 @@ theorem val_eval_sigSignCircuit {p q : ℕ} (hq : q ≤ p) (z h x y : BitString 
     funext i
     simp only [Function.comp_apply, Fin.append_right]
   rw [hin1, hin2, hin3, val_eval_modDivCircuit hq, val_eval_modDivCircuit hq,
-    val_eval_carryLookaheadAdd, Nat.mod_eq_of_lt hxy]
-  exact ⟨rfl, rfl⟩
+    val_eval_carryLookaheadAdd]
+  refine ⟨rfl, ?_⟩
+  have hh : (BitString.equivFin p h : ℕ) < 2 ^ p := (BitString.equivFin p h).isLt
+  rw [← Nat.mod_eq_of_lt hh, modDiv_mod_left_right, Nat.mod_eq_of_lt hh]
 
 /-- Quadratic gate-count bound for `sigSignCircuit` (§5, `main.tex:150`):
 at most `147 * (p + 1) ^ 2` gates. -/
@@ -493,5 +494,79 @@ theorem size_modDivCheckCircuit_le {p q k : ℕ} (hq : q ≤ p) (hk : k ≤ p) :
   simp only [modDivCheckCircuit, Circuit.size_comp, Circuit.size_append, Circuit.size_wiring,
     Circuit.mapInputs_size, size_zeroExtendCircuit, Formula.size_toCircuit]
   omega
+
+/-- Single-output Boolean circuit for §4 digital signature verification (`main.tex:138-140,150`):
+given `(w := p - q)`-bit inputs `(z, h)` and `(s1, u, s2)` and shift `d := l + r ≤ w`,
+computes `W_a = modDiv h w d (s1 + u)` and `W_b = modDiv z w d s2` and outputs `true` iff
+`W_a = W_b`. -/
+@[expose] def sigVerifyCircuit (w d : ℕ) (hd : d ≤ w) :
+    Circuit signature ((w + w) + ((w + w) + w)) 1 :=
+  let passZ : Circuit signature ((w + w) + ((w + w) + w)) w :=
+    Circuit.wiring signature (fun iZ => Fin.castAdd ((w + w) + w) (Fin.castAdd w iZ))
+  let passH : Circuit signature ((w + w) + ((w + w) + w)) w :=
+    Circuit.wiring signature (fun iH => Fin.castAdd ((w + w) + w) (Fin.natAdd w iH))
+  let addS1U : Circuit signature ((w + w) + ((w + w) + w)) w :=
+    (carryLookaheadAdd w).mapInputs (fun i : Fin (w + w) => Fin.natAdd (w + w) (Fin.castAdd w i))
+  let passS2 : Circuit signature ((w + w) + ((w + w) + w)) w :=
+    Circuit.wiring signature (fun iS2 => Fin.natAdd (w + w) (Fin.natAdd (w + w) iS2))
+  let wa : Circuit signature ((w + w) + ((w + w) + w)) (w - d) :=
+    (modDivCircuit w d hd).comp (passH.append addS1U)
+  let wb : Circuit signature ((w + w) + ((w + w) + w)) (w - d) :=
+    (modDivCircuit w d hd).comp (passZ.append passS2)
+  (eqBitStringFormula (w - d)).toCircuit.comp (wa.append wb)
+
+/-- Exact functional correctness of `sigVerifyCircuit`: output wire `0` is `true` iff
+`modDiv (val h) w d (val s1 + val u) = modDiv (val z) w d (val s2)`. -/
+theorem eval_sigVerifyCircuit_eq_true_iff {w d : ℕ} (hd : d ≤ w)
+    (z h s1 u s2 : BitString w) :
+    (sigVerifyCircuit w d hd).eval interpretation
+        (Fin.append (Fin.append z h) (Fin.append (Fin.append s1 u) s2)) 0 = true ↔
+      modDiv (BitString.equivFin w h : ℕ) w d
+          ((BitString.equivFin w s1 : ℕ) + (BitString.equivFin w u : ℕ)) =
+        modDiv (BitString.equivFin w z : ℕ) w d (BitString.equivFin w s2 : ℕ) := by
+  simp only [sigVerifyCircuit, Circuit.eval_comp, Circuit.eval_append, Circuit.eval_mapInputs,
+    Circuit.eval_wiring, Formula.eval_toCircuit]
+  have hinZ :
+      (Fin.append (Fin.append z h) (Fin.append (Fin.append s1 u) s2) ∘
+        fun iZ : Fin w => Fin.castAdd ((w + w) + w) (Fin.castAdd w iZ)) = z := by
+    funext i; simp
+  have hinH :
+      (Fin.append (Fin.append z h) (Fin.append (Fin.append s1 u) s2) ∘
+        fun iH : Fin w => Fin.castAdd ((w + w) + w) (Fin.natAdd w iH)) = h := by
+    funext i; simp only [Function.comp_apply, Fin.append_left, Fin.append_right]
+  have hinS1U :
+      (Fin.append (Fin.append z h) (Fin.append (Fin.append s1 u) s2) ∘
+        fun i : Fin (w + w) => Fin.natAdd (w + w) (Fin.castAdd w i)) = Fin.append s1 u := by
+    funext i; simp only [Function.comp_apply, Fin.append_right, Fin.append_left]
+  have hinS2 :
+      (Fin.append (Fin.append z h) (Fin.append (Fin.append s1 u) s2) ∘
+        fun iS2 : Fin w => Fin.natAdd (w + w) (Fin.natAdd (w + w) iS2)) = s2 := by
+    funext i; simp only [Function.comp_apply, Fin.append_right]
+  rw [hinZ, hinH, hinS1U, hinS2, eval_eqBitStringFormula, decide_eq_true_eq]
+  have hh : (BitString.equivFin w h : ℕ) < 2 ^ w := (BitString.equivFin w h).isLt
+  constructor
+  · intro heq
+    have hval := congrArg (fun b : BitString (w - d) => (BitString.equivFin (w - d) b : ℕ)) heq
+    rw [val_eval_modDivCircuit hd, val_eval_modDivCircuit hd, val_eval_carryLookaheadAdd,
+      ← Nat.mod_eq_of_lt hh, modDiv_mod_left_right] at hval
+    exact hval
+  · intro hval
+    apply (BitString.equivFin (w - d)).injective
+    apply Fin.ext
+    rw [val_eval_modDivCircuit hd, val_eval_modDivCircuit hd, val_eval_carryLookaheadAdd,
+      ← Nat.mod_eq_of_lt hh, modDiv_mod_left_right]
+    exact hval
+
+/-- Quadratic gate-count bound for `sigVerifyCircuit` (§5, `main.tex:150`):
+at most `153 * (w + 1) ^ 2` gates. -/
+theorem size_sigVerifyCircuit_le {w d : ℕ} (hd : d ≤ w) :
+    (sigVerifyCircuit w d hd).size ≤ 153 * (w + 1) ^ 2 := by
+  have h1 := size_modDivCircuit_le hd
+  have h2 := size_carryLookaheadAdd_le w
+  have h3 := size_eqBitStringFormula_le (w - d)
+  have hwd : w - d ≤ w := Nat.sub_le w d
+  simp only [sigVerifyCircuit, Circuit.size_comp, Circuit.size_append, Circuit.size_wiring,
+    Circuit.mapInputs_size, Formula.size_toCircuit]
+  nlinarith
 
 end Papers.arxiv_1508_07756

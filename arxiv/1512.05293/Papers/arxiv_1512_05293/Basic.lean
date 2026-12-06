@@ -21,14 +21,14 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 
 This module establishes the foundational power-series and polynomial definitions for
 `arXiv:1512.05293`:
-* the formal multiple polylogarithm series `multiPolylogSeries` (`\eqref{multipolylog}`), its
+* the formal multiple polylogarithm series `multiPolylogSeries` (Eq. (8)), its
   bridges to `PowerSeries.polylogSeries` and `MultipleZeta.multiplePolylog`, and the differential
-  recurrences of `\eqref{df}`;
+  recurrences of Eq. (24);
 * the generalized multi poly-Euler exponential generating series `multiPolyEulerSeries` and
-  polynomials `multiPolyEulerPoly` (`\eqref{multipolyeuler}`), together with real specializations
+  polynomials `multiPolyEulerPoly` (Eq. (11)), together with real specializations
   `multiPolyEulerReal` ($E_n^{(k_1,\dots,k_r)}(x; a, b, c)$) and `multiPolyEulerTwoParamReal`
   ($E_n^{(k_1,\dots,k_r)}(x; a, b)$), Section 1 expansion/translation/derivative/addition
-  identities (`\eqref{prop1}`, `\eqref{prop2}`, `\eqref{prop4}`), and convergent analytic series;
+  identities (Eqs. (12)–(13) and the Section 1 addition formula), and convergent analytic series;
 * the higher-order Frobenius–Euler generating series `frobeniusEulerSeries` and polynomials
   `frobeniusEulerPoly` ($H_n^{(s)}(x; \lambda)$).
 
@@ -37,7 +37,7 @@ This module establishes the foundational power-series and polynomial definitions
 - `multiPolylogCoeff`, `multiPolylogSeries`, `multiPolylogSeries_nil`,
   `multiPolylogSeries_singleton`, `X_mul_derivative_multiPolylogSeries_concat`,
   `one_sub_X_mul_derivative_multiPolylogSeries_concat_one`: formal multiple polylogarithm series
-  and differential recurrences (`\eqref{multipolylog}`, `\eqref{df}`).
+  and differential recurrences (Eqs. (8) and (24)).
 - `multiPolyEulerSeries`, `multiPolyEulerCoeff`, `multiPolyEulerPoly`, `multiPolyEulerReal`,
   `multiPolyEulerTwoParamReal`, `multiPolyEuler_eq_sum_binomial`,
   `multiPolyEuler_eq_rescale_shift`, `derivative_multiPolyEulerPoly_succ`,
@@ -48,17 +48,17 @@ This module establishes the foundational power-series and polynomial definitions
 ## Source correspondence
 
 - `main.tex` (`arXiv:1512.05293`):
-  - `\eqref{multipolylog}`: `multiPolylogCoeff`, `multiPolylogSeries`
-  - `\eqref{multipolyeuler}`, `\eqref{prop1}`, `\eqref{prop2}`, `\eqref{prop4}`:
+  - Eq. (8): `multiPolylogCoeff`, `multiPolylogSeries`
+  - Eq. (11), Eq. (12), Eq. (13), and Section 1 addition formula (line 139):
     `multiPolyEulerSeries`, `multiPolyEulerCoeff`, `multiPolyEulerPoly`, `multiPolyEulerReal`,
     `multiPolyEulerTwoParamReal`, `multiPolyEuler_eq_sum_binomial`,
     `multiPolyEuler_eq_rescale_shift`, `derivative_multiPolyEulerPoly_succ`,
     `multiPolyEuler_add`
-  - `\eqref{df}`: `X_mul_derivative_multiPolylogSeries_concat`,
+  - Eq. (24): `X_mul_derivative_multiPolylogSeries_concat`,
     `one_sub_X_mul_derivative_multiPolylogSeries_concat_one`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -74,7 +74,7 @@ $k = [k_1,\dots,k_r] \in \mathbb{Z}^r$, with $[X^m]\,\mathrm{Li}_{[]}(X) = \delt
 For $k \ne []$, writing $k' = k.\mathrm{dropLast}$ and $k_r = k.\mathrm{getLast}$,
 $[X^m]\,\mathrm{Li}_k(X) = \sum_{0 < m_1 < \dots < m_{r-1} < m}
 \bigl(\prod_{j=1}^{r-1} m_j^{-k_j}\bigr) m^{-k_r}$. -/
-def multiPolylogTupleCoeff (k : List ℤ) (m : ℕ) : ℚ :=
+@[expose] def multiPolylogTupleCoeff (k : List ℤ) (m : ℕ) : ℚ :=
   if hk : k = [] then
     if m = 0 then 1 else 0
   else if m = 0 then
@@ -172,7 +172,7 @@ theorem multiPolylogTupleCoeff_singleton (k₁ : ℤ) (m : ℕ) :
 $\mathrm{Li}_{(k_1,\dots,k_r)}(X) = \sum_{0 < m_1 < \dots < m_r}
 \frac{X^{m_r}}{m_1^{k_1}\cdots m_r^{k_r}} \in R\llbracket X \rrbracket$
 over any commutative $\mathbb{Q}$-algebra $R$. -/
-def multiPolylogTupleSeries (R : Type*) [CommRing R] [Algebra ℚ R] (k : List ℤ) : R⟦X⟧ :=
+@[expose] def multiPolylogTupleSeries (R : Type*) [CommRing R] [Algebra ℚ R] (k : List ℤ) : R⟦X⟧ :=
   PowerSeries.mk fun m ↦ algebraMap ℚ R (multiPolylogTupleCoeff k m)
 
 /-- Definitional formula for `multiPolylogTupleSeries`. -/
@@ -219,7 +219,7 @@ theorem map_multiPolylogTupleSeries {R S : Type*} [CommRing R] [Algebra ℚ R]
   ext m
   simp [RingHom.map_rat_algebraMap]
 
-/-- First branch of Eq. `\eqref{df}`: for any index tuple $k' ++ [k_r]$,
+/-- First branch of Eq. (24): for any index tuple $k' ++ [k_r]$,
 $X \cdot \frac{\mathrm{d}}{\mathrm{d}X} \mathrm{Li}_{k' ++ [k_r]}(X) =
 \mathrm{Li}_{k' ++ [k_r - 1]}(X)$. -/
 theorem X_mul_derivative_multiPolylogTupleSeries_concat
@@ -403,7 +403,7 @@ private lemma coeff_multiPolylogTupleCoeff_concat_zero_succ
     (fun s _ ↦ ?_)
   simp only [(Finset.mem_powersetCard.mp s.2).2, ↓reduceDIte]
 
-/-- Second branch of Eq. `\eqref{df}`: when $k_r = 1$,
+/-- Second branch of Eq. (24): when $k_r = 1$,
 $(1 - X) \cdot \frac{\mathrm{d}}{\mathrm{d}X} \mathrm{Li}_{k' ++ [1]}(X) = \mathrm{Li}_{k'}(X)$. -/
 theorem one_sub_X_mul_derivative_multiPolylogTupleSeries_concat_one
     (R : Type*) [CommRing R] [Algebra ℚ R] (k' : List ℤ) :
@@ -482,7 +482,7 @@ variable (R : Type*) [CommRing R] [Algebra ℚ R]
 
 /-- Divided exponential series $\mathrm{divExp}(c) = \sum_{n=0}^\infty \frac{c^{n+1}}{(n+1)!} X^n$
 satisfying $X \cdot \mathrm{divExp}(c) = \exp(c X) - 1$. -/
-noncomputable def divExpOne (c : R) : R⟦X⟧ :=
+@[expose] noncomputable def divExpOne (c : R) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ ((n + 1).factorial : ℚ)⁻¹ • c ^ (n + 1)
 
 /-- Definitional formula for `divExpOne`. -/
@@ -554,7 +554,7 @@ $\sum_{n=0}^\infty E_n^{(k)}(x; \alpha, \beta, \gamma) \frac{X^n}{n!} =
 \frac{2\,\mathrm{Li}_k(1 - e^{-(\alpha+\beta)X})}{(e^{-\alpha X} + e^{\beta X})^r} e^{r\gamma x X}$
 over a characteristic-zero field `K` (where for $a, b, c > 0$, $\alpha = \log a, \beta = \log b,
 \gamma = \log c$, and $r = k.\text{length}$). -/
-noncomputable def multiPolyEulerSeries (k : List ℤ) (α β γ x : K) : K⟦X⟧ :=
+@[expose] noncomputable def multiPolyEulerSeries (k : List ℤ) (α β γ x : K) : K⟦X⟧ :=
   (2 : K⟦X⟧) *
     ((multiPolylogTupleSeries K k).subst (1 - rescale (-(α + β)) (exp K))) *
     ((rescale (-α) (exp K) + rescale β (exp K)) ^ k.length)⁻¹ *
@@ -602,7 +602,7 @@ theorem mul_multiPolyEulerSeries (k : List ℤ) (α β γ x : K) :
         rw [PowerSeries.inv_mul_cancel _ hc, mul_one]
 
 /-- The $n$-th generalized multi poly-Euler value $E_n^{(k)}(x; \alpha, \beta, \gamma) \in K$. -/
-noncomputable def multiPolyEulerVal (k : List ℤ) (α β γ x : K) (n : ℕ) : K :=
+@[expose] noncomputable def multiPolyEulerVal (k : List ℤ) (α β γ x : K) (n : ℕ) : K :=
   (n.factorial : K) * coeff n (multiPolyEulerSeries K k α β γ x)
 
 /-- Definitional formula for `multiPolyEulerVal`. -/
@@ -619,10 +619,10 @@ theorem coeff_multiPolyEulerSeries (k : List ℤ) (α β γ x : K) (n : ℕ) :
     (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))]
 
 /-- The $n$-th generalized multi poly-Euler polynomial
-$E_n^{(k)}(X; \alpha, \beta, \gamma) \in K[X]$ satisfying `\eqref{prop1}`:
+$E_n^{(k)}(X; \alpha, \beta, \gamma) \in K[X]$ satisfying Eq. (12):
 $E_n^{(k)}(X; \alpha, \beta, \gamma) = \sum_{i=0}^n \binom{n}{i} (r\gamma)^{n-i}
 E_i^{(k)}(0; \alpha, \beta, 1) X^{n-i}$. -/
-noncomputable def multiPolyEulerPoly (k : List ℤ) (α β γ : K) (n : ℕ) : K[X] :=
+@[expose] noncomputable def multiPolyEulerPoly (k : List ℤ) (α β γ : K) (n : ℕ) : K[X] :=
   ∑ i ∈ Finset.range (n + 1),
     Polynomial.monomial (n - i)
       ((n.choose i : K) * (k.length * γ) ^ (n - i) * multiPolyEulerVal K k α β 1 0 i)
@@ -635,13 +635,13 @@ theorem multiPolyEulerPoly_def (k : List ℤ) (α β γ : K) (n : ℕ) :
           ((n.choose i : K) * (k.length * γ) ^ (n - i) * multiPolyEulerVal K k α β 1 0 i) := rfl
 
 /-- Real generalized multi poly-Euler polynomial evaluation $E_n^{(k)}(x; a, b, c) \in \mathbb{R}$
-for positive real parameters $a, b, c > 0$ (`\eqref{multipolyeuler}`). -/
-noncomputable def multiPolyEulerReal (k : List ℤ) (x a b c : ℝ) (n : ℕ) : ℝ :=
+for positive real parameters $a, b, c > 0$ (Eq. (11)). -/
+@[expose] noncomputable def multiPolyEulerReal (k : List ℤ) (x a b c : ℝ) (n : ℕ) : ℝ :=
   multiPolyEulerVal ℝ k (Real.log a) (Real.log b) (Real.log c) x n
 
 /-- Two-parameter real specialization $E_n^{(k)}(x; a, b) := E_n^{(k)}(x; a, b, e)$
-(`\eqref{prop1}`). -/
-noncomputable def multiPolyEulerTwoParamReal (k : List ℤ) (x a b : ℝ) (n : ℕ) : ℝ :=
+(Eq. (12)). -/
+@[expose] noncomputable def multiPolyEulerTwoParamReal (k : List ℤ) (x a b : ℝ) (n : ℕ) : ℝ :=
   multiPolyEulerReal k x a b (Real.exp 1) n
 
 /-- Definitional formula for `multiPolyEulerReal`. -/
@@ -669,7 +669,7 @@ theorem multiPolyEulerSeries_eq_zero_mul_exp (k : List ℤ) (α β γ x : K) :
       multiPolyEulerSeries K k α β 1 0 * rescale (k.length * γ * x) (exp K) := by
   simp [multiPolyEulerSeries_def, mul_assoc]
 
-/-- Polynomial expansion (`\eqref{prop1}`):
+/-- Polynomial expansion (Eq. (12)):
 $E_n^{(k)}(x; \alpha, \beta, \gamma) =
 \sum_{i=0}^n \binom{n}{i} (r\gamma)^{n-i} E_i^{(k)}(0; \alpha, \beta, 1) x^{n-i}$. -/
 theorem multiPolyEulerVal_eq_sum_binomial (k : List ℤ) (α β γ x : K) (n : ℕ) :
@@ -699,7 +699,7 @@ theorem eval_multiPolyEulerPoly (k : List ℤ) (α β γ x : K) (n : ℕ) :
   simp only [Polynomial.coe_evalRingHom, Polynomial.eval_monomial]
   rw [multiPolyEulerVal_eq_sum_binomial]
 
-/-- Real polynomial expansion (`\eqref{prop1}`):
+/-- Real polynomial expansion (Eq. (12)):
 $E_n^{(k)}(x; a, b, c) = \sum_{i=0}^n \binom{n}{i} (r \log c)^{n-i} E_i^{(k)}(0; a, b) x^{n-i}$. -/
 theorem multiPolyEulerReal_eq_sum_binomial (k : List ℤ) (x a b c : ℝ) (n : ℕ) :
     multiPolyEulerReal k x a b c n =
@@ -709,7 +709,7 @@ theorem multiPolyEulerReal_eq_sum_binomial (k : List ℤ) (x a b c : ℝ) (n : �
   simp only [multiPolyEulerReal_def, multiPolyEulerTwoParamReal_eq_val]
   exact multiPolyEulerVal_eq_sum_binomial ℝ k (Real.log a) (Real.log b) (Real.log c) x n
 
-/-- Appell addition formula (`\eqref{prop4}`):
+/-- Appell addition formula (Section 1, line 139):
 $E_n^{(k)}(x + y; \alpha, \beta, \gamma) =
 \sum_{i=0}^n \binom{n}{i} (r\gamma)^{n-i} E_i^{(k)}(x; \alpha, \beta, \gamma) y^{n-i}$. -/
 theorem multiPolyEulerVal_add (k : List ℤ) (α β γ x y : K) (n : ℕ) :
@@ -788,7 +788,7 @@ theorem derivative_multiPolyEulerPoly_succ (k : List ℤ) (α β γ : K) (n : �
   · omega
   · simp only [zero_mul, mul_zero]
 
-/-- Rescaled translation identity (`\eqref{prop2}`): for $\alpha + \beta \ne 0$,
+/-- Rescaled translation identity (Eq. (13)): for $\alpha + \beta \ne 0$,
 $E_n^{(k)}(x; \alpha, \beta, \gamma) =
 (\alpha + \beta)^n E_n^{(k)}\!\left(\frac{x\gamma - \beta}{\alpha + \beta}; 1, 0, 1\right)$. -/
 theorem multiPolyEulerVal_eq_rescale_shift (k : List ℤ) {α β : K} (hab : α + β ≠ 0)
@@ -931,8 +931,8 @@ variable (K : Type*) [Field K] [CharZero K]
 
 /-- Formal exponential generating series of the higher-order Frobenius–Euler polynomials
 $\sum_{n=0}^\infty H_n^{(s)}(x; \lambda) \frac{X^n}{n!} =
-\left(\frac{1 - \lambda}{e^X - \lambda}\right)^s e^{x X}$ (`\eqref{add1}`, line 175). -/
-noncomputable def frobeniusEulerSeries (s : ℕ) (lam x : K) : K⟦X⟧ :=
+\left(\frac{1 - \lambda}{e^X - \lambda}\right)^s e^{x X}$ (Theorem 2.1, line 175). -/
+@[expose] noncomputable def frobeniusEulerSeries (s : ℕ) (lam x : K) : K⟦X⟧ :=
   (C (1 - lam) * (exp K - C lam)⁻¹) ^ s * rescale x (exp K)
 
 /-- Definitional formula for `frobeniusEulerSeries`. -/
@@ -959,7 +959,7 @@ theorem mul_frobeniusEulerSeries {lam : K} (hlam : lam ≠ 1) (s : ℕ) (x : K) 
         rw [PowerSeries.mul_inv_cancel _ hc, one_pow, mul_one, map_pow]
 
 /-- The $n$-th higher-order Frobenius–Euler value $H_n^{(s)}(x; \lambda) \in K$. -/
-noncomputable def frobeniusEulerVal (s : ℕ) (lam x : K) (n : ℕ) : K :=
+@[expose] noncomputable def frobeniusEulerVal (s : ℕ) (lam x : K) (n : ℕ) : K :=
   (n.factorial : K) * coeff n (frobeniusEulerSeries K s lam x)
 
 /-- Definitional formula for `frobeniusEulerVal`. -/

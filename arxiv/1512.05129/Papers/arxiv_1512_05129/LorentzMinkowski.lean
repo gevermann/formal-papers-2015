@@ -37,7 +37,7 @@ and hyperbolic angle in Lorentz–Minkowski space $\mathbb{R}^{n+1}_1$.
 - `BP_in_Lorentzian__product_revise2.tex`: Section 2, pp. 2–3 (lines 81–94).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function InnerProductSpace Set
 open scoped BigOperators ContDiff RealInnerProductSpace

@@ -58,7 +58,7 @@ This module formalizes Section 7.5 (sequence trimming and limiting suits) of Doy
     grouped by limiting suit.
 -/
 
-@[expose] public section
+public section
 
 open Function Set
 
@@ -72,7 +72,7 @@ section Trimming
 
 /-- An index `t : ℕ` is a trimmed index of `s : ℕ → Fin (n + 1) × C` when no card of strictly
 smaller suit appears after time `t`. -/
-def IsTrimmedIndex {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) × C) (t : ℕ) : Prop :=
+@[expose] def IsTrimmedIndex {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) × C) (t : ℕ) : Prop :=
   ∀ t' : ℕ, (s t').1 < (s t).1 → t' < t
 
 @[simp, grind =]
@@ -98,7 +98,8 @@ theorem exists_infinite_suit {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) × C
   exists_infinite_suit_aux s
 
 /-- The smallest suit `i : Fin (n + 1)` that occurs infinitely often in `s`. -/
-noncomputable def limitingSuit {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) × C) : Fin (n + 1) :=
+@[expose] noncomputable def limitingSuit {n : ℕ} {C : Type*}
+    (s : ℕ → Fin (n + 1) × C) : Fin (n + 1) :=
   ⟨@Nat.find _ (Classical.decPred _) (exists_infinite_suit s),
     (@Nat.find_spec _ (Classical.decPred _) (exists_infinite_suit s)).1⟩
 
@@ -169,11 +170,12 @@ theorem isTrimmedIndex_infinite {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) �
 /-! ### 2. The Trimmed Subsequence -/
 
 /-- Strictly monotone enumeration of the trimmed indices of `s`. -/
-noncomputable def trimmedTime {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) × C) : ℕ → ℕ :=
+@[expose] noncomputable def trimmedTime {n : ℕ} {C : Type*}
+    (s : ℕ → Fin (n + 1) × C) : ℕ → ℕ :=
   Nat.nth (IsTrimmedIndex s)
 
 /-- The trimmed subsequence `s ∘ trimmedTime s`. -/
-noncomputable def trimmedSeq {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) × C) :
+@[expose] noncomputable def trimmedSeq {n : ℕ} {C : Type*} (s : ℕ → Fin (n + 1) × C) :
     ℕ → Fin (n + 1) × C :=
   s ∘ trimmedTime s
 
@@ -299,7 +301,7 @@ theorem shortDivideTrimmed {n : ℕ} {A : Type u} {B : Type v}
         (Equiv.sumComm ↥(ShortGoodRanks f) ↥(ShortBadRanks f))
     let step1 : A ↪ ↥(ShortBadRanks f) ⊕ ↥(ShortGoodRacks f) :=
       eA.toEmbedding.trans
-        (Embedding.sumMap (Embedding.refl ↥(ShortBadRanks f)) (shortGood_equiv f).toEmbedding)
+        (Embedding.sumMap (Embedding.refl ↥(ShortBadRanks f)) (shortGoodEquiv f).toEmbedding)
     exact ⟨step1.trans (f_sw.trans (Embedding.subtype (· ∈ ShortGoodRacks f)))⟩
 
 end ShortDivisionTrimmed

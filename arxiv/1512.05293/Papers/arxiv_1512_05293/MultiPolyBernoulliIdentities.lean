@@ -18,23 +18,23 @@ public import Papers.arxiv_1512_05293.MultiPolyBernoulli
 
 This module formalizes Theorems 4.3, 4.5, 4.6, 4.9 and Corollaries 4.7, 4.8 of `arXiv:1512.05293`
 (lines 515–623):
-* **Theorem 4.3** (`\label{thm40}` repaired): explicit finite-sum expansion in terms of
+* **Theorem 4.3** (Eq. (30) repaired): explicit finite-sum expansion in terms of
   `multiPolylogTupleCoeff` (`multiPolyBernoulliVal_eq_sum_explicit` and
   `multiPolyBernoulliReal_eq_sum_explicit`);
-* **Theorem 4.5** (`\label{thm42}`, `\eqref{eqnnew2}`): rescaled translation identity reducing
+* **Theorem 4.5** (Eq. (33) repaired): rescaled translation identity reducing
   arbitrary $(\alpha, \beta, \gamma)$ to $(1, 0, 1)$ (`multiPolyBernoulliVal_eq_rescale_shift`
   and `multiPolyBernoulliReal_eq_rescale_shift`);
-* **Theorem 4.6** (`\label{thm43}`, `\eqref{eqnnew3}` repaired) and **Corollary 4.7**
-  (`\label{cor1}`, `\eqref{eqnnew4}`): Appell derivative identities
+* **Theorem 4.6** (Eq. (34) repaired) and **Corollary 4.7** (Eq. (35) repaired): Appell
+  derivative identities
   (`derivative_multiPolyBernoulliPoly_succ`, `derivative_multiPolyBernoulliPoly_real_succ`,
   `derivative_multiPolyBernoulliPoly_twoParam_succ`, `derivative_polyBernoulliPoly_twoParam_succ`);
-* **Corollary 4.8** (`\label{cor2}`, `\eqref{eqnnew5}`) and **Theorem 4.9**
-  (`\label{multithm2}`): Appell addition formulas (`multiPolyBernoulliVal_add`,
+* **Corollary 4.8** (Eq. (36) repaired) and **Theorem 4.9** (line 621): Appell addition
+  formulas (`multiPolyBernoulliVal_add`,
   `multiPolyBernoulliReal_add`, `multiPolyBernoulliTwoParamReal_add`,
   `polyBernoulliTwoParamReal_add`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -45,7 +45,7 @@ section SectionFourIdentities
 
 variable (K : Type*) [Field K] [CharZero K]
 
-/-! ### Theorem 4.3 (`\label{thm40}` repaired): Explicit Formula -/
+/-! ### Theorem 4.3 (Eq. (30) repaired): Explicit Formula -/
 
 omit [CharZero K] in
 private lemma coeff_subst_eq_sum_range {b : K⟦X⟧} (hb0 : constantCoeff b = 0)
@@ -88,7 +88,7 @@ private lemma coeff_eq_zero_of_unit_mul_coeff_eq_zero {G F : K⟦X⟧} (hG : con
     rw [hprev, zero_add] at h0
     exact (mul_eq_zero.mp h0).resolve_left hG
 
-/-- **Theorem 4.3** (`\label{thm40}` repaired with $r\gamma x$ and $(j + r)\beta$, truncated to
+/-- **Theorem 4.3** (Eq. (30), repaired with $r\gamma x$ and $(j + r)\beta$, truncated to
 $r \le m_r \le n + r$): for $\alpha + \beta \ne 0$ and $n \ge 0$,
 $B_n^{(k)}(x; \alpha, \beta, \gamma) = \sum_{m_r = r}^{n + r} [X^{m_r}]\,\mathrm{Li}_k(X)
 \sum_{j=0}^{m_r - r} (-1)^j \binom{m_r - r}{j} (r\gamma x - j\alpha - (j + r)\beta)^n$. -/
@@ -229,7 +229,7 @@ theorem multiPolyBernoulliVal_eq_sum_explicit (k : List ℤ) {α β : K} (hab : 
     rwa [map_sub, sub_eq_zero] at h0
   rw [multiPolyBernoulliVal_def, hcoeff_eq, hS_val]
 
-/-- Real specialization of **Theorem 4.3** (`\label{thm40}` repaired): for $a, b > 0$ with
+/-- Real specialization of **Theorem 4.3** (Eq. (30) repaired): for $a, b > 0$ with
 $ab \ne 1$,
 $B_n^{(k)}(x; a, b, c) = \sum_{m_r = r}^{n + r} [X^{m_r}]\,\mathrm{Li}_k(X)
 \sum_{j=0}^{m_r - r} (-1)^j \binom{m_r - r}{j} (rx \log c - j \log a - (j + r) \log b)^n$. -/
@@ -249,9 +249,9 @@ theorem multiPolyBernoulliReal_eq_sum_explicit (k : List ℤ) {a b : ℝ} (ha : 
   rw [multiPolyBernoulliReal_def, multiPolyBernoulliVal_eq_sum_explicit ℝ k hlog_ne]
   rfl
 
-/-! ### Theorem 4.5 (`\label{thm42}`, `\eqref{eqnnew2}`): Rescaled Translation Identity -/
+/-! ### Theorem 4.5 (Eq. (33) repaired): Rescaled Translation Identity -/
 
-/-- **Theorem 4.5** (`\label{thm42}`, `\eqref{eqnnew2}`): for $\alpha + \beta \ne 0$,
+/-- **Theorem 4.5** (Eq. (33) repaired): for $\alpha + \beta \ne 0$,
 $B_n^{(k)}(x; \alpha, \beta, \gamma) =
 (\alpha + \beta)^n B_n^{(k)}\!\left(\frac{x\gamma - \beta}{\alpha + \beta}; 1, 0, 1\right)$. -/
 theorem multiPolyBernoulliVal_eq_rescale_shift (k : List ℤ) {α β : K} (hab : α + β ≠ 0)
@@ -317,7 +317,7 @@ theorem multiPolyBernoulliVal_eq_rescale_shift (k : List ℤ) {α β : K} (hab :
   rw [multiPolyBernoulliVal_def, hseries, coeff_rescale, multiPolyBernoulliVal_def]
   ring
 
-/-- Real specialization of **Theorem 4.5** (`\label{thm42}`, `\eqref{eqnnew2}`): for $a, b > 0$
+/-- Real specialization of **Theorem 4.5** (Eq. (33) repaired): for $a, b > 0$
 with $ab \ne 1$,
 $B_n^{(k)}(x; a, b, c) = (\log a + \log b)^n
 B_n^{(k)}\!\left(\frac{x \log c - \log b}{\log a + \log b}; e, 1, e\right)$. -/
@@ -335,9 +335,9 @@ theorem multiPolyBernoulliReal_eq_rescale_shift (k : List ℤ) {a b : ℝ} (ha :
   rw [multiPolyBernoulliReal_def, multiPolyBernoulliReal_exp_one_exp]
   exact multiPolyBernoulliVal_eq_rescale_shift ℝ k hlog_ne (Real.log c) x n
 
-/-! ### Theorem 4.6 (`\label{thm43}`) & Corollary 4.7 (`\label{cor1}`) -/
+/-! ### Theorem 4.6 (Eq. (34)) & Corollary 4.7 (Eq. (35)) -/
 
-/-- **Theorem 4.6** (`\label{thm43}`, `\eqref{eqnnew3}` repaired with $(n+1)r\gamma$):
+/-- **Theorem 4.6** (Eq. (34), repaired with $(n+1)r\gamma$):
 $\frac{\mathrm{d}}{\mathrm{d}X} B_{n+1}^{(k)}(X; \alpha, \beta, \gamma) =
 (n + 1) r \gamma B_n^{(k)}(X; \alpha, \beta, \gamma)$. -/
 theorem derivative_multiPolyBernoulliPoly_succ (k : List ℤ) (α β γ : K) (n : ℕ) :
@@ -389,7 +389,7 @@ theorem derivative_multiPolyBernoulliPoly_succ (k : List ℤ) (α β γ : K) (n 
   · omega
   · simp only [zero_mul, mul_zero]
 
-/-- Real specialization of **Theorem 4.6** (`\label{thm43}`, `\eqref{eqnnew3}` repaired):
+/-- Real specialization of **Theorem 4.6** (Eq. (34) repaired):
 $\frac{\mathrm{d}}{\mathrm{d}X} B_{n+1}^{(k)}(X; a, b, c) =
 (n + 1) r \log c \, B_n^{(k)}(X; a, b, c)$. -/
 theorem derivative_multiPolyBernoulliPoly_real_succ (k : List ℤ) (a b c : ℝ) (n : ℕ) :
@@ -399,7 +399,7 @@ theorem derivative_multiPolyBernoulliPoly_real_succ (k : List ℤ) (a b c : ℝ)
         multiPolyBernoulliPoly ℝ k (Real.log a) (Real.log b) (Real.log c) n :=
   derivative_multiPolyBernoulliPoly_succ ℝ k (Real.log a) (Real.log b) (Real.log c) n
 
-/-- **Corollary 4.7** (`\label{cor1}`, `\eqref{eqnnew4}`): specialization at $c = e$,
+/-- **Corollary 4.7** (Eq. (35) repaired): specialization at $c = e$,
 $\frac{\mathrm{d}}{\mathrm{d}X} B_{n+1}^{(k)}(X; a, b) = (n + 1) r B_n^{(k)}(X; a, b)$. -/
 theorem derivative_multiPolyBernoulliPoly_twoParam_succ (k : List ℤ) (a b : ℝ) (n : ℕ) :
     Polynomial.derivative
@@ -409,7 +409,7 @@ theorem derivative_multiPolyBernoulliPoly_twoParam_succ (k : List ℤ) (a b : �
   have h := derivative_multiPolyBernoulliPoly_real_succ k a b (Real.exp 1) n
   simpa [Real.log_exp] using h
 
-/-- Single-index ($r = 1$) form of **Corollary 4.7** (`\label{cor1}`, `\eqref{eqnnew4}`):
+/-- Single-index ($r = 1$) form of **Corollary 4.7** (Eq. (35)):
 $\frac{\mathrm{d}}{\mathrm{d}X} B_{n+1}^{(k_1)}(X; a, b) = (n + 1) B_n^{(k_1)}(X; a, b)$. -/
 theorem derivative_polyBernoulliPoly_twoParam_succ (k₁ : ℤ) (a b : ℝ) (n : ℕ) :
     Polynomial.derivative
@@ -419,9 +419,9 @@ theorem derivative_polyBernoulliPoly_twoParam_succ (k₁ : ℤ) (a b : ℝ) (n :
   have h := derivative_multiPolyBernoulliPoly_twoParam_succ [k₁] a b n
   simpa using h
 
-/-! ### Corollary 4.8 (`\label{cor2}`, `\eqref{eqnnew5}`) and Theorem 4.9 (`\label{multithm2}`) -/
+/-! ### Corollary 4.8 (Eq. (36)) and Theorem 4.9 (line 621) -/
 
-/-- **Theorem 4.9** (`\label{multithm2}`) in algebraic parameters:
+/-- **Theorem 4.9** (line 621) in algebraic parameters:
 $B_n^{(k)}(x + y; \alpha, \beta, \gamma) =
 \sum_{i=0}^n \binom{n}{i} (r\gamma)^{n-i} B_i^{(k)}(x; \alpha, \beta, \gamma) y^{n-i}$. -/
 theorem multiPolyBernoulliVal_add (k : List ℤ) (α β γ x y : K) (n : ℕ) :
@@ -446,7 +446,7 @@ theorem multiPolyBernoulliVal_add (k : List ℤ) (α β γ x y : K) (n : ℕ) :
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (n - i))
   field_simp [hi0, hni0]
 
-/-- **Theorem 4.9** (`\label{multithm2}`) in real parameters:
+/-- **Theorem 4.9** (line 621) in real parameters:
 $B_n^{(k)}(x + y; a, b, c) =
 \sum_{i=0}^n \binom{n}{i} (r \log c)^{n-i} B_i^{(k)}(x; a, b, c) y^{n-i}$. -/
 theorem multiPolyBernoulliReal_add (k : List ℤ) (x y a b c : ℝ) (n : ℕ) :
@@ -456,7 +456,7 @@ theorem multiPolyBernoulliReal_add (k : List ℤ) (x y a b c : ℝ) (n : ℕ) :
           multiPolyBernoulliReal k x a b c i * y ^ (n - i) :=
   multiPolyBernoulliVal_add ℝ k (Real.log a) (Real.log b) (Real.log c) x y n
 
-/-- **Corollary 4.8** (`\label{cor2}`, `\eqref{eqnnew5}`): specialization at $c = e$,
+/-- **Corollary 4.8** (Eq. (36) repaired): specialization at $c = e$,
 $B_n^{(k)}(x + y; a, b) = \sum_{i=0}^n \binom{n}{i} r^{n-i} B_i^{(k)}(x; a, b) y^{n-i}$. -/
 theorem multiPolyBernoulliTwoParamReal_add (k : List ℤ) (x y a b : ℝ) (n : ℕ) :
     multiPolyBernoulliTwoParamReal k (x + y) a b n =
@@ -466,7 +466,7 @@ theorem multiPolyBernoulliTwoParamReal_add (k : List ℤ) (x y a b : ℝ) (n : �
   rw [multiPolyBernoulliTwoParamReal_def, multiPolyBernoulliReal_add]
   simp [multiPolyBernoulliReal_def, Real.log_exp]
 
-/-- Single-index ($r = 1$) form of **Corollary 4.8** (`\label{cor2}`, `\eqref{eqnnew5}`):
+/-- Single-index ($r = 1$) form of **Corollary 4.8** (Eq. (36)):
 $B_n^{(k_1)}(x + y; a, b) = \sum_{i=0}^n \binom{n}{i} B_i^{(k_1)}(x; a, b) y^{n-i}$. -/
 theorem polyBernoulliTwoParamReal_add (k₁ : ℤ) (x y a b : ℝ) (n : ℕ) :
     multiPolyBernoulliTwoParamReal [k₁] (x + y) a b n =

@@ -52,21 +52,21 @@ intended-domain witnesses for RSP and FRSP.
 
 ## Source correspondence (`arXiv:1512.08112v1`, `script_RSP.tex`)
 
-* `\label{EQ:PES}`, `\label{EQ:PEHIST}`, `\label{EQ:SIMPER}` (Equations (55)–(62)):
-  `periodicEnergySpectrum`, `periodicEnergyDistHist`, `periodicEnergyHist`,
-  `hellingerHistogramDist`, `periodicHellingerDist`,
-  `hellingerHistogramDist_periodicEnergyDistHist_eq_periodicHellingerDist`,
+* Section 5.3, Equations (55)–(62) (`script_RSP.tex:1430-1495`): `periodicEnergySpectrum`,
+  `periodicEnergyDistHist`, `periodicEnergyHist`, `hellingerHistogramDist`,
+  `periodicHellingerDist`, `hellingerHistogramDist_periodicEnergyDistHist_eq_periodicHellingerDist`,
   `periodicCosineHellingerDist`, `periodicSimilarity`,
   `periodicCosineHellingerDist_mem_Icc_of_norm_eq`.
-* `\label{EQ:3PeriodSig}` (Equation (63), Section 6.1): `cosSignal`,
+* Section 6.1, Equation (63) (`script_RSP.tex:1533-1537`): `cosSignal`,
   `cosSignal_mem_ramanujanSubspace`, `threePeriodSignal`, `threePeriodSignal_mem_sup`,
   `threePeriodSignal_ne_zero`, `starProjection_threePeriodSignal_of_dvd`.
 
 ## Formalization notes
 
-* In Equations (61)–(62) (`\label{EQ:SIMPER}`), `D_cos(x, y) ∈ [0, 1]` and `S(x, y) ∈ [0, 1]` hold
-  when `‖h_x‖ = ‖h_y‖ > 0` (proved in `periodicCosineHellingerDist_mem_Icc_of_norm_eq`), whereas
-  for truncated `K`-iteration FRSP histograms with unequal norms `‖h_x‖ ≠ ‖h_y‖`,
+* In Section 5.3, Equations (61)–(62) (`script_RSP.tex:1485-1495`), `D_cos(x, y) ∈ [0, 1]` and
+  `S(x, y) ∈ [0, 1]` hold when `‖h_x‖ = ‖h_y‖ > 0` (proved in
+  `periodicCosineHellingerDist_mem_Icc_of_norm_eq`), whereas for truncated `K`-iteration FRSP
+  histograms with unequal norms `‖h_x‖ ≠ ‖h_y‖`,
   `periodicCosineHellingerDist_gt_one_of_unequal_norms` constructs genuine length-`4` signals
   whose `1`-step FRSP histograms yield `D_cos = 5 / 3 > 1` and `S = -2 / 3 < 0`. See
   `README.md#formalization-notes`.
@@ -80,7 +80,8 @@ open scoped InnerProductSpace
 
 /-! ### Periodic energy spectrum, Hellinger distances, and periodic similarity -/
 
-/-- Periodic energy spectrum `PES(q) = ‖comp q‖ ^ 2` of a period-indexed decomposition `comp`. -/
+/-- Equation (55) (`script_RSP.tex:1430-1432`): periodic energy spectrum
+`PES(q) = ‖comp q‖ ^ 2` of a period-indexed decomposition `comp`. -/
 noncomputable def periodicEnergySpectrum {N : ℕ}
     (comp : ℕ → EuclideanSpace ℝ (Fin N)) (q : ℕ) : ℝ :=
   ‖comp q‖ ^ 2
@@ -116,8 +117,8 @@ theorem periodicEnergyDistHist_apply {N : ℕ} (Q : ℕ) (x : EuclideanSpace ℝ
     periodicEnergyDistHist Q x comp q = ‖comp (q.1 + 1)‖ ^ 2 / ‖x‖ ^ 2 := by
   rfl
 
-/-- Periodic energy histogram `h_x ∈ ℝ^Q` with `q`-th entry `‖comp (q + 1)‖ / ‖x‖` for periods
-`1, ..., Q`. -/
+/-- Equation (59) (`script_RSP.tex:1477-1479`): periodic energy histogram `h_x ∈ ℝ^Q` with `q`-th
+entry `‖comp (q + 1)‖ / ‖x‖` for periods `1, ..., Q`. -/
 noncomputable def periodicEnergyHist {N : ℕ} (Q : ℕ) (x : EuclideanSpace ℝ (Fin N))
     (comp : ℕ → EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℝ (Fin Q) :=
   WithLp.toLp 2 fun q : Fin Q ↦ ‖comp (q.1 + 1)‖ / ‖x‖
@@ -282,7 +283,8 @@ theorem periodicCosineHellingerDist_self {Q : ℕ}
   field_simp [hpos.ne']
   ring
 
-/-- Periodic similarity `S(hx, hy) = 1 - periodicCosineHellingerDist hx hy`. -/
+/-- Equation (62) (`script_RSP.tex:1491-1494`): periodic similarity
+`S(hx, hy) = 1 - periodicCosineHellingerDist hx hy`. -/
 noncomputable def periodicSimilarity {Q : ℕ}
     (hx hy : EuclideanSpace ℝ (Fin Q)) : ℝ :=
   1 - periodicCosineHellingerDist hx hy
@@ -803,8 +805,9 @@ theorem cosSignal_mem_ramanujanSubspace (q N : ℕ) [NeZero q] :
     rw [periodicExtend_apply, cosSignal_apply, cosSignal_apply,
       ← stdAddChar_natCast_re q (n.1 % q), ← stdAddChar_natCast_re q n.1, ZMod.natCast_mod]
 
-/-- Synthetic three-period evaluation signal of length `N = 3060` with periods `17`, `36`, and
-`45`: `x[n] = cos(2π n / 17) + cos(2π n / 36) + cos(2π n / 45)`. -/
+/-- Section 6.1, Equation (63) (`script_RSP.tex:1533-1537`): synthetic three-period evaluation
+signal of length `N = 3060` with periods `17`, `36`, and `45`:
+`x[n] = cos(2π n / 17) + cos(2π n / 36) + cos(2π n / 45)`. -/
 noncomputable def threePeriodSignal : EuclideanSpace ℝ (Fin 3060) :=
   cosSignal 17 3060 + cosSignal 36 3060 + cosSignal 45 3060
 

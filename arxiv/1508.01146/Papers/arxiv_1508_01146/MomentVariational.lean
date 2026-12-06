@@ -51,12 +51,15 @@ This module formalizes Section 3 (Eqs. (1)–(3)) and Section 5 (Eq. (8), `m ∈
 ## Source correspondence
 
 * `SPDLaTeX.tex` (`arXiv:1508.01146v1`):
-  - Section 3 (Eqs. (1)–(3)): Euler–Lagrange derivatives, density inversion, strict convexity,
-    global optimality, and uniqueness.
-  - Section 5.2 (Eq. (8)): `differenceRatio_ge_one`, `differenceRatio_gt_one`,
+  - Section 3 (`SPDLaTeX.tex:127-172`; Eq. (1) `eqn:C` at `SPDLaTeX.tex:143-146`; Eq. (2)
+    `eqn:Lag` at `SPDLaTeX.tex:150-153`; Eq. (3) `eqn:f` at `SPDLaTeX.tex:158-161`):
+    Euler–Lagrange derivatives, density inversion, strict convexity, global optimality,
+    uniqueness, and non-vacuity witness (`spdDensity_isDensityOn_const_witness`).
+  - Section 5.2 (Eq. (8) `eqn:diffratio`, `SPDLaTeX.tex:232-235`; `fig:Fig2`,
+    `SPDLaTeX.tex:249-256`): `differenceRatio_ge_one`, `differenceRatio_gt_one`,
     `cdfPathLength_ge_width`, `tendsto_uniform_cdfPathLength_atTop`,
     `not_integrableOn_Ioi_sqrt_one_add_sq`.
-  - Section 5.3: `even_symmetrization_cdfPathLength_le`.
+  - Section 5.3 (`fig:Fig5`, `SPDLaTeX.tex:258-286`): `even_symmetrization_cdfPathLength_le`.
 -/
 
 public section
@@ -289,6 +292,49 @@ theorem spdDensity_isDensityOn {m : ℕ} {a b : ℝ} {lam : Fin (m + 1) → ℝ}
   · rw [spdDensity_def]
     exact div_nonneg (hbound x hx).1 (Real.sqrt_nonneg _)
   · simpa [rawMoment_def] using hmass
+
+/-- Unconditional non-vacuity witness for `spdDensity_isDensityOn`: on `[0, 2]` with `m = 0` and
+`λ₀ = 1 / √5`, `spdDensity lam` equals `1 / 2` everywhere and defines a valid density. -/
+theorem spdDensity_isDensityOn_const_witness :
+    let lam : Fin 1 → ℝ := fun _ => 1 / Real.sqrt 5
+    (∀ x ∈ Icc (0 : ℝ) 2,
+      0 ≤ ∑ i : Fin 1, lam i * x ^ i.val ∧ ∑ i : Fin 1, lam i * x ^ i.val < 1) ∧
+      rawMoment 0 2 (spdDensity lam) 0 = 1 ∧
+      IsDensityOn 0 2 (spdDensity lam) := by
+  intro lam
+  have h5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
+  have hlam_nonneg : 0 ≤ 1 / Real.sqrt 5 := by positivity
+  have hlam_lt : 1 / Real.sqrt 5 < 1 := by
+    rw [div_lt_one h5]
+    exact Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hsum : ∀ x : ℝ, (∑ i : Fin 1, lam i * x ^ i.val) = 1 / Real.sqrt 5 := by
+    intro x
+    rw [Finset.sum_eq_single 0]
+    · simp [lam]
+    · intro i _ hi
+      exact absurd (Fin.eq_zero i) hi
+    · intro h0
+      exact absurd (Finset.mem_univ 0) h0
+  have hbound : ∀ x ∈ Icc (0 : ℝ) 2,
+      0 ≤ ∑ i : Fin 1, lam i * x ^ i.val ∧ ∑ i : Fin 1, lam i * x ^ i.val < 1 := by
+    intro x _
+    rw [hsum x]
+    exact ⟨hlam_nonneg, hlam_lt⟩
+  have hval : ∀ x : ℝ, spdDensity lam x = 1 / 2 := by
+    intro x
+    rw [spdDensity_def, hsum x]
+    have hsq : (1 / Real.sqrt 5) ^ 2 = 1 / 5 := by
+      rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
+    rw [hsq]
+    have h45 : 1 - (1 : ℝ) / 5 = 4 / 5 := by norm_num
+    rw [h45, Real.sqrt_div (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+    field_simp [h5.ne']
+  have hmass : rawMoment 0 2 (spdDensity lam) 0 = 1 := by
+    rw [rawMoment_def]
+    simp only [pow_zero, one_mul, hval]
+    norm_num
+  exact ⟨hbound, hmass, spdDensity_isDensityOn (by norm_num) hbound hmass⟩
 
 private noncomputable def excessIntegrand {m : ℕ} (lam : Fin (m + 1) → ℝ) (f : ℝ → ℝ)
     (x : ℝ) : ℝ :=

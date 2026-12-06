@@ -63,7 +63,7 @@ Complete formalization of Section 6.1 ("Hardness evaluation") of Samir Bouftass,
 - `Papers.arxiv_1508_07756.exists_nandExpr_eq`, `eval_toMvPoly_eq`: NAND completeness and
   arithmetization soundness.
 - `Papers.arxiv_1508_07756.modDiv_iff_mvPoly_zero`: exact `𝔽₂` polynomial-system equivalence.
-- `Papers.arxiv_1508_07756.totalDegree_modDivPoly_pow_two_add_three`,
+- `Papers.arxiv_1508_07756.totalDegree_modDivPoly_pow_two_add_three_ge`,
   `totalDegree_modDivPoly_le_m`, `totalDegree_modDivPoly_pow_two_le_one`: degree achievability
   (`= j ≥ q`) and sharpness counterexamples for `main.tex:256`.
 -/

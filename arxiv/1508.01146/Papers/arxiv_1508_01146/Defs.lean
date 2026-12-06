@@ -41,18 +41,25 @@ ratio on bounded real intervals `[a, b]`.
   `(∑_{i=0}^m λ_i x^i) / √(1 - (∑_{i=0}^m λ_i x^i)²)`.
 * `gridStep`, `gridNode`, `gridMidpoint`, `momentWeight`, `piecewiseUniform`: uniform
   `n`-subinterval discretization of `[a, b]` and piecewise-constant density approximation.
+* `discreteMomentResidual`, `discreteLeastSquaresObj`, `IsDiscreteSPDFullFeasible`,
+  `IsDiscreteSPDMinimizer`: discrete moment residuals, least-squares objective, and the
+  `n`-variable discrete SPD feasibility and optimality predicates.
 * `differenceRatio`: relative excess CDF path length ratio comparing a reference density
   against a shortest-path density on `[a, b]`.
 
 ## Source correspondence
 
 * `SPDLaTeX.tex` (`arXiv:1508.01146v1`):
-  - Section 2 (Uniformity): `IsDensityOn`, `cdfPathLength`, `uniformDensity`, `uniformityIndex`.
-  - Section 3 (Eqs. (1)–(3)): `rawMoment`, `rawMomentConstraint`, `isoperimetricLagrangian`,
-    `spdDensity`.
-  - Section 4 (Eq. (4)): `gridStep`, `gridNode`, `gridMidpoint`, `momentWeight`,
-    `piecewiseUniform`.
-  - Section 5.2 (Eq. (8)): `differenceRatio`.
+  - Section 2 (`sec:unif`, Definition: Uniformity Index, `SPDLaTeX.tex:101-125`): `IsDensityOn`,
+    `cdfPathLength`, `uniformDensity`, `uniformityIndex`.
+  - Section 3 (Eq. (1) `eqn:C` at `SPDLaTeX.tex:143-146`; Eq. (2) `eqn:Lag` at
+    `SPDLaTeX.tex:150-153`; Eq. (3) `eqn:f` at `SPDLaTeX.tex:158-161`): `rawMoment`,
+    `rawMomentConstraint`, `isoperimetricLagrangian`, `spdDensity`.
+  - Section 4 (`SPDLaTeX.tex:174-218`; Eq. (4) `eqn:M` at `SPDLaTeX.tex:179-183`; Eq. (5)
+    `eqn:obj` at `SPDLaTeX.tex:187-190`; Eq. (7) at `SPDLaTeX.tex:212-216`): `gridStep`,
+    `gridNode`, `gridMidpoint`, `momentWeight`, `piecewiseUniform`, `discreteMomentResidual`,
+    `discreteLeastSquaresObj`, `IsDiscreteSPDFullFeasible`, `IsDiscreteSPDMinimizer`.
+  - Section 5.2 (Eq. (8) `eqn:diffratio`, `SPDLaTeX.tex:232-235`): `differenceRatio`.
 -/
 
 public section
@@ -232,6 +239,71 @@ lemma differenceRatio_def (a b : ℝ) (fME fSP : ℝ → ℝ) :
       (cdfPathLength a b fME - Real.sqrt (1 + (b - a) ^ 2)) /
         (cdfPathLength a b fSP - Real.sqrt (1 + (b - a) ^ 2)) :=
   rfl
+
+/-- The `k`-th discrete moment residual `M_n^k = ∑_{i=0}^{n-1} vals(i) * δ_{n,i}^k - target`
+(Section 4, Eq. (4) `eqn:M`, `SPDLaTeX.tex:179-183`). -/
+@[expose] noncomputable def discreteMomentResidual (a b : ℝ) {n : ℕ} (vals : Fin n → ℝ)
+    (target : ℝ) (k : ℕ) : ℝ :=
+  (∑ i : Fin n, vals i * momentWeight a b n k i) - target
+
+/-- Unfolding lemma for `discreteMomentResidual`. -/
+lemma discreteMomentResidual_def (a b : ℝ) {n : ℕ} (vals : Fin n → ℝ) (target : ℝ) (k : ℕ) :
+    discreteMomentResidual a b vals target k =
+      (∑ i : Fin n, vals i * momentWeight a b n k i) - target :=
+  rfl
+
+/-- The discrete least-squares constraint objective `∑_{j=1}^m (M_n^j(λ))^2` evaluated at grid
+midpoints `p_i` (Section 4, Eq. (5) `eqn:obj`, `SPDLaTeX.tex:187-190`). -/
+@[expose] noncomputable def discreteLeastSquaresObj (a b : ℝ) {m : ℕ} (n : ℕ)
+    (lam : Fin (m + 1) → ℝ) (μ : Fin (m + 1) → ℝ) : ℝ :=
+  ∑ j : Fin m,
+    (discreteMomentResidual a b (fun i => spdDensity lam (gridMidpoint a b n i))
+      (μ j.succ) (j.val + 1)) ^ 2
+
+/-- Unfolding lemma for `discreteLeastSquaresObj`. -/
+lemma discreteLeastSquaresObj_def (a b : ℝ) {m : ℕ} (n : ℕ) (lam : Fin (m + 1) → ℝ)
+    (μ : Fin (m + 1) → ℝ) :
+    discreteLeastSquaresObj a b n lam μ =
+      ∑ j : Fin m,
+        (discreteMomentResidual a b (fun i => spdDensity lam (gridMidpoint a b n i))
+          (μ j.succ) (j.val + 1)) ^ 2 :=
+  rfl
+
+/-- Feasibility predicate for the `n`-variable discrete optimization problem (Section 4, Eq. (7),
+`SPDLaTeX.tex:212-216`): nonnegativity `0 ≤ vals i` and exact raw moment matching `M_n^k = 0` for
+`0 ≤ k ≤ m`. -/
+@[expose] def IsDiscreteSPDFullFeasible (a b : ℝ) {m n : ℕ} (μ : Fin (m + 1) → ℝ)
+    (vals : Fin n → ℝ) : Prop :=
+  (∀ i : Fin n, 0 ≤ vals i) ∧
+    (∀ k : Fin (m + 1), discreteMomentResidual a b vals (μ k) k.val = 0)
+
+/-- Unfolding lemma for `IsDiscreteSPDFullFeasible`. -/
+lemma isDiscreteSPDFullFeasible_def (a b : ℝ) {m n : ℕ} (μ : Fin (m + 1) → ℝ)
+    (vals : Fin n → ℝ) :
+    IsDiscreteSPDFullFeasible a b μ vals ↔
+      (∀ i : Fin n, 0 ≤ vals i) ∧
+        (∀ k : Fin (m + 1), discreteMomentResidual a b vals (μ k) k.val = 0) :=
+  Iff.rfl
+
+/-- Optimality predicate for the `n`-variable discrete optimization problem (Section 4, Eq. (7),
+`SPDLaTeX.tex:212-216`): `vals` is discrete-feasible and minimizes
+`δ_n * ∑_{i=0}^{n-1} √(1 + w_i^2)` over all discrete-feasible vectors `w : Fin n → ℝ`. -/
+@[expose] def IsDiscreteSPDMinimizer (a b : ℝ) {m n : ℕ} (μ : Fin (m + 1) → ℝ)
+    (vals : Fin n → ℝ) : Prop :=
+  IsDiscreteSPDFullFeasible a b μ vals ∧
+    ∀ w : Fin n → ℝ, IsDiscreteSPDFullFeasible a b μ w →
+      gridStep a b n * ∑ i : Fin n, Real.sqrt (1 + vals i ^ 2) ≤
+        gridStep a b n * ∑ i : Fin n, Real.sqrt (1 + w i ^ 2)
+
+/-- Unfolding lemma for `IsDiscreteSPDMinimizer`. -/
+lemma isDiscreteSPDMinimizer_def (a b : ℝ) {m n : ℕ} (μ : Fin (m + 1) → ℝ)
+    (vals : Fin n → ℝ) :
+    IsDiscreteSPDMinimizer a b μ vals ↔
+      IsDiscreteSPDFullFeasible a b μ vals ∧
+        ∀ w : Fin n → ℝ, IsDiscreteSPDFullFeasible a b μ w →
+          gridStep a b n * ∑ i : Fin n, Real.sqrt (1 + vals i ^ 2) ≤
+            gridStep a b n * ∑ i : Fin n, Real.sqrt (1 + w i ^ 2) :=
+  Iff.rfl
 
 /-- Whenever `f` is interval-integrable on `[a, b]`, `t ↦ √(1 + f(t)²)` is interval-integrable
 on `[a, b]` since `0 ≤ √(1 + u²) ≤ 1 + ‖u‖`. -/

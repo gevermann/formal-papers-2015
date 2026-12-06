@@ -26,36 +26,36 @@ for signal periodic decomposition* (`arXiv:1512.08112v1`).
 ## Main declarations
 
 * `IsPeriodicSignal`, `IsCyclicPeriodicSignal`, `IsExactlyPeriodicSignal`,
-  `IsExactlyPeriodicSeq`: $q$-periodic and exactly $q$-periodic signals (`DEF:periodic`,
-  `EQ:Period`, `DEF:Eperiodic`).
+  `IsExactlyPeriodicSeq`: $q$-periodic and exactly $q$-periodic signals (Definitions 1–2,
+  Equation (1)).
 * `periodicExtend`, `periodicSubspace`: periodic extension operator from $\mathbb{R}^q$ to
   $\mathbb{R}^N$ and the $q$-periodic subspace $\mathcal{P}_q \subseteq \mathbb{R}^N$.
 * `intRamanujanSum_prime`, `intRamanujanSum_prime_pow`,
   `intRamanujanSum_eq_prod_primeFactors`: prime-power evaluation and prime-factorization
-  product formula for Ramanujan sums (`SUBSEC_RS`, `Eq:theo-ari`), building on
+  product formula for Ramanujan sums (Section 2.2, Equation (6)), building on
   `ZMod.intRamanujanSum`.
 * `ramanujanMatrix`, `ramanujanProjMatrix`, `ramanujanSubspaceBase`, `ramanujanSubspace`:
   the integer circulant Ramanujan matrix $\mathbf{B}_q$, the projector matrix
-  $\mathbf{P}_q = \mathbf{B}_q / q$ (`EQ:ROProjector`), and the Ramanujan subspace
-  $\mathcal{S}_q \subseteq \mathbb{R}^N$ (`SEC:RS`).
+  $\mathbf{P}_q = \mathbf{B}_q / q$ (Equation (8)), and the Ramanujan subspace
+  $\mathcal{S}_q \subseteq \mathbb{R}^N$ (Section 2.3).
 
 ## Source correspondence (`arXiv:1512.08112v1`, `script_RSP.tex`)
 
-* `\label{DEF:periodic}`, `\label{EQ:Period}`: `IsPeriodicSignal`, `periodicSubspace`,
+* Definition 1, Equation (1) (`script_RSP.tex:634-640`): `IsPeriodicSignal`, `periodicSubspace`,
   `mem_periodicSubspace_iff`.
-* `\label{DEF:Eperiodic}`: `IsExactlyPeriodicSignal`, `IsExactlyCyclicPeriodicSignal`,
-  `IsExactlyPeriodicSeq`.
-* `\label{SUBSEC_RS}`, `\label{Eq:theo-ari}`: `intRamanujanSum_prime`,
+* Definition 2 (`script_RSP.tex:646-648`): `IsExactlyPeriodicSignal`,
+  `IsExactlyCyclicPeriodicSignal`, `IsExactlyPeriodicSeq`.
+* Section 2.2, Equation (6) (`script_RSP.tex:664-733`): `intRamanujanSum_prime`,
   `intRamanujanSum_prime_pow`, `intRamanujanSum_eq_prod_primeFactors`,
   `intRamanujanSum_twelve_values`.
-* `\label{SEC:RS}`, `\label{EQ:ROProjector}`: `ramanujanMatrix`, `ramanujanProjMatrix`,
-  `ramanujanSubspaceBase`, `ramanujanSubspace`.
+* Section 2.3, Equation (8) (`script_RSP.tex:736-767`): `ramanujanMatrix`,
+  `ramanujanProjMatrix`, `ramanujanSubspaceBase`, `ramanujanSubspace`.
 
 ## Formalization notes
 
-Informal prose after `\label{DEF:Eperiodic}` describes $\mathcal{S}_q$ as the set of all
-exactly $q$-periodic signals, which is not closed under addition for $q > 1$; Section 2.3 defines
-$\mathcal{S}_q = \mathrm{Range}(\mathbf{B}_q)$, formalized by `ramanujanSubspaceBase` and
+Informal prose after Definition 2 (`script_RSP.tex:656`) describes $\mathcal{S}_q$ as the set
+of all exactly $q$-periodic signals, which is not closed under addition for $q > 1$; Section 2.3
+defines $\mathcal{S}_q = \mathrm{Range}(\mathbf{B}_q)$, formalized by `ramanujanSubspaceBase` and
 `ramanujanSubspace`. See `README.md#formalization-notes`.
 -/
 
@@ -68,8 +68,9 @@ open Matrix
 
 /-! ### Periodic and exactly periodic signals -/
 
-/-- A signal `x : EuclideanSpace ℝ (Fin N)` of length `N` is `q`-periodic if `1 ≤ q` and
-`x(n + q) = x(n)` whenever `n + q < N`. -/
+/-- Definition 1 (Equation (1), `script_RSP.tex:634-640`): a signal
+`x : EuclideanSpace ℝ (Fin N)` of length `N` is `q`-periodic if `1 ≤ q` and `x(n + q) = x(n)`
+whenever `n + q < N`. -/
 def IsPeriodicSignal {N : ℕ} (q : ℕ) (x : EuclideanSpace ℝ (Fin N)) : Prop :=
   1 ≤ q ∧ ∀ (i : ℕ) (hi : i < N) (hiq : i + q < N), x ⟨i + q, hiq⟩ = x ⟨i, hi⟩
 
@@ -106,8 +107,8 @@ theorem isCyclicPeriodicSignal_iff {N : ℕ} (q : ℕ) (x : EuclideanSpace ℝ (
       1 ≤ q ∧ ∀ i : Fin N, x ⟨(i.1 + q) % N, Nat.mod_lt _ (Fin.pos i)⟩ = x i :=
   Iff.rfl
 
-/-- A signal `x : EuclideanSpace ℝ (Fin N)` is exactly `q`-periodic if `q` is the smallest
-positive period of `x`. -/
+/-- Definition 2 (`script_RSP.tex:646-648`): a signal `x : EuclideanSpace ℝ (Fin N)` is exactly
+`q`-periodic if `q` is the smallest positive period of `x`. -/
 def IsExactlyPeriodicSignal {N : ℕ} (q : ℕ) (x : EuclideanSpace ℝ (Fin N)) : Prop :=
   IsPeriodicSignal q x ∧ ∀ p : ℕ, 1 ≤ p → IsPeriodicSignal p x → q ≤ p
 
@@ -331,7 +332,8 @@ theorem intRamanujanSum_prime_pow {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m) (n :
       ite_eq_right hmr_ne1]
     simp
 
-/-- Prime-factorization product formula for Ramanujan sums: for `q ≥ 1` and `n : ℤ`,
+/-- Section 2.2, Equation (6) (`script_RSP.tex:703-717`): prime-factorization product formula for
+Ramanujan sums: for `q ≥ 1` and `n : ℤ`,
 `c_q(n) = ∏ p ∈ q.primeFactors, c_{p^{v_p(q)}}(n)`. -/
 theorem intRamanujanSum_eq_prod_primeFactors {q : ℕ} (hq : 1 ≤ q) (n : ℤ) :
     ZMod.intRamanujanSum q n =
@@ -419,8 +421,8 @@ theorem ramanujanMatrix_apply_int {q : ℕ} (i j : Fin q) :
     rw [heq, Int.add_mul_emod_self_right]
   rw [hmod, ZMod.intRamanujanSum_emod]
 
-/-- The orthogonal projection matrix `P_q = B_q / q` onto the base Ramanujan subspace in
-`ℝ^q`. -/
+/-- Equation (8) (`script_RSP.tex:762-764`): the orthogonal projection matrix `P_q = B_q / q` onto
+the base Ramanujan subspace in `ℝ^q`. -/
 noncomputable def ramanujanProjMatrix (q : ℕ) : Matrix (Fin q) (Fin q) ℝ :=
   (1 / (q : ℝ)) • ramanujanMatrix q
 
@@ -496,8 +498,9 @@ theorem sum_eq_zero_of_mem_ramanujanSubspaceBase {q : ℕ} (hq : 1 < q)
           refine Finset.sum_eq_zero fun j _ ↦ ?_
           rw [hcol j, mul_zero]
 
-/-- The Ramanujan subspace `𝒮_q ⊆ ℝ^N` for signals of length `N`, defined as the image of
-`ramanujanSubspaceBase q` under the periodic extension `periodicExtend q N`. -/
+/-- Section 2.3 (`script_RSP.tex:736-767`): the Ramanujan subspace `𝒮_q ⊆ ℝ^N` for signals of
+length `N`, defined as the image of `ramanujanSubspaceBase q` under the periodic extension
+`periodicExtend q N`. -/
 noncomputable def ramanujanSubspace (q N : ℕ) [NeZero q] :
     Submodule ℝ (EuclideanSpace ℝ (Fin N)) :=
   (ramanujanSubspaceBase q).map (periodicExtend q N)

@@ -69,7 +69,7 @@ $\mathbb{G}^n \times \mathbb{R}_1$, and the non-planar entire $f$-maximal graph 
   `lorentzInner_graphTimelikeNormal_timelikeUnit_ne_inv`, `cosh_graphHyperbolicAngle`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function InnerProductSpace MeasureTheory Set
 open scoped BigOperators ContDiff Gradient Matrix RealInnerProductSpace Topology
@@ -84,8 +84,8 @@ variable {n : ℕ}
 section GraphImmersionBridge
 variable (u : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n))
 /-- `mkSpacetime x (u x)` coincides with `TauCeti.graphImmersion u x`. -/
-theorem mkSpacetime_eq_graphImmersion : mkSpacetime x (u x) = TauCeti.graphImmersion u x :=
-  (TauCeti.graphImmersion_def u x).symm
+theorem mkSpacetime_eq_graphImmersion : mkSpacetime x (u x) = TauCeti.graphImmersion u x := by
+  rw [mkSpacetime_def, TauCeti.graphImmersion_def]
 /-- Spatial projection of `TauCeti.graphImmersion u x` recovers `x`. -/
 @[simp, grind =] theorem spatialProj_graphImmersion :
     spatialProj (TauCeti.graphImmersion u x) = x := by
@@ -140,8 +140,8 @@ theorem isSpacelikeGraph_iff_on_univ {u : EuclideanSpace ℝ (Fin n) → ℝ} :
 /-- Fréchet derivative of `TauCeti.graphImmersion u` expressed via `mkSpacetime`. -/
 theorem fderiv_graphImmersion_eq_mkSpacetime {u : EuclideanSpace ℝ (Fin n) → ℝ}
     {x : EuclideanSpace ℝ (Fin n)} (hu : DifferentiableAt ℝ u x) (v : EuclideanSpace ℝ (Fin n)) :
-    fderiv ℝ (TauCeti.graphImmersion u) x v = mkSpacetime v (fderiv ℝ u x v) :=
-  TauCeti.fderiv_graphImmersion hu v
+    fderiv ℝ (TauCeti.graphImmersion u) x v = mkSpacetime v (fderiv ℝ u x v) := by
+  rw [mkSpacetime_def]; exact TauCeti.fderiv_graphImmersion hu v
 /-- Induced Lorentzian metric identity on tangent pushforwards of `TauCeti.graphImmersion u`. -/
 theorem lorentzInner_fderiv_graphImmersion {u : EuclideanSpace ℝ (Fin n) → ℝ}
     {x : EuclideanSpace ℝ (Fin n)} (hu : DifferentiableAt ℝ u x)
@@ -403,12 +403,14 @@ theorem lorentzInner_graphTimelikeNormal_fderiv_graphImmersion (hu : Differentia
   ring
 /-- Nonnegativity of `graphHyperbolicAngle u x` when $\|\nabla u(x)\| < 1$. -/
 theorem graphHyperbolicAngle_nonneg (hx : ‖∇ u x‖ < 1) : 0 ≤ graphHyperbolicAngle u x :=
-  hyperbolicAngle_nonneg (isFutureDirectedTimelike_graphTimelikeNormal hx)
+  hyperbolicAngle_nonneg
+    ((isFutureDirectedTimelike_def _).mp (isFutureDirectedTimelike_graphTimelikeNormal hx))
 /-- Identity $\cosh(\theta(x)) = (1 - \|\nabla u(x)\|^2)^{-1/2}$ when $\|\nabla u(x)\| < 1$. -/
 theorem cosh_graphHyperbolicAngle (hx : ‖∇ u x‖ < 1) :
     Real.cosh (graphHyperbolicAngle u x) = (lorentzGraphFactor u x)⁻¹ := by
   rw [graphHyperbolicAngle_apply,
-    cosh_hyperbolicAngle (isFutureDirectedTimelike_graphTimelikeNormal hx),
+    cosh_hyperbolicAngle
+      ((isFutureDirectedTimelike_def _).mp (isFutureDirectedTimelike_graphTimelikeNormal hx)),
     lorentzInner_graphTimelikeNormal_timelikeUnit, lorentzNorm_graphTimelikeNormal hx,
     lorentzNorm_timelikeUnit]; ring
 /-- Because $\langle N(x), \mathbf{e}_{n+1}\rangle = -(1 - \|\nabla u(x)\|^2)^{-1/2} < 0$, it

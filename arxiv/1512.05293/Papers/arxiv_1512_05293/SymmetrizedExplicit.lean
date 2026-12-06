@@ -16,14 +16,14 @@ public import Papers.arxiv_1512_05293.Symmetrized
 /-!
 # Section 3 (Part II): Explicit Stirling-Number Formula for Symmetrized Multi Poly-Euler Polynomials
 
-This module formalizes Section 3, Theorem 3.3 (`\label{thm555}`, repaired) of `arXiv:1512.05293`,
+This module formalizes Section 3, Theorem 3.3 (lines 461–470, repaired) of `arXiv:1512.05293`,
 expressing the symmetrized multi poly-Euler polynomials
 $\mathcal{D}_n^{(m)}(x, y; a, b, c)$ as a finite double sum involving Stirling numbers of the
 second kind and higher-order Frobenius–Euler values $H_q^{(s)}(s; -1)$ around $t = 0$, under
 standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 

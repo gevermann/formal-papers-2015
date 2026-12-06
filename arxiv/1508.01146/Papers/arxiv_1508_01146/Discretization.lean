@@ -32,27 +32,39 @@ approximation properties of shortest-path distributions (SPDs) from Section 4 of
 * `momentWeight_eq_sub_div`, `momentWeight_zero_eq_gridStep`: closed-form evaluation of the
   `k`-th monomial quadrature weight `δ_{n,i}^k = (x_{i+1}^{k+1} - x_i^{k+1}) / (k + 1)`.
 * `intervalIntegrable_piecewiseUniform`, `rawMoment_piecewiseUniform_eq_sum`,
-  `rawMoment_piecewiseUniform_zero_eq`, `cdfPathLength_piecewiseUniform_eq_sum`: exact raw
-  moments and CDF path length of piecewise-constant approximations `f^*`.
+  `rawMoment_piecewiseUniform_zero_eq`, `cdfPathLength_piecewiseUniform_eq_sum`,
+  `discreteMomentResidual_eq_rawMoment_sub`, `discreteLeastSquaresObj_nonneg`,
+  `discreteLeastSquaresObj_eq_zero_iff`, `isDiscreteSPDFullFeasible_iff_rawMoment`,
+  `isDiscreteSPDMinimizer_iff_cdfPathLength`: exact raw moments, discrete residuals,
+  least-squares objective, and discrete Eq. (7) optimality equivalence.
 * `spdFeasiblePolytope_iff`, `convex_spdFeasiblePolytope`: equivalence of the barrier condition
   `0 ≤ ∑_{i=0}^m λ_i p_j^i < 1` with nonnegativity and real denominator of `f(p_j; λ)`, and
   convexity of the resulting feasible polytope.
-* `tendsto_piecewiseUniform_midpoint`: pointwise convergence on `[a, b)` of midpoint
-  piecewise-uniform approximations of any continuous function on `[a, b]`.
+* `piecewiseUniform_right_eq_zero`, `tendsto_piecewiseUniform_midpoint`,
+  `tendsto_piecewiseUniform_midpoint_at_right`: half-open right-endpoint behavior and pointwise
+  convergence on `[a, b)` (and of the final cell value at `b`) of midpoint piecewise-uniform
+  approximations of any continuous function on `[a, b]`.
 
 ## Source correspondence
 
-* `SPDLaTeX.tex` (`arXiv:1508.01146v1`), Section 4:
-  - Partition geometry (`x_i`, `p_i`, `Δ_i`): `gridStep_pos` through `Ico_eq_biUnion_gridNode`.
-  - Monomial quadrature weights (Eq. (4)): `momentWeight_eq_sub_div`,
-    `momentWeight_zero_eq_gridStep`.
-  - Piecewise-uniform moments and path length (Eqs. (4) and (7)):
-    `intervalIntegrable_piecewiseUniform`, `rawMoment_piecewiseUniform_eq_sum`,
-    `rawMoment_piecewiseUniform_zero_eq`, `cdfPathLength_piecewiseUniform_eq_sum`.
-  - Linear half-space barrier (Eq. (6)): `spdFeasiblePolytope_iff`,
-    `convex_spdFeasiblePolytope`.
-  - Pointwise convergence of piecewise-constant midpoint approximations:
-    `tendsto_piecewiseUniform_midpoint`.
+* `SPDLaTeX.tex` (`arXiv:1508.01146v1`), Section 4 (`SPDLaTeX.tex:174-218`):
+  - Partition geometry (`x_i`, `p_i`, `Δ_i`, `SPDLaTeX.tex:176`): `gridStep_pos` through
+    `Ico_eq_biUnion_gridNode`.
+  - Monomial quadrature weights (Eq. (4) `eqn:M`, `SPDLaTeX.tex:179-183`):
+    `momentWeight_eq_sub_div`, `momentWeight_zero_eq_gridStep`,
+    `discreteMomentResidual_eq_rawMoment_sub`.
+  - Least-squares objective (Eq. (5) `eqn:obj`, `SPDLaTeX.tex:187-190`):
+    `discreteLeastSquaresObj_nonneg`, `discreteLeastSquaresObj_eq_zero_iff`.
+  - Linear half-space barrier (Eq. (6) `eqn:barrier`, `SPDLaTeX.tex:201-206`):
+    `spdFeasiblePolytope_iff`, `convex_spdFeasiblePolytope`.
+  - Piecewise-uniform moments, path length, and discrete optimization model (Eq. (7),
+    `SPDLaTeX.tex:212-218`): `intervalIntegrable_piecewiseUniform`,
+    `rawMoment_piecewiseUniform_eq_sum`, `rawMoment_piecewiseUniform_zero_eq`,
+    `cdfPathLength_piecewiseUniform_eq_sum`, `isDiscreteSPDFullFeasible_iff_rawMoment`,
+    `isDiscreteSPDMinimizer_iff_cdfPathLength`.
+  - Pointwise convergence of piecewise-constant midpoint approximations (`SPDLaTeX.tex:210`):
+    `piecewiseUniform_right_eq_zero`, `tendsto_piecewiseUniform_midpoint`,
+    `tendsto_piecewiseUniform_midpoint_at_right`.
 -/
 
 public section
@@ -444,5 +456,106 @@ theorem tendsto_piecewiseUniform_midpoint {a b : ℝ} (hab : a < b) {f : ℝ →
       linarith
     linarith [(div_lt_iff₀ hδ_pos).mp hN']
   refine ⟨by linarith [hxi.1, hxi.2], by linarith [hxi.1, hxi.2]⟩
+
+/-- Because each half-open cell `[x_i, x_{i+1})` omits `b` when `a ≤ b`, `piecewiseUniform`
+vanishes at the right endpoint `b` (`SPDLaTeX.tex:176, 210`). -/
+theorem piecewiseUniform_right_eq_zero {a b : ℝ} (hab : a ≤ b) {n : ℕ} (vals : Fin n → ℝ) :
+    piecewiseUniform a b vals b = 0 := by
+  rw [piecewiseUniform_apply]
+  refine Finset.sum_eq_zero fun i _ => indicator_of_notMem ?_ _
+  intro hmem
+  have hle : gridNode a b n (i.val + 1) ≤ b := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · exact absurd i.isLt (Nat.not_lt_zero _)
+    · calc
+        gridNode a b n (i.val + 1) ≤ gridNode a b n n :=
+          gridNode_le_of_le hab (Nat.succ_le_of_lt i.isLt)
+        _ = b := gridNode_last hn
+  linarith [hmem.2]
+
+/-- At the right endpoint `b`, the final-cell midpoint sample `f(p_{n-1})` converges to `f(b)` as
+`n → ∞` for any function `f` continuous on `[a, b]` (`SPDLaTeX.tex:210`). -/
+theorem tendsto_piecewiseUniform_midpoint_at_right {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Icc a b)) :
+    Tendsto (fun n : ℕ => f (gridMidpoint a b (n + 1) ⟨n, Nat.lt_succ_self n⟩))
+      atTop (nhds (f b)) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousOn_iff.mp hf b (right_mem_Icc.mpr hab.le) ε hε
+  obtain ⟨N, hN⟩ := exists_nat_gt ((b - a) / δ)
+  refine ⟨N, fun n hn => ?_⟩
+  set i : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+  refine hδ (gridMidpoint a b (n + 1) i) (Ioo_subset_Icc_self (gridMidpoint_mem_Ioo hab i)) ?_
+  have hmid : gridMidpoint a b (n + 1) i = b - gridStep a b (n + 1) / 2 := by
+    simp only [gridMidpoint_apply, gridStep_def, i]
+    have hn1 : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+    field_simp [hn1]
+    push_cast
+    ring
+  have hstep_pos : 0 < gridStep a b (n + 1) := gridStep_pos hab (Nat.succ_pos n)
+  have hstep_lt : gridStep a b (n + 1) < δ := by
+    rw [gridStep_def, div_lt_iff₀ (by positivity : (0 : ℝ) < (n + 1 : ℕ))]
+    have hN' : (b - a) / δ < ((n + 1 : ℕ) : ℝ) := by
+      have : (N : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hn
+      push_cast
+      linarith
+    linarith [(div_lt_iff₀ hδ_pos).mp hN']
+  rw [Real.dist_eq, hmid]
+  have hdiff : b - gridStep a b (n + 1) / 2 - b = -(gridStep a b (n + 1) / 2) := by ring
+  rw [hdiff, abs_neg, abs_of_pos (by linarith)]
+  linarith
+
+/-- Equivalence between `discreteMomentResidual` and `rawMoment` of `piecewiseUniform`
+(Section 4, Eq. (4) `eqn:M`, `SPDLaTeX.tex:179-183`). -/
+theorem discreteMomentResidual_eq_rawMoment_sub {a b : ℝ} (hab : a ≤ b) {n : ℕ} (hn : 0 < n)
+    (vals : Fin n → ℝ) (target : ℝ) (k : ℕ) :
+    discreteMomentResidual a b vals target k =
+      rawMoment a b (piecewiseUniform a b vals) k - target := by
+  rw [discreteMomentResidual_def, rawMoment_piecewiseUniform_eq_sum hab hn]
+
+/-- The discrete least-squares objective (Section 4, Eq. (5) `eqn:obj`, `SPDLaTeX.tex:187-190`)
+is always nonnegative. -/
+theorem discreteLeastSquaresObj_nonneg (a b : ℝ) {m : ℕ} (n : ℕ) (lam : Fin (m + 1) → ℝ)
+    (μ : Fin (m + 1) → ℝ) :
+    0 ≤ discreteLeastSquaresObj a b n lam μ := by
+  rw [discreteLeastSquaresObj_def]
+  exact Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+/-- The discrete least-squares objective vanishes if and only if every discrete moment residual
+`M_n^j(λ)` (`1 ≤ j ≤ m`) vanishes (Section 4, Eq. (5) `eqn:obj`, `SPDLaTeX.tex:187-190`). -/
+theorem discreteLeastSquaresObj_eq_zero_iff (a b : ℝ) {m : ℕ} (n : ℕ)
+    (lam : Fin (m + 1) → ℝ) (μ : Fin (m + 1) → ℝ) :
+    discreteLeastSquaresObj a b n lam μ = 0 ↔
+      ∀ j : Fin m,
+        discreteMomentResidual a b (fun i => spdDensity lam (gridMidpoint a b n i))
+          (μ j.succ) (j.val + 1) = 0 := by
+  rw [discreteLeastSquaresObj_def,
+    Finset.sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg _]
+  refine forall_congr' fun j => ?_
+  simp only [Finset.mem_univ, forall_true_left, sq_eq_zero_iff]
+
+/-- Equivalence between discrete Eq. (7) feasibility and moment matching of `piecewiseUniform`
+(`SPDLaTeX.tex:212-216`). -/
+theorem isDiscreteSPDFullFeasible_iff_rawMoment {a b : ℝ} (hab : a ≤ b) {m n : ℕ} (hn : 0 < n)
+    (μ : Fin (m + 1) → ℝ) (vals : Fin n → ℝ) :
+    IsDiscreteSPDFullFeasible a b μ vals ↔
+      (∀ i : Fin n, 0 ≤ vals i) ∧
+        (∀ k : Fin (m + 1), rawMoment a b (piecewiseUniform a b vals) k.val = μ k) := by
+  rw [isDiscreteSPDFullFeasible_def]
+  refine and_congr_right fun _ => forall_congr' fun k => ?_
+  rw [discreteMomentResidual_eq_rawMoment_sub hab hn, sub_eq_zero]
+
+/-- Equivalence between discrete Eq. (7) optimality and minimizing `cdfPathLength` over
+discrete-feasible `piecewiseUniform` approximations (`SPDLaTeX.tex:212-216`). -/
+theorem isDiscreteSPDMinimizer_iff_cdfPathLength {a b : ℝ} (hab : a ≤ b) {m n : ℕ} (hn : 0 < n)
+    (μ : Fin (m + 1) → ℝ) (vals : Fin n → ℝ) :
+    IsDiscreteSPDMinimizer a b μ vals ↔
+      IsDiscreteSPDFullFeasible a b μ vals ∧
+        ∀ w : Fin n → ℝ, IsDiscreteSPDFullFeasible a b μ w →
+          cdfPathLength a b (piecewiseUniform a b vals) ≤
+            cdfPathLength a b (piecewiseUniform a b w) := by
+  rw [isDiscreteSPDMinimizer_def]
+  refine and_congr_right fun _ => forall₂_congr fun w _ => ?_
+  rw [cdfPathLength_piecewiseUniform_eq_sum hab hn, cdfPathLength_piecewiseUniform_eq_sum hab hn]
 
 end Papers.arxiv_1508_01146

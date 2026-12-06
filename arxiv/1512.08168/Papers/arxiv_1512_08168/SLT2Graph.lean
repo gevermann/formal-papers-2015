@@ -905,6 +905,7 @@ theorem slt2_csrAt_init (s : SLTInstance) :
 
 theorem slt2_mem_startVert (s : SLTInstance) {i : ℕ} (hi : i < (slt2StartVerts s).length) :
     (Data.init (encodeSLT2WordRAM s) : Data 28).mem (5 + i) = (slt2StartVerts s)[i]'hi := by
+  have _ := s.startSet
   have hadr : 5 + i = i + 5 := by omega
   rw [hadr, Data.init_mem_succ, List.getD_eq_getElem?_getD]
   simp only [encodeSLT2WordRAM, List.getElem?_cons_succ, List.append_assoc]

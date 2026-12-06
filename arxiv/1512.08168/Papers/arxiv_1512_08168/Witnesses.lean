@@ -35,8 +35,9 @@ all language acceptor classes, problems, and reductions of `arXiv:1512.08168`.
 
 * `sptAlwaysPerfectPangram_iff_nil_mem`, `cofinDFAAlwaysPangram_false_of_two_le`,
   `sptCoversPangrams_iff_no_valid_forbidden`, `sptCoversPerfectPangrams_iff_no_nodup_forbidden`,
+  `sltCoversPangrams_iff`, `sltCoversPerfectPangrams_iff`,
   `sltCoversPangrams_of_all_factors`, `sltCoversPerfectPangrams_of_nodup_factors`: remaining
-  Table 1 trivial-cell characterizations.
+  Table 1 trivial-cell characterizations (plus sharp `|Σ| = 0, 1` counterexamples).
 * Concrete `Fin 3` positive and negative instances for `pangramLanguage`, `perfectPangramLanguage`,
   `DFAInstance`, `FinDFA`, `CofinDFA`, `NFAInstance`, `CFGInstance`, `SLTInstance` (`2-SLT`,
   `3-SLT`), `SPTInstance` (`2-SPT`, `3-SPT`), `Betweenness`, and `encodeCFGWordRAM`.
@@ -203,6 +204,210 @@ theorem sltCoversPerfectPangrams_of_nodup_factors (k : ℕ) (s : SLTInstance)
     hE _ (hw_nd.sublist (List.drop_sublist _ _)) (by rw [List.length_drop]; omega),
     fun i hi => hI _ ((hw_nd.sublist (List.drop_sublist _ _)).sublist (List.take_sublist _ _))
       (by rw [List.length_take, List.length_drop]; omega)⟩
+
+/-- **Table 1 (`main.tex:535, 537`)**: exact characterization of `k-SLT` pangram-cover
+`P_Σ ⊆ L_k(s)`: `|Σ| ≥ k - 1`, every `(k - 1)`-tuple over `Σ` lies in `S ∩ E`, and every
+`k`-tuple over `Σ` lies in `I`. -/
+theorem sltCoversPangrams_iff (k : ℕ) (s : SLTInstance) :
+    pangramLanguage (Fin s.alphaSize) ⊆ s.language k ↔
+      k - 1 ≤ s.alphaSize ∧
+      (∀ u : List (Fin s.alphaSize), u.length = k - 1 → u.map Fin.val ∈ s.startSet) ∧
+      (∀ u : List (Fin s.alphaSize), u.length = k - 1 → u.map Fin.val ∈ s.endSet) ∧
+      (∀ u : List (Fin s.alphaSize), u.length = k → u.map Fin.val ∈ s.interiorSet) := by
+  constructor
+  · intro hcov
+    have hfr : List.finRange s.alphaSize ∈ pangramLanguage (Fin s.alphaSize) := by
+      rw [mem_pangramLanguage_iff]
+      exact List.mem_finRange
+    have hfr_mem := (SLTInstance.mem_language_iff k s _).mp (hcov hfr)
+    have hk : k - 1 ≤ s.alphaSize := by simpa using hfr_mem.1
+    refine ⟨hk, fun u hu => ?_, fun u hu => ?_, fun u hu => ?_⟩
+    · have hwP : u ++ List.finRange s.alphaSize ∈ pangramLanguage (Fin s.alphaSize) := by
+        rw [mem_pangramLanguage_iff]
+        intro a; exact List.mem_append_right _ (List.mem_finRange a)
+      have hw := (SLTInstance.mem_language_iff k s _).mp (hcov hwP)
+      simpa [hu, List.take_append_of_le_length] using hw.2.1
+    · have hwP : List.finRange s.alphaSize ++ u ∈ pangramLanguage (Fin s.alphaSize) := by
+        rw [mem_pangramLanguage_iff]
+        intro a; exact List.mem_append_left _ (List.mem_finRange a)
+      have hw := (SLTInstance.mem_language_iff k s _).mp (hcov hwP)
+      have hdrop : (List.finRange s.alphaSize ++ u).drop
+          ((List.finRange s.alphaSize ++ u).length - (k - 1)) = u := by
+        have hlen : (List.finRange s.alphaSize ++ u).length - (k - 1) = s.alphaSize := by
+          simp [hu]
+        rw [hlen, List.drop_left' (by simp)]
+      have h := hw.2.2.1
+      rwa [hdrop] at h
+    · have hwP : u ++ List.finRange s.alphaSize ∈ pangramLanguage (Fin s.alphaSize) := by
+        rw [mem_pangramLanguage_iff]
+        intro a; exact List.mem_append_right _ (List.mem_finRange a)
+      have hw := (SLTInstance.mem_language_iff k s _).mp (hcov hwP)
+      have hfac := hw.2.2.2 0 (by simp [hu])
+      simpa [hu, List.take_append_of_le_length] using hfac
+  · rintro ⟨hk, hS, hE, hI⟩
+    exact sltCoversPangrams_of_all_factors k s hk hS hE hI
+
+/-- **Table 1 (`main.tex:535, 537`)**: exact characterization of `k-SLT` perfect-pangram-cover
+`E_Σ ⊆ L_k(s)`: `|Σ| ≥ k - 1`, every duplicate-free `(k - 1)`-tuple over `Σ` lies in `S ∩ E`,
+and every duplicate-free `k`-tuple over `Σ` lies in `I`. -/
+theorem sltCoversPerfectPangrams_iff (k : ℕ) (s : SLTInstance) :
+    perfectPangramLanguage (Fin s.alphaSize) ⊆ s.language k ↔
+      k - 1 ≤ s.alphaSize ∧
+      (∀ u : List (Fin s.alphaSize), u.Nodup → u.length = k - 1 → u.map Fin.val ∈ s.startSet) ∧
+      (∀ u : List (Fin s.alphaSize), u.Nodup → u.length = k - 1 → u.map Fin.val ∈ s.endSet) ∧
+      (∀ u : List (Fin s.alphaSize), u.Nodup → u.length = k → u.map Fin.val ∈ s.interiorSet) := by
+  constructor
+  · intro hcov
+    have hfr : List.finRange s.alphaSize ∈ perfectPangramLanguage (Fin s.alphaSize) :=
+      (mem_perfectPangramLanguage_iff).mpr ⟨List.nodup_finRange _, List.mem_finRange⟩
+    have hfr_mem := (SLTInstance.mem_language_iff k s _).mp (hcov hfr)
+    have hk : k - 1 ≤ s.alphaSize := by simpa using hfr_mem.1
+    let mkExt : List (Fin s.alphaSize) → List (Fin s.alphaSize) := fun u =>
+      (List.finRange s.alphaSize).filter fun c => decide (c ∉ u)
+    have mkExt_nd : ∀ u, (mkExt u).Nodup := fun _ => (List.nodup_finRange _).filter _
+    have mkExt_mem : ∀ u c, c ∈ u ++ mkExt u := fun u c => by
+      by_cases hc : c ∈ u
+      · exact List.mem_append_left _ hc
+      · exact List.mem_append_right _
+          (List.mem_filter.mpr ⟨List.mem_finRange c, decide_eq_true hc⟩)
+    have mkExt_disj : ∀ u : List (Fin s.alphaSize), ∀ a ∈ u, ∀ b ∈ mkExt u, a ≠ b := by
+      intro u a ha b hb hab
+      subst hab
+      simp only [mkExt, List.mem_filter, decide_eq_true_eq] at hb
+      exact hb.2 ha
+    refine ⟨hk, fun u hnd hu => ?_, fun u hnd hu => ?_, fun u hnd hu => ?_⟩
+    · have hwE : u ++ mkExt u ∈ perfectPangramLanguage (Fin s.alphaSize) :=
+        (mem_perfectPangramLanguage_iff).mpr
+          ⟨List.nodup_append.mpr ⟨hnd, mkExt_nd u, mkExt_disj u⟩, mkExt_mem u⟩
+      have hw := (SLTInstance.mem_language_iff k s _).mp (hcov hwE)
+      simpa [hu, List.take_append_of_le_length] using hw.2.1
+    · have hwE : mkExt u ++ u ∈ perfectPangramLanguage (Fin s.alphaSize) :=
+        (mem_perfectPangramLanguage_iff).mpr
+          ⟨List.nodup_append.mpr
+            ⟨mkExt_nd u, hnd, fun a ha b hb h => mkExt_disj u b hb a ha h.symm⟩,
+            fun c => by simpa [or_comm] using mkExt_mem u c⟩
+      have hw := (SLTInstance.mem_language_iff k s _).mp (hcov hwE)
+      have hdrop : (mkExt u ++ u).drop ((mkExt u ++ u).length - (k - 1)) = u := by
+        have hlen : (mkExt u ++ u).length - (k - 1) = (mkExt u).length := by
+          rw [List.length_append, hu]; omega
+        rw [hlen, List.drop_left' rfl]
+      have h := hw.2.2.1
+      rwa [hdrop] at h
+    · have hwE : u ++ mkExt u ∈ perfectPangramLanguage (Fin s.alphaSize) :=
+        (mem_perfectPangramLanguage_iff).mpr
+          ⟨List.nodup_append.mpr ⟨hnd, mkExt_nd u, mkExt_disj u⟩, mkExt_mem u⟩
+      have hw := (SLTInstance.mem_language_iff k s _).mp (hcov hwE)
+      have hfac := hw.2.2.2 0 (by rw [List.length_append, hu]; omega)
+      simpa [hu, List.take_append_of_le_length] using hfac
+  · rintro ⟨hk, hS, hE, hI⟩
+    exact sltCoversPerfectPangrams_of_nodup_factors k s hk hS hE hI
+
+private theorem list_fin0_eq_nil (w : List (Fin 0)) : w = [] :=
+  List.eq_nil_iff_forall_not_mem.mpr fun a => Fin.elim0 a
+
+private theorem fin0_univ_finite : (Set.univ : Set (List (Fin 0))).Finite :=
+  Set.Subsingleton.finite fun w _ w' _ => by rw [list_fin0_eq_nil w, list_fin0_eq_nil w']
+
+/-- Sharpness counterexample at `|Σ| = 0` for `cofinDFAPangram_of_pos`: over `Σ = ∅`,
+the empty language is cofinite (`(Fin 0)* = {[]}` is finite) and contains no pangram. -/
+theorem cofinDFAPangram_empty_counterexample :
+    ∃ d : CofinDFA, d.val.alphaSize = 0 ∧ d ∉ CofinDFAPangram := by
+  let d0 : DFAInstance := ⟨0, 0, 0, [false], [[]]⟩
+  refine ⟨⟨d0, fin0_univ_finite.subset (Set.subset_univ _)⟩, rfl, ?_⟩
+  intro hmem
+  rw [mem_cofinDFAPangram_iff, mem_dfaPangram_iff] at hmem
+  obtain ⟨w, hwL, _⟩ := hmem
+  rw [list_fin0_eq_nil w, DFAInstance.mem_language_iff, DFA.mem_accepts, DFA.eval_nil,
+    DFAInstance.mem_toDFA_accept, DFAInstance.toDFA_start] at hwL
+  simp [d0] at hwL
+
+/-- Sharpness counterexample at `|Σ| = 0` for `finDFAPangramCover_empty_of_pos`: over `Σ = ∅`,
+`P_∅ = {[]}` is finite and covered by the `1`-state `FinDFA` recognizing `{[]}`. -/
+theorem finDFAPangramCover_empty_counterexample :
+    ∃ d : FinDFA, d.val.alphaSize = 0 ∧ pangramLanguage (Fin d.val.alphaSize) ⊆ d.val.language := by
+  let d0 : DFAInstance := ⟨0, 0, 0, [true], [[]]⟩
+  refine ⟨⟨d0, fin0_univ_finite.subset (Set.subset_univ _)⟩, rfl, ?_⟩
+  intro w _
+  rw [list_fin0_eq_nil w, DFAInstance.mem_language_iff, DFA.mem_accepts, DFA.eval_nil,
+    DFAInstance.mem_toDFA_accept, DFAInstance.toDFA_start]
+  simp [d0]
+
+/-- Sharpness counterexample at `|Σ| = 0` for `cofinDFAAlwaysPerfectPangram_false_of_pos`:
+over `Σ = ∅`, `{[]}` is cofinite and contained in `E_∅ = {[]}`. -/
+theorem cofinDFAAlwaysPerfectPangram_empty_counterexample :
+    ∃ d : CofinDFA, d.val.alphaSize = 0 ∧
+      d.val.language ⊆ perfectPangramLanguage (Fin d.val.alphaSize) := by
+  let d0 : DFAInstance := ⟨0, 0, 0, [true], [[]]⟩
+  refine ⟨⟨d0, fin0_univ_finite.subset (Set.subset_univ _)⟩, rfl, ?_⟩
+  intro w _
+  rw [list_fin0_eq_nil w, mem_perfectPangramLanguage_iff]
+  exact ⟨List.nodup_nil, fun a => Fin.elim0 a⟩
+
+/-- Sharpness counterexample at `|Σ| = 0` for `sptAlwaysPangram_iff_nil_mem` and
+`sptAlwaysPerfectPangram_iff_nil_mem`: for `s = ⟨0, []⟩`, `[] ∉ s.forbidden` yet
+`L_k(s) ⊆ P_∅` and `L_k(s) ⊆ E_∅`. -/
+theorem sptAlwaysPangram_empty_counterexample (k : ℕ) :
+    ∃ s : SPTInstance, s.alphaSize = 0 ∧ [] ∉ s.forbidden ∧
+      s.language k ⊆ pangramLanguage (Fin s.alphaSize) ∧
+      s.language k ⊆ perfectPangramLanguage (Fin s.alphaSize) := by
+  refine ⟨⟨0, []⟩, rfl, List.not_mem_nil, ?_, ?_⟩
+  · intro w _
+    rw [mem_pangramLanguage_iff]
+    intro a; exact Fin.elim0 a
+  · intro w _
+    rw [list_fin0_eq_nil w, mem_perfectPangramLanguage_iff]
+    exact ⟨List.nodup_nil, fun a => Fin.elim0 a⟩
+
+/-- Sharpness counterexample at `|Σ| = 1` for `cofinDFAAlwaysPangram_false_of_two_le`:
+over `Fin 1`, the cofinite language `{w | w ≠ []}` (whose complement `{[]}` is finite) satisfies
+`L(d) ⊆ P_{Fin 1}`. -/
+theorem cofinDFAAlwaysPangram_singleton_counterexample :
+    ∃ d : CofinDFA, d.val.alphaSize = 1 ∧
+      d.val.language ⊆ pangramLanguage (Fin d.val.alphaSize) := by
+  let d1 : DFAInstance := ⟨1, 1, 0, [false, true], [[1], [1]]⟩
+  have hlang : d1.language = {w : List (Fin 1) | w ≠ []} := by
+    ext w
+    cases w with
+    | nil =>
+      rw [DFAInstance.mem_language_iff, DFA.mem_accepts, DFA.eval_nil,
+        DFAInstance.mem_toDFA_accept, DFAInstance.toDFA_start]
+      simp [d1]
+    | cons a w =>
+      have hd1_step : ∀ (q : Fin 2) (x : Fin 1), (d1.toDFA.step q x).val = 1 := fun q x => by
+        rw [(congrArg Fin.val (DFAInstance.toDFA_step d1 q x)).trans
+          (DFAInstance.stepVal_eq d1 q.val x.val)]
+        fin_cases q <;> fin_cases x <;> rfl
+      have hstep : ∀ (q : Fin 2) (u : List (Fin 1)),
+          u ≠ [] → (d1.toDFA.evalFrom q u).val = 1 := by
+        intro q u hu
+        induction u generalizing q with
+        | nil => exact absurd rfl hu
+        | cons x xs ih =>
+          cases xs with
+          | nil => exact hd1_step q x
+          | cons y ys => exact ih (d1.toDFA.step q x) (List.cons_ne_nil y ys)
+      have hacc : (a :: w) ∈ d1.language := by
+        rw [DFAInstance.mem_language_iff, DFA.mem_accepts, DFAInstance.mem_toDFA_accept]
+        rw [DFA.eval, hstep d1.toDFA.start (a :: w) (List.cons_ne_nil a w)]
+        rfl
+      exact iff_of_true hacc (List.cons_ne_nil a w)
+  have hcofin : d1.languageᶜ.Finite := by
+    rw [hlang]
+    have hcomp : ({w : List (Fin 1) | w ≠ []} : Set (List (Fin 1)))ᶜ = {[]} := by
+      ext w; simp
+    rw [hcomp]
+    exact Set.finite_singleton []
+  refine ⟨⟨d1, hcofin⟩, rfl, ?_⟩
+  intro w hw
+  rw [hlang] at hw
+  cases w with
+  | nil => exact absurd rfl hw
+  | cons a _ =>
+    rw [mem_pangramLanguage_iff]
+    intro b
+    have hba : b = a := Subsingleton.elim b a
+    subst hba
+    exact List.mem_cons_self
 
 /-! ### Unconditional Non-Degenerate Witnesses on `Fin 3` -/
 

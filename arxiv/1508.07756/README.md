@@ -18,8 +18,8 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 Every protocol, complexity claim, circuit construction, and algebraic/logical/polynomial
 characterization in `main.tex` (§1–§6.1, Appendix A, Appendix B)
-is formalized inside `namespace Papers.arxiv_1508_07756` and re-exported by
-[`Papers/arxiv_1508_07756.lean`](Papers/arxiv_1508_07756/), reusing canonical upstream
+is formalized inside `namespace Papers.arxiv_1508_07756` in
+[`Papers/arxiv_1508_07756/`](Papers/arxiv_1508_07756/), reusing canonical upstream
 declarations from `Mathlib`, `Cslib`, and `CslibFrontier` (`Cslib.Crypto.Negligible`,
 `Cslib.Crypto.KeyExchange`, `Cslib.Circuits.Boolean.Modular.multiply`,
 `Cslib.Circuits.Boolean.carryLookaheadAdd`, `Cslib.Circuits.Boolean.tseitinSatCNF`,
@@ -31,7 +31,7 @@ declarations from `Mathlib`, `Cslib`, and `CslibFrontier` (`Cslib.Crypto.Negligi
 | [`Defs.lean`](Papers/arxiv_1508_07756/Defs.lean) | Abstract, §1–§4, §6 | `modDiv`, `KexParams`, `PkePublicKey`, `SigParams`, `ModDivInstance`, `modDivLanguage`, non-degenerate witnesses |
 | [`KeyExchange.lean`](Papers/arxiv_1508_07756/KeyExchange.lean) | §2, §3, Appendix A | `kex_agree_iff`, `kex_agree_of_nonzero_guard_bits`, `kex_zmod_diff_le_one`, `card_filter_kexBadZ_succ`, `kexDisagreeProb_negligible`, `kexAvgDisagreeProb_exactBits_negligible`, `kexProtocol`, `pkeDecryptWith_pkeEncryptWith_eq_of_agree`, `pkeDecryptXor_pkeEncryptXor_eq_iff` |
 | [`Signature.lean`](Papers/arxiv_1508_07756/Signature.lean) | §4, Appendix B | `sig_verify_iff`, `sig_verify_of_nonzero_guard_bits`, `sig_zmod_diff_le_one`, `card_filter_sigBadY_succ`, `sigDisagreeProb_negligible`, `sig_universal_forgery_zero`, `sig_universal_forgery_family`, `sig_appendix_b_degenerate_witness` |
-| [`CircuitEfficiency.lean`](Papers/arxiv_1508_07756/CircuitEfficiency.lean) | §5 | `modDivCircuit`, `val_eval_modDivCircuit`, `size_modDivCircuit_le`, `depth_modDivCircuit_le`, `kexEndToEndCircuit`, `sigSignCircuit`, `modDivCircuit_size_isBigO`, `kex_linear_speedup_over_cubic`, `modDivCheckCircuit` |
+| [`CircuitEfficiency.lean`](Papers/arxiv_1508_07756/CircuitEfficiency.lean) | §5 | `modDivCircuit`, `val_eval_modDivCircuit`, `size_modDivCircuit_le`, `depth_modDivCircuit_le`, `kexEndToEndCircuit`, `sigSignCircuit`, `sigVerifyCircuit`, `size_sigVerifyCircuit_le`, `modDivCircuit_size_isBigO`, `kex_linear_speedup_over_cubic`, `modDivCheckCircuit` |
 | [`HardnessNP.lean`](Papers/arxiv_1508_07756/HardnessNP.lean) | §6 | `modDivVerifier_computableInPolyTime`, `modDivLanguage_mem_NP`, `modDivLanguage_polyTimeReducible_SAT`, `modDivToCNF`, `modDivToCNF_satisfiable_iff`, `modDivToCNF_is_threeCNF`, `length_modDivToCNF_le` |
 | [`AlgebraicEquations.lean`](Papers/arxiv_1508_07756/AlgebraicEquations.lean) | §6.1 | `mulBit_eq_bitNat_mul`, `modDiv_iff_colEquations`, `mulCarry_lt_m`, `modDiv_iff_logicalXorEquations`, `exists_nandExpr_eq`, `eval_toMvPoly_eq`, `modDiv_iff_mvPoly_zero`, `totalDegree_modDivPoly_pow_two_add_three_ge`, `totalDegree_modDivPoly_le_m`, `totalDegree_modDivPoly_pow_two_le_one` |
 
@@ -78,10 +78,11 @@ standard-Lean-axiom witnesses and sharp repaired theorems:
      `Papers.arxiv_1508_07756.sig_universal_forgery_family` generalizes this to the full
      family `((k * Z + 2 ^ (p - q) - U) % 2 ^ (p - q), (k * H) % 2 ^ (p - q))` for every `k : ℕ`,
      with non-zero concrete witness `sig_universal_forgery_concrete_witness`.
-   - **Honest completeness & `r ≥ 1` threshold**: In §4.2, the carry error `e₁` is bounded by
-     `2 ^ (l + 1)` (not `2 ^ l`), so exact halving and the modular off-by-one characterization
-     hold for all `r ≥ 1` (`sig_verify_iff`, `sig_verify_of_nonzero_guard_bits`,
-     `card_filter_sigBadY_succ`, `sigDisagreeProb_negligible`).
+   - **Honest completeness & `r ≥ 1` / `r ≥ 2` thresholds**: In §4.2, the carry error `e₁` is
+     bounded by `2 ^ (l + 1)` (not `2 ^ l`), so exact halving and the modular off-by-one
+     characterization hold for all `r ≥ 1` (`sig_verify_iff`, `sig_zmod_diff_le_one`,
+     `card_filter_sigBadY_succ`, `sigDisagreeProb_negligible`), while the deterministic non-zero
+     guard-bit condition requires `r ≥ 2` (`sig_verify_of_nonzero_guard_bits`).
    - **Appendix B guard discrepancy (`main.tex:460`)**: The Python script in Appendix B checks
      `m + q + r < p` instead of §4's `l + q + r < p` (`main.tex:112`). When `m < l` and
      `p - q ≤ l + r`, both verification values collapse identically to `0`

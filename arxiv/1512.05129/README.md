@@ -24,6 +24,12 @@ All citations refer strictly to the compiled source `BP_in_Lorentzian__product_r
 - **Note**: While every constant function defines a horizontal spacelike hyperplane $\mathbb{G}^n \times \{t_0\}$, not every spacelike hyperplane is constant or $f$-maximal. For any $a \in \mathbb{R}^n$ with $0 < \|a\| < 1$, the tilted affine hyperplane $u(x) = \langle a, x\rangle + c$ is spacelike and has constant gradient $\|a\| < 1$ bounded away from $1$, yet $\mathrm{div}_{\mathbb{R}^n}(\nabla u / \sqrt{1 - |\nabla u|^2}) = 0$ while $\langle \nabla^L f, N\rangle = \langle x, a\rangle / \sqrt{1 - \|a\|^2} \neq 0$ away from $a^\perp$, so $u$ is not $f$-maximal. Thus the "i.e., $\Sigma$ is a spacelike hyperplane" paraphrase holds only for horizontal slices $\mathbb{G}^n \times \{t_0\}$.
 - **Lean witness & sharp statement**: `tiltedHyperplane_isSpacelike_hasGradBounded_not_fMaximal` (`Papers/arxiv_1512_05129/HyperboloidGaussian.lean`) constructs for any $n > 0$ the $C^\infty$ tilted hyperplane $u(x) = \frac{1}{2} x_1$ (`ContDiff ℝ ⊤ u`, `IsSpacelikeAffineHyperplane u`, `HasGradBoundedAwayFromOne u`, `¬ IsHorizontalHyperplane u`, `¬ IsFMaximalGraph gaussProductPotential u`), and `isFMaximalGraph_iff_isHorizontalHyperplane_of_gradBounded` (`Papers/arxiv_1512_05129/CalabiBernstein.lean`) proves the sharp equivalence with `IsHorizontalHyperplane u`.
 
+### 4. Graphical $f$-volume maximization over bounded domains (Section 3, p. 5, line 190)
+
+- **Source statement**: Section 3 (line 190) remarks that by Stokes' theorem, any compact portion of an $f$-maximal graph $\Sigma$ has largest $f$-area among all spacelike hypersurfaces in its homology class.
+- **Note**: The formalization proves this $f$-volume maximizing property for $C^1$ spacelike graphical competitors $v$ over arbitrary bounded Lipschitz domains $\Omega \subset \mathbb{R}^n$ with $v|_{\partial\Omega} = u|_{\partial\Omega}$ as well as over Euclidean balls $B^n_R$ in all dimensions $n \ge 0$, without formalizing non-graphical spacelike hypersurfaces or ambient homology classes.
+- **Lean declarations**: `calibration_lipschitzDomain_integral_eq`, `fVolumeGraphOn_le_of_eq_on_frontier`, `fVolumeGraphOn_ball_le_of_eq_on_sphere` (`Papers/arxiv_1512_05129/CalabiBernstein.lean`).
+
 ## Source & Attribution
 
 - **Title**: *On entire $f$-maximal graphs in the Lorentzian product $\mathbb{G}^n\times\mathbb{R}_1$* (arXiv metadata title: *Entire $f$-maximal graphs in the lorentzian product $\Bbb G^n\times\Bbb R_1$*)
@@ -38,11 +44,12 @@ All citations refer strictly to the compiled source `BP_in_Lorentzian__product_r
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom axioms, and zero external pillars.
 
-Three formalization-level notes apply (see `## Formalization Notes`):
+Four formalization-level notes apply (see `## Formalization Notes`):
 
 1. **Theorem 4 hyperplane wording**: Theorem 4 concludes "$u$ is constant, i.e., $\Sigma$ is a spacelike hyperplane". In $\mathbb{G}^n \times \mathbb{R}_1$, only horizontal slices $\mathbb{G}^n \times \{t_0\}$ (`IsHorizontalHyperplane u`) are $f$-maximal; tilted spacelike affine hyperplanes $u(x) = \langle a, x\rangle + c$ with $0 < \|a\| < 1$ have gradient bounded away from $1$ and are not $f$-maximal (`tiltedHyperplane_isSpacelike_hasGradBounded_not_fMaximal`).
 2. **Section 2 shape operator sign**: Under $A(X) = -\overline{D}_X N$, $H = -\frac{1}{n}\mathrm{div}_{\mathbb{R}^n}(\nabla u / \sqrt{1 - |\nabla u|^2}) = +\frac{1}{n}\mathrm{trace}(A)$ (`lorentzGraphMeanCurvature_eq_inv_mul_trace_shapeOp`, `paraboloid_trace_shapeOp_sign_witness`).
 3. **Section 3 Remark 3 sign**: Since $\langle \mathbf{e}_{n+1}, \mathbf{e}_{n+1}\rangle = -1$, $\langle N, \mathbf{e}_{n+1}\rangle = -(1 - |\nabla u|^2)^{-1/2}$ while $\cosh\theta = (1 - |\nabla u|^2)^{-1/2}$ (`lorentzInner_graphTimelikeNormal_timelikeUnit`, `lorentzInner_graphTimelikeNormal_timelikeUnit_ne_inv`, `cosh_graphHyperbolicAngle`).
+4. **Section 3 graphical $f$-volume maximization**: The unnumbered remark on $f$-area maximization is proved for $C^1$ spacelike graphical competitors over arbitrary bounded Lipschitz domains $\Omega \subset \mathbb{R}^n$ (`fVolumeGraphOn_le_of_eq_on_frontier`) and Euclidean balls $B^n_R$ (`fVolumeGraphOn_ball_le_of_eq_on_sphere`).
 
 ## Source-to-Module Mapping
 
@@ -53,4 +60,4 @@ Three formalization-level notes apply (see `## Formalization Notes`):
 | §2 Non-planar entire $f$-maximal graph $\Sigma_0$ & axis limit $\|\nabla u\| \to 1$ | `FMaximalGraph.lean` | `sigmaZeroFun`, `contDiff_sigmaZeroFun`, `isSpacelikeGraph_sigmaZeroFun`, `isFMaximalGraph_sigmaZeroFun`, `not_isAffineGraphFun_sigmaZeroFun`, `tendsto_norm_grad_sigmaZeroFun_firstAxis` |
 | §3 Calibration $w = i_N dV$, Lemma 1, Remark 3 | `LorentzianCalibration.lean` | `minkowskiVolumeForm`, `calibrationForm`, `weightedCalibrationForm`, `extDeriv_weightedCalibrationForm_gaussProduct_eq_zero`, `one_le_abs_calibrationForm_apply`, `abs_calibrationForm_apply_eq_one_iff_tangent`, `hasGradBoundedAwayFromOne_iff_bddAbove_hyperbolicAngle` |
 | §3 Upper hyperboloid $H_r^+$, $\mathrm{Vol}_f(\mathbb{G}^n)=1$, $\lim_{r\to\infty}\mathrm{Vol}_f(H_r^+)=1$, boundary decay | `HyperboloidGaussian.lean` | `hyperboloidHeight`, `upperHyperboloid`, `fVolumeGraph_gaussSpace_eq_one`, `tendsto_fVolumeGraph_hyperboloid_atTop`, `tendsto_gaussBoundary_decay`, `tiltedHyperplane_isSpacelike_hasGradBounded_not_fMaximal` |
-| §3 Lemma 2, Theorem 4, $f$-volume maximization, non-vacuity & sharpness | `CalabiBernstein.lean` | `calibration_ball_integral_identity`, `fVolumeGraphOn_ball_le_of_eq_on_sphere`, `fVolumeGraph_hyperboloid_le_of_isFMaximalGraph`, `isFMaximalGraph_iff_isHorizontalHyperplane_of_gradBounded`, `calibration_3d_nonvacuous_witness`, `theorem4_sharpness_witnesses` |
+| §3 Lemma 2, Theorem 4, $f$-volume maximization, non-vacuity & sharpness | `CalabiBernstein.lean` | `calibration_ball_integral_identity`, `fVolumeGraphOn_le_of_eq_on_frontier`, `fVolumeGraphOn_ball_le_of_eq_on_sphere`, `fVolumeGraph_hyperboloid_le_of_isFMaximalGraph`, `isFMaximalGraph_iff_isHorizontalHyperplane_of_gradBounded`, `calibration_3d_nonvacuous_witness`, `theorem4_sharpness_witnesses` |

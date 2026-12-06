@@ -54,7 +54,7 @@ confluence for $n = 2$, non-confluence for $n = 3$, and the worked $4 \times 10$
     `longShipOut_conj`, `longSeq_conj`, `longLimit_conj`, `longDivide_conj`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1504_01402
 
@@ -65,7 +65,7 @@ universe u v u' v'
 /-! ### Auxiliary Helpers on `Fin` -/
 
 /-- Computable search for the smallest index `j : Fin m` satisfying `p j = true`. -/
-def firstFin? : {m : ℕ} → (Fin m → Bool) → Option (Fin m)
+@[expose] def firstFin? : {m : ℕ} → (Fin m → Bool) → Option (Fin m)
   | 0, _ => none
   | m + 1, p => if p 0 then some 0 else (firstFin? (fun i : Fin m => p i.succ)).map Fin.succ
 
@@ -99,7 +99,7 @@ theorem firstFin?_eq_none_iff :
         firstFin?_eq_none_iff, Fin.forall_fin_succ, true_and]
 
 /-- Canonical equivalence `Fin 1 × X ≃ X`. -/
-def finOneEquivSelf (X : Type u) : Fin 1 × X ≃ X where
+@[expose] def finOneEquivSelf (X : Type u) : Fin 1 × X ≃ X where
   toFun p := p.2; invFun x := (0, x)
   left_inv p := Prod.ext (Fin.eq_zero p.1).symm rfl; right_inv _ := rfl
 
@@ -110,7 +110,7 @@ def finOneEquivSelf (X : Type u) : Fin 1 × X ≃ X where
     (finOneEquivSelf X).symm x = (0, x) := rfl
 
 /-- Canonical equivalence `Fin 4 × X ≃ Fin 2 × (Fin 2 × X)`. -/
-def finFourEquivProdTwo (X : Type u) : Fin 4 × X ≃ Fin 2 × (Fin 2 × X) where
+@[expose] def finFourEquivProdTwo (X : Type u) : Fin 4 × X ≃ Fin 2 × (Fin 2 × X) where
   toFun p := (⟨p.1.val / 2, Nat.div_lt_of_lt_mul p.1.isLt⟩,
     (⟨p.1.val % 2, Nat.mod_lt _ (by decide)⟩, p.2))
   invFun q := (⟨2 * q.1.val + q.2.1.val, by omega⟩, q.2.2)
@@ -129,7 +129,7 @@ private theorem swap_comm_disjoint {α : Type*} [DecidableEq α] {a b c d : α}
 /-! ### 1. Long Division Synchronous Shipshaping -/
 
 /-- `LongHasSpadeAt f j r` holds when spot `(j, r)` contains a spade `(0, x)` under `f`. -/
-def LongHasSpadeAt {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def LongHasSpadeAt {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) (j : Fin (n + 1)) (r : A) : Prop :=
   ∃ x : B, f (j, r) = (0, x)
 
@@ -149,7 +149,7 @@ instance instDecidableLongHasSpadeAt {n : ℕ} {A : Type u} {B : Type v}
   decidable_of_iff ((f (j, r)).1 = 0) (longHasSpadeAt_iff_fst_eq_zero f j r).symm
 
 /-- Leftmost spot index in rack `r` containing a spade under `f`, if any exists. -/
-def longLeftmostSpadeOpt {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def longLeftmostSpadeOpt {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) (r : A) : Option (Fin (n + 1)) :=
   firstFin? (fun j : Fin (n + 1) => decide ((f (j, r)).1 = 0))
 
@@ -165,7 +165,7 @@ theorem longLeftmostSpadeOpt_eq_none_iff {n : ℕ} {A : Type u} {B : Type v}
   simp [longLeftmostSpadeOpt, firstFin?_eq_none_iff]
 
 /-- Spot-permutation round (*Shape Up*). -/
-def longSpotSwap {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def longSpotSwap {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) (p : Fin (n + 1) × A) : Fin (n + 1) × A :=
   match longLeftmostSpadeOpt f p.2 with | none => p | some j₀ => (Equiv.swap 0 j₀ p.1, p.2)
 
@@ -213,7 +213,7 @@ theorem longSpotSwap_zero_of_bad {n : ℕ} {A : Type u} {B : Type v}
     by simp [longSpotSwap, hj₀], by simp [longSpotSwap, hj₀]⟩
 
 /-- *Shape Up* round: precompose `f` with `longSpotSwap f`. -/
-def longShapeUp {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def longShapeUp {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : Fin (n + 1) × A → Fin (n + 1) × B :=
   f ∘ longSpotSwap f
 
@@ -326,7 +326,7 @@ theorem longCardSwap_injective {n : ℕ} {A : Type u} {B : Type v}
     Injective (longCardSwap f) := (longCardSwap_involutive hf).injective
 
 /-- *Ship Out* round: postcompose `f` with `longCardSwap f`. -/
-noncomputable def longShipOut {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def longShipOut {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : Fin (n + 1) × A → Fin (n + 1) × B :=
   longCardSwap f ∘ f
 
@@ -342,7 +342,7 @@ theorem longShipOut_injective {n : ℕ} {A : Type u} {B : Type v}
   (longCardSwap_injective hf).comp hf
 
 /-- Synchronous Long Division Shipshaping sequence `longSeq f k`. -/
-noncomputable def longSeq {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def longSeq {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : ℕ → Fin (n + 1) × A → Fin (n + 1) × B
   | 0 => f | k + 1 => longShipOut (longShapeUp (longSeq f k))
 
@@ -464,7 +464,7 @@ theorem longCardSwapLeftmost_involutive {n : ℕ} {A : Type u} {B : Type v}
         longCardSwapLeftmost_fixed_ne_zero f hs hex]
 
 /-- Leftmost-bad-spade Ship Out round. -/
-noncomputable def longShipOutLeftmost {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def longShipOutLeftmost {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : Fin (n + 1) × A → Fin (n + 1) × B :=
   longCardSwapLeftmost f ∘ f
 
@@ -477,7 +477,7 @@ theorem longShipOutLeftmost_injective {n : ℕ} {A : Type u} {B : Type v}
     Injective (longShipOutLeftmost f) := (longCardSwapLeftmost_involutive hf).injective.comp hf
 
 /-- Synchronous Shipshaping sequence using `longShipOutLeftmost`. -/
-noncomputable def longSeqLeftmost {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def longSeqLeftmost {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : ℕ → Fin (n + 1) × A → Fin (n + 1) × B
   | 0 => f | k + 1 => longShipOutLeftmost (longShapeUp (longSeqLeftmost f k))
 
@@ -748,7 +748,7 @@ theorem longSeqLeftmost_eventually_const {n : ℕ} {A : Type u} {B : Type v}
   simpa [longSeqLeftmost_eq_rec] using (longShipOutLeftmost_spec hf).1
 
 /-- Limiting embedding of synchronous Long Division Shipshaping. -/
-noncomputable def longLimit {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def longLimit {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) : Fin (n + 1) × A ↪ Fin (n + 1) × B where
   toFun p := longSeq f (Classical.choose (longSeq_eventually_const f.injective p.1 p.2)) p
   inj' := by
@@ -811,7 +811,7 @@ theorem longLimitLeftmost_no_bad_spades {n : ℕ} {A : Type u} {B : Type v}
     ((longHasSpadeAt_iff_fst_eq_zero _ j r).mpr (by simpa [longSeqLeftmost_eq_rec] using h0))
 
 /-- One suit-by-suit reduction step restricting `longLimit f` to spots `1..n` and suits `1..n`. -/
-noncomputable def longReduceStep {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def longReduceStep {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) : Fin n × A ↪ Fin n × B where
   toFun p := ((longLimit f (p.1.succ, p.2)).1.pred
     (longLimit_no_bad_spades f (Fin.succ_ne_zero p.1)), (longLimit f (p.1.succ, p.2)).2)
@@ -828,7 +828,7 @@ noncomputable def longReduceStep {n : ℕ} {A : Type u} {B : Type v}
       (longLimit_no_bad_spades f (Fin.succ_ne_zero i)), (longLimit f (i.succ, r)).2) := rfl
 
 /-- Iterated suit-by-suit division constructing `A ↪ B` from `Fin n × A ↪ Fin n × B` (`1 ≤ n`). -/
-noncomputable def longDivide {A : Type u} {B : Type v} :
+@[expose] noncomputable def longDivide {A : Type u} {B : Type v} :
     {n : ℕ} → 1 ≤ n → (Fin n × A ↪ Fin n × B) → (A ↪ B)
   | 0, hn, _ => absurd hn (by omega)
   | 1, _, f => (finOneEquivSelf A).symm.toEmbedding.trans (f.trans (finOneEquivSelf B).toEmbedding)
@@ -848,7 +848,7 @@ noncomputable def longDivideFour {A : Type u} {B : Type v}
 /-! #### Canonicality / Equivariance (Section 2.3) -/
 
 /-- Conjugation of `f : Fin m × A → Fin m × B` by `eA : A ≃ A'` and `eB : B ≃ B'`. -/
-def conjMap {m : ℕ} {A : Type u} {A' : Type u'} {B : Type v} {B' : Type v'}
+@[expose] def conjMap {m : ℕ} {A : Type u} {A' : Type u'} {B : Type v} {B' : Type v'}
     (eA : A ≃ A') (eB : B ≃ B') (f : Fin m × A → Fin m × B) : Fin m × A' → Fin m × B' :=
   fun p => ((f (p.1, eA.symm p.2)).1, eB (f (p.1, eA.symm p.2)).2)
 
@@ -857,7 +857,7 @@ def conjMap {m : ℕ} {A : Type u} {A' : Type u'} {B : Type v} {B' : Type v'}
     conjMap eA eB f (j, r') = ((f (j, eA.symm r')).1, eB (f (j, eA.symm r')).2) := rfl
 
 /-- Conjugation of an embedding `f : Fin m × A ↪ Fin m × B` by `eA : A ≃ A'` and `eB : B ≃ B'`. -/
-def conjEmb {m : ℕ} {A : Type u} {A' : Type u'} {B : Type v} {B' : Type v'}
+@[expose] def conjEmb {m : ℕ} {A : Type u} {A' : Type u'} {B : Type v} {B' : Type v'}
     (eA : A ≃ A') (eB : B ≃ B') (f : Fin m × A ↪ Fin m × B) : Fin m × A' ↪ Fin m × B' :=
   ((Equiv.prodCongr (Equiv.refl (Fin m)) eA.symm).toEmbedding.trans f).trans
     (Equiv.prodCongr (Equiv.refl (Fin m)) eB).toEmbedding

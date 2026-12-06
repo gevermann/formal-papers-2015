@@ -20,23 +20,22 @@ public import PaperLib.Combinatorics.Enumerative.RStirling
 This module formalizes Section 5 of `arXiv:1512.05293`:
 * the formal Hurwitz–Lerch multiple polylogarithm power series `hurwitzLerchTupleSeries`
   ($\Phi_{(k_1,\dots,k_r)}(X, a)$) and its specialization at $a = r$ recovering
-  $X^r \Phi_{(k_1,\dots,k_r)}(X, r) = \mathrm{Li}_{(k_1,\dots,k_r)}(X)$ (`\eqref{HLerch1}`);
+  $X^r \Phi_{(k_1,\dots,k_r)}(X, r) = \mathrm{Li}_{(k_1,\dots,k_r)}(X)$ (Eq. (38));
 * the exponential generating series `hurwitzLerchPolyBernoulliSeries`, polynomial evaluations
   `hurwitzLerchPolyBernoulliVal` ($B_{n,a}^{(k_1,\dots,k_r)}(x)$), and numbers
-  `hurwitzLerchPolyBernoulliNum` ($B_{n,a}^{(k_1,\dots,k_r)}$) (`\eqref{HpolyB}`,
-  `\eqref{HpolyB1}`);
+  `hurwitzLerchPolyBernoulliNum` ($B_{n,a}^{(k_1,\dots,k_r)}$) (Eqs. (40)–(41));
 * the $(r, \beta)$-Stirling exponential generating series `rBetaStirlingSeries` and numbers
   `rBetaStirling` ($\left\{\begin{smallmatrix} n \\ m \end{smallmatrix}\right\}_{\beta, \rho}$),
-  their exponential generating identity (`\eqref{rbStirling}`), their specialization
+  their exponential generating identity (Eq. (42)), their specialization
   $\left\{\begin{smallmatrix} n \\ m \end{smallmatrix}\right\}_{-1, 0} = (-1)^{n+m}
   \left\{\begin{smallmatrix} n \\ m \end{smallmatrix}\right\}$, and their bridge at
   $(\beta, \rho) = (1, r)$ to `Nat.rStirlingSecond`;
 * explicit Stirling and simplex-sum expansions for Hurwitz–Lerch type multi poly-Bernoulli
-  polynomials and numbers (Theorem 5.1 `\label{res1}`, Corollary 5.2 `\label{cor1}`, and the
+  polynomials and numbers (Theorem 5.1 Eq. (43), Corollary 5.2 Eq. (44), and the
   single-index specialization $r = 1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -64,7 +63,7 @@ private lemma strictMono_fin_id_le {r : ℕ} {x : Fin r → ℕ} (hx : StrictMon
   omega
 
 /-- Increasing enumeration of `insert top s` as a function `Fin r → ℕ`. -/
-def insertTopSeq (s : Finset ℕ) (top r : ℕ) (hcard : (insert top s).card = r)
+@[expose] def insertTopSeq (s : Finset ℕ) (top r : ℕ) (hcard : (insert top s).card = r)
     (idx : Fin r) : ℕ :=
   (((insert top s).orderIsoOfFin hcard).1 idx : ℕ)
 
@@ -151,7 +150,7 @@ variable (K : Type*) [Field K]
 /-- Coefficient $[X^m]\,\Phi_{(k_1,\dots,k_r)}(X, a) \in K$ of the formal Hurwitz–Lerch multiple
 polylogarithm power series for $k = [k_1,\dots,k_r] \in \mathbb{Z}^r$ and parameter $a \in K$:
 $\sum_{0 \le m_1 \le \dots \le m_r = m} \prod_{j=1}^r (m_j + a - r + j)^{-k_j}$. -/
-def hurwitzLerchTupleCoeff (k : List ℤ) (a : K) (m : ℕ) : K :=
+@[expose] def hurwitzLerchTupleCoeff (k : List ℤ) (a : K) (m : ℕ) : K :=
   if hk : k = [] then
     if m = 0 then 1 else 0
   else
@@ -324,7 +323,7 @@ theorem hurwitzLerchTupleCoeff_length_eq_multiPolylogTupleCoeff [CharZero K]
 /-- Formal Hurwitz–Lerch multiple polylogarithm power series
 $\Phi_{(k_1,\dots,k_r)}(X, a) = \sum_{m=0}^{\infty}
 \bigl([X^m]\,\Phi_k(X, a)\bigr) X^m \in K\llbracket X \rrbracket$. -/
-def hurwitzLerchTupleSeries (k : List ℤ) (a : K) : K⟦X⟧ :=
+@[expose] def hurwitzLerchTupleSeries (k : List ℤ) (a : K) : K⟦X⟧ :=
   PowerSeries.mk (hurwitzLerchTupleCoeff K k a)
 
 /-- Definitional formula for `hurwitzLerchTupleSeries`. -/
@@ -372,7 +371,7 @@ $\sum_{n=0}^{\infty} \left\{\begin{smallmatrix} n \\ m \end{smallmatrix}\right\}
 \frac{X^n}{n!} = e^{\rho X} \sum_{l=m}^{\infty} \beta^{l - m}
 \left\{\begin{smallmatrix} l \\ m \end{smallmatrix}\right\} \frac{X^l}{l!}$
 over any commutative $\mathbb{Q}$-algebra $R$. -/
-noncomputable def rBetaStirlingSeries (β ρ : R) (m : ℕ) : R⟦X⟧ :=
+@[expose] noncomputable def rBetaStirlingSeries (β ρ : R) (m : ℕ) : R⟦X⟧ :=
   rescale ρ (exp R) *
     PowerSeries.mk fun l ↦ β ^ (l - m) * algebraMap ℚ R (coeff l (stirlingSecondPow ℚ m))
 
@@ -385,7 +384,7 @@ theorem rBetaStirlingSeries_def (β ρ : R) (m : ℕ) :
 
 /-- The $(r, \beta)$-Stirling number of the second kind
 $\left\{\begin{smallmatrix} n \\ m \end{smallmatrix}\right\}_{\beta, \rho} \in R$. -/
-noncomputable def rBetaStirling (β ρ : R) (n m : ℕ) : R :=
+@[expose] noncomputable def rBetaStirling (β ρ : R) (n m : ℕ) : R :=
   (n.factorial : R) * coeff n (rBetaStirlingSeries R β ρ m)
 
 /-- Definitional formula for `rBetaStirling`. -/
@@ -576,7 +575,7 @@ variable (K : Type*) [Field K] [CharZero K]
 polynomials:
 $\sum_{n=0}^{\infty} B_{n,a}^{(k_1,\dots,k_r)}(x) \frac{X^n}{n!} =
 \Phi_{(k_1,\dots,k_r)}(1 - e^{-X}, a) e^{r x X}$. -/
-noncomputable def hurwitzLerchPolyBernoulliSeries (k : List ℤ) (a x : K) : K⟦X⟧ :=
+@[expose] noncomputable def hurwitzLerchPolyBernoulliSeries (k : List ℤ) (a x : K) : K⟦X⟧ :=
   (hurwitzLerchTupleSeries K k a).subst (1 - rescale (-1 : K) (exp K)) *
     rescale ((k.length : K) * x) (exp K)
 
@@ -596,7 +595,7 @@ theorem hurwitzLerchPolyBernoulliSeries_zero (k : List ℤ) (a : K) :
 
 /-- The $n$-th Hurwitz–Lerch type multi poly-Bernoulli polynomial evaluation
 $B_{n,a}^{(k_1,\dots,k_r)}(x) \in K$. -/
-noncomputable def hurwitzLerchPolyBernoulliVal (k : List ℤ) (a x : K) (n : ℕ) : K :=
+@[expose] noncomputable def hurwitzLerchPolyBernoulliVal (k : List ℤ) (a x : K) (n : ℕ) : K :=
   (n.factorial : K) * coeff n (hurwitzLerchPolyBernoulliSeries K k a x)
 
 /-- Definitional formula for `hurwitzLerchPolyBernoulliVal`. -/
@@ -606,7 +605,7 @@ theorem hurwitzLerchPolyBernoulliVal_def (k : List ℤ) (a x : K) (n : ℕ) :
 
 /-- The $n$-th Hurwitz–Lerch type multi poly-Bernoulli number
 $B_{n,a}^{(k_1,\dots,k_r)} := B_{n,a}^{(k_1,\dots,k_r)}(0) \in K$. -/
-noncomputable def hurwitzLerchPolyBernoulliNum (k : List ℤ) (a : K) (n : ℕ) : K :=
+@[expose] noncomputable def hurwitzLerchPolyBernoulliNum (k : List ℤ) (a : K) (n : ℕ) : K :=
   hurwitzLerchPolyBernoulliVal K k a 0 n
 
 /-- Definitional formula for `hurwitzLerchPolyBernoulliNum`. -/
@@ -878,7 +877,7 @@ private lemma hurwitzLerchTupleCoeff_eq_sum_monotone (k : List ℤ) (a : K) (m_r
       congr 1
       ring
 
-/-- **Theorem 5.1** (`\label{res1}`): explicit simplex-sum formula for the Hurwitz–Lerch type
+/-- **Theorem 5.1** (Eq. (43)): explicit simplex-sum formula for the Hurwitz–Lerch type
 multi poly-Bernoulli polynomials over $0 \le m_1 \le m_2 \le \dots \le m_r \le n$:
 $B_{n,a}^{(k_1,\dots,k_r)}(x) = \sum_{0 \le m_1 \le \dots \le m_r \le n}
 \frac{m_r!\,\left\{\begin{smallmatrix} n \\ m_r \end{smallmatrix}\right\}_{-1, x r}}
@@ -929,7 +928,7 @@ theorem hurwitzLerchPolyBernoulliVal_eq_sum_monotone (k : List ℤ) (a x : K) (n
   dsimp only [lastOf] at hm_last ⊢
   rw [hm_last]
 
-/-- **Corollary 5.2** (`\label{cor1}`): Stirling expansion of the Hurwitz–Lerch type multi
+/-- **Corollary 5.2** (Eq. (44)): Stirling expansion of the Hurwitz–Lerch type multi
 poly-Bernoulli numbers:
 $B_{n,a}^{(k_1,\dots,k_r)} = \sum_{m_r=0}^{n} (-1)^{n + m_r} m_r!\,
 \left\{\begin{smallmatrix} n \\ m_r \end{smallmatrix}\right\}
@@ -944,7 +943,7 @@ theorem hurwitzLerchPolyBernoulliNum_eq_sum_stirlingSecond (k : List ℤ) (a : K
   rw [mul_zero, rBetaStirling_neg_one_zero]
   ring
 
-/-- **Corollary 5.2** (`\label{cor1}`): simplex-sum expansion of the Hurwitz–Lerch type multi
+/-- **Corollary 5.2** (Eq. (44)): simplex-sum expansion of the Hurwitz–Lerch type multi
 poly-Bernoulli numbers over $0 \le m_1 \le \dots \le m_r \le n$:
 $B_{n,a}^{(k_1,\dots,k_r)} = \sum_{0 \le m_1 \le \dots \le m_r \le n}
 \frac{(-1)^{n + m_r} m_r!\,\left\{\begin{smallmatrix} n \\ m_r \end{smallmatrix}\right\}}

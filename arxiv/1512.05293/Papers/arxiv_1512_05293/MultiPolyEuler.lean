@@ -18,15 +18,15 @@ public import Papers.arxiv_1512_05293.Basic
 
 This module formalizes Theorems 2.2 and 2.3 of Section 2 of `arXiv:1512.05293` (with Theorems 2.4,
 2.5, 2.1, and 2.6 in `Papers.arxiv_1512_05293.MultiPolyEulerExpansions`):
-* **Theorem 2.2** (`\label{add2}`, `\eqref{add1eq11}`): rising-factorial Stirling expansion of
+* **Theorem 2.2** (Eq. (20)): rising-factorial Stirling expansion of
   $E_n^{(k_1,\dots,k_r)}(x; \alpha, \beta, \gamma)$ (`multiPolyEulerVal_eq_sum_ascPochhammer` and
   real specialization `multiPolyEulerReal_eq_sum_ascPochhammer`);
-* **Theorem 2.3** (`\label{add3}`, `\eqref{add1eq22}` repaired): falling-factorial Stirling
+* **Theorem 2.3** (Eq. (21) repaired): falling-factorial Stirling
   expansion with $(x)_m$ in place of the misprinted $(x)^{(m)}$
   (`multiPolyEulerVal_eq_sum_descPochhammer` and `multiPolyEulerReal_eq_sum_descPochhammer`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -141,9 +141,9 @@ lemma choose_factorial_ratio (n l : ℕ) (hl : l ≤ n) :
   rw [← hch]
   field_simp [hl0, hnl0]
 
-/-! ### Theorem 2.2 (`\label{add2}`, `\eqref{add1eq11}`): Rising-Factorial Stirling Expansion -/
+/-! ### Theorem 2.2 (Eq. (20)): Rising-Factorial Stirling Expansion -/
 
-/-- **Theorem 2.2** (`\label{add2}`, `\eqref{add1eq11}`) in algebraic parameters:
+/-- **Theorem 2.2** (Eq. (20)) in algebraic parameters:
 $E_n^{(k)}(x; \alpha, \beta, \gamma) = \sum_{m=0}^n \sum_{l=m}^n (r\gamma)^l
 \begin{Bmatrix} l \\ m \end{Bmatrix} \binom{n}{l} E_{n-l}^{(k)}(-m\gamma; \alpha, \beta, 1)
 (x)^{(m)}$. -/
@@ -338,7 +338,7 @@ theorem multiPolyEulerVal_eq_sum_ascPochhammer (k : List ℤ) (α β γ x : K) (
     Finset.sum_mul] at heval ⊢
   exact heval
 
-/-- Real specialization of **Theorem 2.2** (`\label{add2}`, `\eqref{add1eq11}`). -/
+/-- Real specialization of **Theorem 2.2** (Eq. (20)). -/
 theorem multiPolyEulerReal_eq_sum_ascPochhammer (k : List ℤ) (x a b c : ℝ) (n : ℕ) :
     multiPolyEulerReal k x a b c n =
       ∑ m ∈ Finset.range (n + 1),
@@ -349,9 +349,9 @@ theorem multiPolyEulerReal_eq_sum_ascPochhammer (k : List ℤ) (x a b c : ℝ) (
   simp only [multiPolyEulerReal_def, multiPolyEulerTwoParamReal_eq_val]
   exact multiPolyEulerVal_eq_sum_ascPochhammer ℝ k (Real.log a) (Real.log b) (Real.log c) x n
 
-/-! ### Theorem 2.3 (`\label{add3}`, `\eqref{add1eq22}` repaired): Falling-Factorial Expansion -/
+/-! ### Theorem 2.3 (Eq. (21) repaired): Falling-Factorial Expansion -/
 
-/-- **Theorem 2.3** (`\label{add3}`, `\eqref{add1eq22}` repaired with falling factorial $(x)_m$)
+/-- **Theorem 2.3** (Eq. (21), repaired with falling factorial $(x)_m$)
 in algebraic parameters:
 $E_n^{(k)}(x; \alpha, \beta, \gamma) = \sum_{m=0}^n \sum_{l=m}^n (r\gamma)^l
 \begin{Bmatrix} l \\ m \end{Bmatrix} \binom{n}{l} E_{n-l}^{(k)}(0; \alpha, \beta, 1) (x)_m$. -/
@@ -515,7 +515,7 @@ theorem multiPolyEulerVal_eq_sum_descPochhammer (k : List ℤ) (α β γ x : K) 
     Finset.sum_mul] at heval ⊢
   exact heval
 
-/-- Real specialization of **Theorem 2.3** (`\label{add3}`, `\eqref{add1eq22}` repaired). -/
+/-- Real specialization of **Theorem 2.3** (Eq. (21) repaired). -/
 theorem multiPolyEulerReal_eq_sum_descPochhammer (k : List ℤ) (x a b c : ℝ) (n : ℕ) :
     multiPolyEulerReal k x a b c n =
       ∑ m ∈ Finset.range (n + 1),

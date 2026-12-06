@@ -18,15 +18,15 @@ public import Papers.arxiv_1512_05293.BivariateSeries
 
 This module formalizes Definition 3.1 and Theorem 3.2 of Section 3 of `arXiv:1512.05293` (with
 Theorem 3.3 formalized in `Papers.arxiv_1512_05293.SymmetrizedExplicit`):
-* **Definition 3.1** (`\label{defn5}`, `\eqref{symgen}`): symmetrized multi poly-Euler
+* **Definition 3.1** (Eq. (27)): symmetrized multi poly-Euler
   polynomials $\mathcal{D}_n^{(m)}(x, y; a, b, c)$ of order $r = s + 1 \ge 1$
   (`symmMultiPolyEulerVal` and real specialization `symmMultiPolyEulerReal`);
-* **Theorem 3.2** (`\label{thmm4}`, `\eqref{eqnnnew6}` repaired): bivariate exponential
+* **Theorem 3.2** (Eq. (28) repaired): bivariate exponential
   generating function identity in $K\llbracket X_0, X_1 \rrbracket$, correcting the misprinted
   extra $(r - 1)$ factor inside $(r - 1)x \ln c$ (`symmMultiPolyEulerBivariateSeries_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -35,12 +35,12 @@ open scoped Polynomial
 
 section SectionThree
 
-/-! ### Definition 3.1 (`\label{defn5}`, `\eqref{symgen}`):
+/-! ### Definition 3.1 (Eq. (27)):
 Symmetrized Multi Poly-Euler Polynomials -/
 
 /-- The $(r - 1)$-tuple $(-k_0, -k_1, \dots, -k_{s-1}) \in \mathbb{Z}^s$ (where $r = s + 1$)
-extracted from a tuple $k \in \mathbb{N}^{s+1}$ in Definition 3.1 (`\eqref{symgen}`). -/
-def symmMultiPolyEulerIndex (s : ℕ) (k : Fin (s + 1) → ℕ) : List ℤ :=
+extracted from a tuple $k \in \mathbb{N}^{s+1}$ in Definition 3.1 (Eq. (27)). -/
+@[expose] def symmMultiPolyEulerIndex (s : ℕ) (k : Fin (s + 1) → ℕ) : List ℤ :=
   List.ofFn fun i : Fin s ↦ -(k i.castSucc : ℤ)
 
 /-- Definitional formula for `symmMultiPolyEulerIndex`. -/
@@ -57,13 +57,13 @@ theorem symmMultiPolyEulerIndex_zero (k : Fin 1 → ℕ) :
     symmMultiPolyEulerIndex 0 k = [] := by
   simp [symmMultiPolyEulerIndex]
 
-/-- **Definition 3.1** (`\label{defn5}`, `\eqref{symgen}`) in algebraic parameters
+/-- **Definition 3.1** (Eq. (27)) in algebraic parameters
 $(\alpha, \beta, \gamma)$ for order $r = s + 1 \ge 1$:
 $\mathcal{D}_n^{(m)}(x, y; \alpha, \beta, \gamma) = \sum_{k_0 + \dots + k_s = m}
 \binom{m}{k_0, \dots, k_s}
 \frac{E_n^{(-k_0, \dots, -k_{s-1})}(x; \alpha, \beta, \gamma)}{(\alpha + \beta)^n}
 \left(\frac{s \gamma y + \alpha}{\alpha + \beta}\right)^{k_s}$. -/
-noncomputable def symmMultiPolyEulerVal (K : Type*) [Field K] [CharZero K] (s : ℕ)
+@[expose] noncomputable def symmMultiPolyEulerVal (K : Type*) [Field K] [CharZero K] (s : ℕ)
     (α β γ x y : K) (n m : ℕ) : K :=
   ∑ k ∈ Finset.Nat.antidiagonalTuple (s + 1) m,
     (Nat.multinomial Finset.univ k : K) *
@@ -79,9 +79,9 @@ theorem symmMultiPolyEulerVal_def (K : Type*) [Field K] [CharZero K] (s : ℕ)
           (multiPolyEulerVal K (symmMultiPolyEulerIndex s k) α β γ x n / (α + β) ^ n) *
           (((s : K) * γ * y + α) / (α + β)) ^ k (Fin.last s) := rfl
 
-/-- Real specialization of **Definition 3.1** (`\label{defn5}`, `\eqref{symgen}`) at
+/-- Real specialization of **Definition 3.1** (Eq. (27)) at
 $\alpha = \ln a$, $\beta = \ln b$, $\gamma = \ln c$. -/
-noncomputable def symmMultiPolyEulerReal (s : ℕ) (x y a b c : ℝ) (n m : ℕ) : ℝ :=
+@[expose] noncomputable def symmMultiPolyEulerReal (s : ℕ) (x y a b c : ℝ) (n m : ℕ) : ℝ :=
   symmMultiPolyEulerVal ℝ s (Real.log a) (Real.log b) (Real.log c) x y n m
 
 /-- Definitional formula for `symmMultiPolyEulerReal`. -/
@@ -304,7 +304,7 @@ private lemma auxPolylogExpSlice_rec (K : Type*) [Field K] [CharZero K] (s N : �
               harg, sub_self, zero_mul, zero_add, ← mul_assoc,
               PowerSeries.exp_mul_exp_eq_exp_add]
 
-/-- Coefficient identity for `k' ++ [0]` at `N + 1` from Eq. `\eqref{df}`. -/
+/-- Coefficient identity for `k' ++ [0]` at `N + 1` from Eq. (24). -/
 private lemma multiPolylogTupleCoeff_concat_zero_succ (k' : List ℤ) (N : ℕ) :
     multiPolylogTupleCoeff (k' ++ [0]) (N + 1) =
       ∑ j ∈ Finset.range (N + 1), multiPolylogTupleCoeff k' j := by
@@ -738,10 +738,10 @@ private lemma sum_antidiagonal_embedT_mul (K : Type*) [Field K]
     rw [hu_eq, hv_eq, coeff_embedT]
     simp
 
-/-! ### Theorem 3.2 (`\label{thmm4}`, `\eqref{eqnnnew6}` repaired): Bivariate Generating Function -/
+/-! ### Theorem 3.2 (Eq. (28) repaired): Bivariate Generating Function -/
 
 /-- Cleared-denominator bivariate exponential generating function identity (**Theorem 3.2**
-`\label{thmm4}`, `\eqref{eqnnnew6}` repaired) in $K\llbracket X_0, X_1\rrbracket$ for order
+Eq. (28), repaired) in $K\llbracket X_0, X_1\rrbracket$ for order
 $r = s + 1 \ge 1$ and $\alpha + \beta \ne 0$:
 $$(1 + e^{X_0})^s \Bigl(\prod_{j=0}^{s-1} (e^{X_0} + e^{(j+1)X_1} - e^{X_0 + (j+1)X_1})\Bigr)
 \sum_{n,m \ge 0} \mathcal{D}_n^{(m)}(x, y; \alpha, \beta, \gamma) \frac{X_0^n}{n!}\frac{X_1^m}{m!}$$
@@ -1118,7 +1118,7 @@ theorem symmMultiPolyEulerBivariateSeries_mul_denom (K : Type*) [Field K] [CharZ
   refine Finset.sum_congr rfl fun ⟨u, v⟩ huv ↦ ?_
   rw [hP_step v, hP_eval]
 
-/-- **Theorem 3.2** (`\label{thmm4}`, `\eqref{eqnnnew6}` repaired): explicit bivariate generating
+/-- **Theorem 3.2** (Eq. (28) repaired): explicit bivariate generating
 series of $\mathcal{D}_n^{(m)}(x, y; \alpha, \beta, \gamma)$ in $K\llbracket X_0, X_1\rrbracket$
 for order $r = s + 1 \ge 1$ and $\alpha + \beta \ne 0$. -/
 theorem symmMultiPolyEulerBivariateSeries_eq (K : Type*) [Field K] [CharZero K]
@@ -1166,7 +1166,7 @@ theorem symmMultiPolyEulerBivariateSeries_eq (K : Type*) [Field K] [CharZero K]
         rw [hmul]
         ring
 
-/-- Real specialization of **Theorem 3.2** (`\label{thmm4}`, `\eqref{eqnnnew6}` repaired) for
+/-- Real specialization of **Theorem 3.2** (Eq. (28) repaired) for
 $a, b, c > 0$ with $ab \ne 1$ and order $r = s + 1 \ge 1$. -/
 theorem symmMultiPolyEulerBivariateSeriesReal_eq (s : ℕ) {a b c : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hab : a * b ≠ 1) (x y : ℝ) :

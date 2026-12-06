@@ -18,14 +18,14 @@ public import Papers.arxiv_1512_05293.MultiPolyEulerExpansions
 
 This module formalizes Definition 4.1, Theorem 4.2, and Theorem 4.4 of `arXiv:1512.05293`
 (lines 472–560):
-* **Definition 4.1** (`\label{multipolybernoulli}`, `\eqref{multipolybern}`): the formal
+* **Definition 4.1** (Eq. (29)): the formal
   exponential generating series `multiPolyBernoulliSeries` and polynomials
   `multiPolyBernoulliPoly` ($B_n^{(k_1,\dots,k_r)}(x; \alpha, \beta, \gamma)$), together with
   real specializations `multiPolyBernoulliReal` ($B_n^{(k_1,\dots,k_r)}(x; a, b, c)$) and
   `multiPolyBernoulliTwoParamReal` ($B_n^{(k_1,\dots,k_r)}(x; a, b)$);
-* **Theorem 4.4** (`\label{thm41}`, `\eqref{eqnnew1}` repaired): binomial expansion in $x$
+* **Theorem 4.4** (Eq. (31) repaired): binomial expansion in $x$
   (`multiPolyBernoulliVal_eq_sum_binomial` and `multiPolyBernoulliReal_eq_sum_binomial`);
-* **Theorem 4.2** (`\label{addd}`): rising-factorial Stirling, falling-factorial Stirling
+* **Theorem 4.2** (lines 484–492): rising-factorial Stirling, falling-factorial Stirling
   (repaired with $(x)_m$), higher-order Bernoulli, and higher-order Frobenius–Euler (repaired
   with $j/r$) expansions (`multiPolyBernoulliVal_eq_sum_ascPochhammer`,
   `multiPolyBernoulliVal_eq_sum_descPochhammer`,
@@ -33,7 +33,7 @@ This module formalizes Definition 4.1, Theorem 4.2, and Theorem 4.4 of `arXiv:15
   `multiPolyBernoulliVal_eq_sum_frobeniusEuler`, and their real specializations).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -47,7 +47,7 @@ variable (R : Type*) [CommRing R] [Algebra ℚ R]
 /-- Shifted formal multiple polylogarithm series
 $\widetilde{\mathrm{Li}}_k(X) = \sum_{m=0}^\infty [X^{m+r}]\,\mathrm{Li}_k(X)\,X^m$
 ($r = k.\text{length}$), satisfying $X^r \widetilde{\mathrm{Li}}_k(X) = \mathrm{Li}_k(X)$. -/
-noncomputable def shiftedMultiPolylogSeries (k : List ℤ) : R⟦X⟧ :=
+@[expose] noncomputable def shiftedMultiPolylogSeries (k : List ℤ) : R⟦X⟧ :=
   PowerSeries.mk fun m ↦ algebraMap ℚ R (multiPolylogTupleCoeff k (m + k.length))
 
 /-- Definitional formula for `shiftedMultiPolylogSeries`. -/
@@ -71,14 +71,14 @@ section SectionFourField
 
 variable (K : Type*) [Field K] [CharZero K]
 
-/-! ### Definition 4.1 (`\label{multipolybernoulli}`, `\eqref{multipolybern}`) -/
+/-! ### Definition 4.1 (Eq. (29)) -/
 
 /-- Formal exponential generating series of the generalized multi poly-Bernoulli polynomials
 $\sum_{n=0}^\infty B_n^{(k)}(x; \alpha, \beta, \gamma) \frac{X^n}{n!} =
 \frac{\mathrm{Li}_k(1 - e^{-(\alpha+\beta)X})}{(e^{\beta X} - e^{-\alpha X})^r} e^{r\gamma x X}$
 over a characteristic-zero field `K` (defined via divided exponentials so $X^r$ cancels
 explicitly without division by $X$). -/
-noncomputable def multiPolyBernoulliSeries (k : List ℤ) (α β γ x : K) : K⟦X⟧ :=
+@[expose] noncomputable def multiPolyBernoulliSeries (k : List ℤ) (α β γ x : K) : K⟦X⟧ :=
   (-1 : K⟦X⟧) ^ k.length *
     (divExpOne K (α + β) ^ k.length)⁻¹ *
     (divExpOne K (-(α + β)) ^ k.length *
@@ -120,7 +120,7 @@ theorem subst_one_sub_rescale_exp_pow (r : ℕ) (c : K) :
     ring
   rw [h1, mul_pow, mul_pow]
 
-/-- Defining functional equation (`\eqref{multipolybern}`): for $\alpha + \beta \ne 0$,
+/-- Defining functional equation (Eq. (29)): for $\alpha + \beta \ne 0$,
 $(e^{\beta X} - e^{-\alpha X})^r \cdot \mathcal{B}^{(k)}(x; \alpha, \beta, \gamma; X) =
 \mathrm{Li}_k(1 - e^{-(\alpha+\beta)X}) e^{r\gamma x X}$. -/
 theorem mul_multiPolyBernoulliSeries (k : List ℤ) {α β : K} (hab : α + β ≠ 0) (γ x : K) :
@@ -197,8 +197,8 @@ theorem eq_of_bernoulliDenom_mul_eq (r : ℕ) {α β : K} (hab : α + β ≠ 0) 
     _ = G := by rw [← mul_assoc, hinv, one_mul]
 
 /-- The $n$-th generalized multi poly-Bernoulli value
-$B_n^{(k)}(x; \alpha, \beta, \gamma) \in K$ (`\eqref{multipolybern}`). -/
-noncomputable def multiPolyBernoulliVal (k : List ℤ) (α β γ x : K) (n : ℕ) : K :=
+$B_n^{(k)}(x; \alpha, \beta, \gamma) \in K$ (Eq. (29)). -/
+@[expose] noncomputable def multiPolyBernoulliVal (k : List ℤ) (α β γ x : K) (n : ℕ) : K :=
   (n.factorial : K) * coeff n (multiPolyBernoulliSeries K k α β γ x)
 
 /-- Definitional formula for `multiPolyBernoulliVal`. -/
@@ -215,10 +215,10 @@ theorem coeff_multiPolyBernoulliSeries (k : List ℤ) (α β γ x : K) (n : ℕ)
     (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))]
 
 /-- The $n$-th generalized multi poly-Bernoulli polynomial
-$B_n^{(k)}(X; \alpha, \beta, \gamma) \in K[X]$ (`\eqref{eqnnew1}`):
+$B_n^{(k)}(X; \alpha, \beta, \gamma) \in K[X]$ (Eq. (31)):
 $B_n^{(k)}(X; \alpha, \beta, \gamma) = \sum_{i=0}^n \binom{n}{i} (r\gamma)^{n-i}
 B_i^{(k)}(0; \alpha, \beta, 1) X^{n-i}$. -/
-noncomputable def multiPolyBernoulliPoly (k : List ℤ) (α β γ : K) (n : ℕ) : K[X] :=
+@[expose] noncomputable def multiPolyBernoulliPoly (k : List ℤ) (α β γ : K) (n : ℕ) : K[X] :=
   ∑ i ∈ Finset.range (n + 1),
     Polynomial.monomial (n - i)
       ((n.choose i : K) * (k.length * γ) ^ (n - i) * multiPolyBernoulliVal K k α β 1 0 i)
@@ -231,13 +231,13 @@ theorem multiPolyBernoulliPoly_def (k : List ℤ) (α β γ : K) (n : ℕ) :
           ((n.choose i : K) * (k.length * γ) ^ (n - i) * multiPolyBernoulliVal K k α β 1 0 i) := rfl
 
 /-- Real generalized multi poly-Bernoulli polynomial evaluation
-$B_n^{(k)}(x; a, b, c) \in \mathbb{R}$ (`\eqref{multipolybern}`). -/
-noncomputable def multiPolyBernoulliReal (k : List ℤ) (x a b c : ℝ) (n : ℕ) : ℝ :=
+$B_n^{(k)}(x; a, b, c) \in \mathbb{R}$ (Eq. (29)). -/
+@[expose] noncomputable def multiPolyBernoulliReal (k : List ℤ) (x a b c : ℝ) (n : ℕ) : ℝ :=
   multiPolyBernoulliVal ℝ k (Real.log a) (Real.log b) (Real.log c) x n
 
 /-- Two-parameter real specialization $B_n^{(k)}(x; a, b) := B_n^{(k)}(x; a, b, e)$
 (line 587). -/
-noncomputable def multiPolyBernoulliTwoParamReal (k : List ℤ) (x a b : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def multiPolyBernoulliTwoParamReal (k : List ℤ) (x a b : ℝ) (n : ℕ) : ℝ :=
   multiPolyBernoulliReal k x a b (Real.exp 1) n
 
 /-- Definitional formula for `multiPolyBernoulliReal`. -/
@@ -258,7 +258,7 @@ theorem multiPolyBernoulliTwoParamReal_eq_val (k : List ℤ) (x a b : ℝ) (n : 
   simp [multiPolyBernoulliTwoParamReal_def, multiPolyBernoulliReal_def, Real.log_exp]
 
 /-- At $a = c = e$ and $b = 1$, `multiPolyBernoulliReal` reduces to the classical multi
-poly-Bernoulli polynomial $B_n^{(k)}(x)$ (`\eqref{multipolybernpolynomial}`). -/
+poly-Bernoulli polynomial $B_n^{(k)}(x)$ (Eq. (32)). -/
 @[simp]
 theorem multiPolyBernoulliReal_exp_one_exp (k : List ℤ) (x : ℝ) (n : ℕ) :
     multiPolyBernoulliReal k x (Real.exp 1) 1 (Real.exp 1) n =
@@ -277,9 +277,9 @@ theorem multiPolyBernoulliSeries_eq_zero_mul_exp (k : List ℤ) (α β γ x : K)
     ← PowerSeries.exp_mul_exp_eq_exp_add]
   ring
 
-/-! ### Theorem 4.4 (`\label{thm41}`, `\eqref{eqnnew1}` repaired) -/
+/-! ### Theorem 4.4 (Eq. (31) repaired) -/
 
-/-- **Theorem 4.4** (`\label{thm41}`, `\eqref{eqnnew1}` repaired with $(r\gamma)^{n-i}$):
+/-- **Theorem 4.4** (Eq. (31), repaired with $(r\gamma)^{n-i}$):
 $B_n^{(k)}(x; \alpha, \beta, \gamma) =
 \sum_{i=0}^n \binom{n}{i} (r\gamma)^{n-i} B_i^{(k)}(0; \alpha, \beta, 1) x^{n-i}$. -/
 theorem multiPolyBernoulliVal_eq_sum_binomial (k : List ℤ) (α β γ x : K) (n : ℕ) :
@@ -307,7 +307,7 @@ theorem eval_multiPolyBernoulliPoly (k : List ℤ) (α β γ x : K) (n : ℕ) :
   simp only [Polynomial.coe_evalRingHom, Polynomial.eval_monomial]
   rw [multiPolyBernoulliVal_eq_sum_binomial]
 
-/-- Real specialization of **Theorem 4.4** (`\label{thm41}`, `\eqref{eqnnew1}` repaired):
+/-- Real specialization of **Theorem 4.4** (Eq. (31) repaired):
 $B_n^{(k)}(x; a, b, c) = \sum_{i=0}^n \binom{n}{i} (r \log c)^{n-i} B_i^{(k)}(0; a, b) x^{n-i}$. -/
 theorem multiPolyBernoulliReal_eq_sum_binomial (k : List ℤ) (x a b c : ℝ) (n : ℕ) :
     multiPolyBernoulliReal k x a b c n =
@@ -317,7 +317,7 @@ theorem multiPolyBernoulliReal_eq_sum_binomial (k : List ℤ) (x a b c : ℝ) (n
   simp only [multiPolyBernoulliReal_def, multiPolyBernoulliTwoParamReal_eq_val]
   exact multiPolyBernoulliVal_eq_sum_binomial ℝ k (Real.log a) (Real.log b) (Real.log c) x n
 
-/-! ### Theorem 4.2 (`\label{addd}`): Stirling, Bernoulli, and Frobenius–Euler Expansions -/
+/-! ### Theorem 4.2 (lines 484–492): Stirling, Bernoulli, and Frobenius–Euler Expansions -/
 
 private noncomputable def expFamilyVal (F₀ : K⟦X⟧) (c : K) (n : ℕ) : K :=
   (n.factorial : K) * coeff n (F₀ * rescale c (exp K))
@@ -961,7 +961,7 @@ private lemma expFamilyVal_eq_sum_frobeniusEuler (F₀ : K⟦X⟧) (c : K)
           ((s.choose j : K) * (-lam) ^ (s - j) *
             expFamilyVal K F₀ (j : K) (n - m) * frobeniusEulerVal K s lam c m) := by rw [hch]
 
-/-- **Theorem 4.2, Eq. 1** (`\label{addd}`, line 486): rising-factorial Stirling expansion
+/-- **Theorem 4.2, Eq. 1** (line 486): rising-factorial Stirling expansion
 $B_n^{(k)}(x; \alpha, \beta, \gamma) = \sum_{m=0}^n \sum_{l=m}^n (r\gamma)^l
 \begin{Bmatrix} l \\ m \end{Bmatrix} \binom{n}{l} B_{n-l}^{(k)}(-m\gamma; \alpha, \beta, 1)
 (x)^{(m)}$. -/
@@ -979,7 +979,7 @@ theorem multiPolyBernoulliVal_eq_sum_ascPochhammer (k : List ℤ) (α β γ x : 
   have harg : (k.length : K) * γ * -(m : K) = (k.length : K) * 1 * (-(m : K) * γ) := by ring
   rw [harg]
 
-/-- Real specialization of **Theorem 4.2, Eq. 1** (`\label{addd}`, line 486). -/
+/-- Real specialization of **Theorem 4.2, Eq. 1** (line 486). -/
 theorem multiPolyBernoulliReal_eq_sum_ascPochhammer (k : List ℤ) (x a b c : ℝ) (n : ℕ) :
     multiPolyBernoulliReal k x a b c n =
       ∑ m ∈ Finset.range (n + 1),
@@ -990,7 +990,7 @@ theorem multiPolyBernoulliReal_eq_sum_ascPochhammer (k : List ℤ) (x a b c : �
   simp only [multiPolyBernoulliReal_def, multiPolyBernoulliTwoParamReal_eq_val]
   exact multiPolyBernoulliVal_eq_sum_ascPochhammer ℝ k (Real.log a) (Real.log b) (Real.log c) x n
 
-/-- **Theorem 4.2, Eq. 2** (`\label{addd}`, line 487, repaired with falling factorial $(x)_m$):
+/-- **Theorem 4.2, Eq. 2** (line 487, repaired with falling factorial $(x)_m$):
 $B_n^{(k)}(x; \alpha, \beta, \gamma) = \sum_{m=0}^n \sum_{l=m}^n (r\gamma)^l
 \begin{Bmatrix} l \\ m \end{Bmatrix} \binom{n}{l} B_{n-l}^{(k)}(0; \alpha, \beta, 1) (x)_m$. -/
 theorem multiPolyBernoulliVal_eq_sum_descPochhammer (k : List ℤ) (α β γ x : K) (n : ℕ) :
@@ -1004,7 +1004,7 @@ theorem multiPolyBernoulliVal_eq_sum_descPochhammer (k : List ℤ) (α β γ x :
   exact expFamilyVal_eq_sum_descPochhammer K
     (multiPolyBernoulliSeries K k α β 1 0) (k.length * γ) x n
 
-/-- Real specialization of **Theorem 4.2, Eq. 2** (`\label{addd}`, line 487 repaired). -/
+/-- Real specialization of **Theorem 4.2, Eq. 2** (line 487 repaired). -/
 theorem multiPolyBernoulliReal_eq_sum_descPochhammer (k : List ℤ) (x a b c : ℝ) (n : ℕ) :
     multiPolyBernoulliReal k x a b c n =
       ∑ m ∈ Finset.range (n + 1),
@@ -1015,7 +1015,7 @@ theorem multiPolyBernoulliReal_eq_sum_descPochhammer (k : List ℤ) (x a b c : �
   simp only [multiPolyBernoulliReal_def, multiPolyBernoulliTwoParamReal_eq_val]
   exact multiPolyBernoulliVal_eq_sum_descPochhammer ℝ k (Real.log a) (Real.log b) (Real.log c) x n
 
-/-- **Theorem 4.2, Eq. 3** (`\label{addd}`, line 488): higher-order Bernoulli expansion
+/-- **Theorem 4.2, Eq. 3** (line 488): higher-order Bernoulli expansion
 $B_n^{(k)}(x; \alpha, \beta, \gamma) = \sum_{m=0}^n \binom{n}{m} \sum_{l=0}^{n-m}
 \frac{\binom{n-m}{l}}{\binom{l+s}{l}} \begin{Bmatrix} l+s \\ s \end{Bmatrix}
 B_{n-m-l}^{(k)}(0; \alpha, \beta, 1) B_m^{(s)}(r\gamma x)$. -/
@@ -1032,7 +1032,7 @@ theorem multiPolyBernoulliVal_eq_sum_higherOrderBernoulli (k : List ℤ) (α β 
   exact expFamilyVal_eq_sum_higherOrderBernoulli K
     (multiPolyBernoulliSeries K k α β 1 0) (k.length * γ * x) s n
 
-/-- Real specialization of **Theorem 4.2, Eq. 3** (`\label{addd}`, line 488). -/
+/-- Real specialization of **Theorem 4.2, Eq. 3** (line 488). -/
 theorem multiPolyBernoulliReal_eq_sum_higherOrderBernoulli (k : List ℤ) (x a b c : ℝ) (s n : ℕ) :
     multiPolyBernoulliReal k x a b c n =
       ∑ m ∈ Finset.range (n + 1),
@@ -1047,7 +1047,7 @@ theorem multiPolyBernoulliReal_eq_sum_higherOrderBernoulli (k : List ℤ) (x a b
   exact multiPolyBernoulliVal_eq_sum_higherOrderBernoulli ℝ k (Real.log a) (Real.log b)
     (Real.log c) x s n
 
-/-- **Theorem 4.2, Eq. 4** (`\label{addd}`, line 489, repaired with $j/r$ for $r \ge 1$ and
+/-- **Theorem 4.2, Eq. 4** (line 489, repaired with $j/r$ for $r \ge 1$ and
 $\lambda \ne 1$):
 $B_n^{(k)}(x; \alpha, \beta, \gamma) = \frac{1}{(1 - \lambda)^s} \sum_{m=0}^n \binom{n}{m}
 \sum_{j=0}^s \binom{s}{j} (-\lambda)^{s-j} B_{n-m}^{(k)}(j / r; \alpha, \beta, 1)
@@ -1075,7 +1075,7 @@ theorem multiPolyBernoulliVal_eq_sum_frobeniusEuler (k : List ℤ) (hk : k ≠ [
     field_simp [hr0]
   rw [harg]
 
-/-- Real specialization of **Theorem 4.2, Eq. 4** (`\label{addd}`, line 489 repaired). -/
+/-- Real specialization of **Theorem 4.2, Eq. 4** (line 489 repaired). -/
 theorem multiPolyBernoulliReal_eq_sum_frobeniusEuler (k : List ℤ) (hk : k ≠ []) (x a b c : ℝ)
     {lam : ℝ} (hlam : lam ≠ 1) (s n : ℕ) :
     multiPolyBernoulliReal k x a b c n =

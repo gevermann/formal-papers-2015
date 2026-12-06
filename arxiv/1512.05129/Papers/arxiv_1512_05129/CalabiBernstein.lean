@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.LipschitzMaxwellRegularity.DomainGeometry.BoundaryChart
 public import Papers.arxiv_1512_05129.HyperboloidGaussian
 
 import PaperLib.Analysis.Sobolev.LipschitzGaussGreen.Divergence
@@ -25,6 +26,9 @@ in $\mathbb{G}^n \times \mathbb{R}_1$
 
 Formalizes the main results of Section 3 of An–Cuong–Duyen–Hieu–Nam (arXiv:1512.05129):
 
+- **$f$-volume maximization on compact graphical domains**:
+  `fVolumeGraphOn_le_of_eq_on_frontier` (over any bounded Lipschitz domain $\Omega$) and
+  `fVolumeGraphOn_ball_le_of_eq_on_sphere` (over Euclidean balls $B^n_R$).
 - **Lemma 2**: `fVolumeGraph_hyperboloid_le_of_isFMaximalGraph` proves that for
   any $C^2$ entire $f$-maximal graph $\Sigma$ over $\mathbb{G}^n$ whose gradient is bounded away
   from $1$ (`HasGradBoundedAwayFromOne u`), $\mathrm{Vol}_f(H_r^+) \le \mathrm{Vol}_f(\Sigma)$ for
@@ -43,6 +47,7 @@ Formalizes the main results of Section 3 of An–Cuong–Duyen–Hieu–Nam (arX
 ## Main declarations
 
 - `calibration_flux_identity`, `calibration_ball_integral_identity`,
+  `calibration_lipschitzDomain_integral_eq`, `fVolumeGraphOn_le_of_eq_on_frontier`,
   `fVolumeGraphOn_ball_le_of_eq_on_sphere`, `fVolumeGraphOn_ball_hyperboloid_le`,
   `fVolumeGraph_hyperboloid_le_of_isFMaximalGraph` (Lemma 2).
 - `fVolumeGraph_eq_one_of_isFMaximalGraph`,
@@ -55,7 +60,7 @@ Formalizes the main results of Section 3 of An–Cuong–Duyen–Hieu–Nam (arX
 
 - `BP_in_Lorentzian__product_revise2.tex`:
   - Section 3, p. 5 (line 190): $f$-volume maximizing property on compact graphical portions
-    (`fVolumeGraphOn_ball_le_of_eq_on_sphere`).
+    (`fVolumeGraphOn_le_of_eq_on_frontier`, `fVolumeGraphOn_ball_le_of_eq_on_sphere`).
   - Section 3, pp. 5–7 (lines 195–254): Lemma 2 and Theorem 4.
 
 ## Formalization notes
@@ -68,7 +73,7 @@ Formalizes the main results of Section 3 of An–Cuong–Duyen–Hieu–Nam (arX
   (`tiltedHyperplane_isSpacelike_hasGradBounded_not_fMaximal`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function InnerProductSpace MeasureTheory Metric Set
 open scoped BigOperators ContDiff ENNReal Gradient NNReal RealInnerProductSpace Topology
@@ -103,7 +108,7 @@ private theorem continuous_weightedCalibrationPullback {u v : EuclideanSpace ℝ
     (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).symm.continuous.comp
       (hv.continuous_fderiv one_ne_zero)
   have hfac_ne : ∀ y : EuclideanSpace ℝ (Fin n), lorentzGraphFactor u y ≠ 0 :=
-    fun y ↦ lorentzGraphFactor_ne_zero (hsp y)
+    fun y ↦ lorentzGraphFactor_ne_zero ((isSpacelikeGraph_iff.mp hsp) y)
   exact (Real.continuous_exp.comp
     (contDiff_gaussSpacePotential (n := n) (k := 0)).continuous.neg).mul
     ((continuous_const.sub (hgrad_u.inner hgrad_v)).div
@@ -192,7 +197,7 @@ theorem calibration_ball_integral_identity (hn : 0 < n) {u v : EuclideanSpace �
           (u y - v y) *
             ⟪Real.exp (-gaussSpacePotential y) • lorentzGraphFlux u y, R⁻¹ • y⟫_ℝ
             ∂μHE[n - 1] := by
-  have hsp : IsSpacelikeGraph u := hmax.1
+  have hsp : IsSpacelikeGraph u := (isFMaximalGraph_iff.mp hmax).1
   let V : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
     fun x ↦ Real.exp (-gaussSpacePotential x) • lorentzGraphFlux u x
   let w : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ u x - v x
@@ -218,7 +223,7 @@ theorem calibration_ball_integral_identity (hn : 0 < n) {u v : EuclideanSpace �
       euclideanDiv_weightedLorentzGraphFlux_eq_zero hu hmax x, mul_zero, add_zero,
       real_inner_comm]
     exact (calibration_flux_identity (hu.differentiable (by norm_num) x)
-      (hv.differentiable one_ne_zero x) (hsp x)).symm
+      (hv.differentiable one_ne_zero x) ((isSpacelikeGraph_iff.mp hsp) x)).symm
   have hcont_lhs := continuous_weightedCalibrationPullback hu hsp hv
   have hcont_rhs : Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦
       Real.exp (-gaussSpacePotential x) * lorentzGraphFactor u x) :=
@@ -264,6 +269,117 @@ theorem calibration_ball_integral_identity (hn : 0 < n) {u v : EuclideanSpace �
     rw [← hLHS_eq, ← hRHS_eq, hGG]
   exact (eq_add_of_sub_eq heq).trans (add_comm _ _)
 
+/-- **Gauss–Green calibration identity on bounded Lipschitz domains**: for a $C^2$ entire
+$f$-maximal graph $u$ over $\mathbb{G}^n$, a bounded Lipschitz domain $\Omega \subset \mathbb{R}^n$,
+and any $C^1$ height function $v : \mathbb{R}^n \to \mathbb{R}$ agreeing with $u$ on
+$\partial\Omega$,
+$\int_\Omega e^{-f(x)} \frac{1 - \langle \nabla u(x), \nabla v(x)\rangle}
+{\sqrt{1 - \|\nabla u(x)\|^2}}\,dx = \int_\Omega e^{-f(x)} \sqrt{1 - \|\nabla u(x)\|^2}\,dx$. -/
+theorem calibration_lipschitzDomain_integral_eq {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    (hΩ : IsBoundedLipschitzDomain Ω) {u v : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hu : ContDiff ℝ 2 u) (hmax : IsFMaximalGraph gaussProductPotential u)
+    (hv : ContDiff ℝ 1 v) (hbdry : ∀ y ∈ frontier Ω, v y = u y) :
+    ∫ x in Ω,
+        Real.exp (-gaussSpacePotential x) *
+          ((1 - ⟪∇ u x, ∇ v x⟫_ℝ) / lorentzGraphFactor u x) =
+      ∫ x in Ω, Real.exp (-gaussSpacePotential x) * lorentzGraphFactor u x := by
+  have hsp : IsSpacelikeGraph u := (isFMaximalGraph_iff.mp hmax).1
+  let V : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
+    fun x ↦ Real.exp (-gaussSpacePotential x) • lorentzGraphFlux u x
+  let w : EuclideanSpace ℝ (Fin n) → ℝ := fun x ↦ u x - v x
+  let Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) := fun x ↦ w x • V x
+  have hw_cd : ContDiff ℝ 1 w := (hu.of_le (by norm_num)).sub hv
+  have hexp_cd : ContDiff ℝ 1
+      (fun x : EuclideanSpace ℝ (Fin n) ↦ Real.exp (-gaussSpacePotential x)) :=
+    Real.contDiff_exp.comp (contDiff_gaussSpacePotential.neg)
+  have hV_cd : ContDiff ℝ 1 V := hexp_cd.smul (contDiff_lorentzGraphFlux hu hsp)
+  have hΦ_cd : ContDiff ℝ 1 Φ := hw_cd.smul hV_cd
+  have hGG := hΩ.abs_integral_trace_fderiv_le_frontier hΦ_cd
+  have hbdry0 : ∫ y in frontier Ω, ‖Φ y‖ ∂μHE[n - 1] = 0 := by
+    have heq0 : ∀ y ∈ frontier Ω, ‖Φ y‖ = 0 := fun y hy ↦ by
+      simp [Φ, w, hbdry y hy]
+    rw [setIntegral_congr_fun isClosed_frontier.measurableSet heq0, integral_zero]
+  rw [hbdry0] at hGG
+  have htr_int0 : ∫ x in Ω,
+      LinearMap.trace ℝ (EuclideanSpace ℝ (Fin n)) (fderiv ℝ Φ x : _ →ₗ[ℝ] _) = 0 :=
+    abs_nonpos_iff.mp hGG
+  have htr_pt (x : EuclideanSpace ℝ (Fin n)) :
+      LinearMap.trace ℝ (EuclideanSpace ℝ (Fin n)) (fderiv ℝ Φ x : _ →ₗ[ℝ] _) =
+        Real.exp (-gaussSpacePotential x) *
+          ((1 - ⟪∇ u x, ∇ v x⟫_ℝ) / lorentzGraphFactor u x) -
+        Real.exp (-gaussSpacePotential x) * lorentzGraphFactor u x := by
+    have hΦ_diff : DifferentiableAt ℝ Φ x := hΦ_cd.differentiable one_ne_zero x
+    have hw_diff : DifferentiableAt ℝ w x := hw_cd.differentiable one_ne_zero x
+    have hV_diff : DifferentiableAt ℝ V x := hV_cd.differentiable one_ne_zero x
+    rw [← euclideanDiv_eq_trace_fderiv hΦ_diff, euclideanDiv_smul hw_diff hV_diff,
+      euclideanDiv_weightedLorentzGraphFlux_eq_zero hu hmax x, mul_zero, add_zero,
+      real_inner_comm]
+    exact (calibration_flux_identity (hu.differentiable (by norm_num) x)
+      (hv.differentiable one_ne_zero x) ((isSpacelikeGraph_iff.mp hsp) x)).symm
+  obtain ⟨R, hsub⟩ := (isBoundedLipschitzDomain_iff.mp hΩ).1.subset_closedBall
+    (0 : EuclideanSpace ℝ (Fin n))
+  have hcont_lhs := continuous_weightedCalibrationPullback hu hsp hv
+  have hcont_rhs : Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦
+      Real.exp (-gaussSpacePotential x) * lorentzGraphFactor u x) :=
+    (Real.continuous_exp.comp
+      (contDiff_gaussSpacePotential (n := n) (k := 0)).continuous.neg).mul
+      (continuous_lorentzGraphFactor_of_contDiff (hu.of_le (by norm_num)))
+  have hint_lhs : IntegrableOn (fun x : EuclideanSpace ℝ (Fin n) ↦
+      Real.exp (-gaussSpacePotential x) *
+        ((1 - ⟪∇ u x, ∇ v x⟫_ℝ) / lorentzGraphFactor u x)) Ω volume :=
+    (hcont_lhs.continuousOn.integrableOn_compact (isCompact_closedBall 0 R)).mono_set hsub
+  have hint_rhs : IntegrableOn (fun x : EuclideanSpace ℝ (Fin n) ↦
+      Real.exp (-gaussSpacePotential x) * lorentzGraphFactor u x) Ω volume :=
+    (hcont_rhs.continuousOn.integrableOn_compact (isCompact_closedBall 0 R)).mono_set hsub
+  have hLHS_eq : ∫ x in Ω,
+        LinearMap.trace ℝ (EuclideanSpace ℝ (Fin n)) (fderiv ℝ Φ x : _ →ₗ[ℝ] _) =
+      (∫ x in Ω, Real.exp (-gaussSpacePotential x) *
+          ((1 - ⟪∇ u x, ∇ v x⟫_ℝ) / lorentzGraphFactor u x)) -
+        ∫ x in Ω, Real.exp (-gaussSpacePotential x) * lorentzGraphFactor u x := by
+    rw [setIntegral_congr_fun hΩ.isOpen.measurableSet fun x _ ↦ htr_pt x,
+      integral_sub hint_lhs hint_rhs]
+  linarith
+
+/-- **Graphical $f$-volume maximization on bounded Lipschitz domains**: every $C^2$ entire
+$f$-maximal graph $u$ in $\mathbb{G}^n \times \mathbb{R}_1$ maximizes $f$-volume over any bounded
+Lipschitz domain $\Omega \subset \mathbb{R}^n$ among all $C^1$ spacelike graphs $v$ over $\Omega$
+with the same boundary values $v|_{\partial\Omega} = u|_{\partial\Omega}$. -/
+theorem fVolumeGraphOn_le_of_eq_on_frontier {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    (hΩ : IsBoundedLipschitzDomain Ω) {u v : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hu : ContDiff ℝ 2 u) (hmax : IsFMaximalGraph gaussProductPotential u)
+    (hv : ContDiff ℝ 1 v) (hv_sp : IsSpacelikeGraphOn Ω v)
+    (hbdry : ∀ y ∈ frontier Ω, v y = u y) :
+    fVolumeGraphOn gaussProductPotential Ω v ≤ fVolumeGraphOn gaussProductPotential Ω u := by
+  have hsp : IsSpacelikeGraph u := (isFMaximalGraph_iff.mp hmax).1
+  have hid := calibration_lipschitzDomain_integral_eq hΩ hu hmax hv hbdry
+  obtain ⟨R, hsub⟩ := (isBoundedLipschitzDomain_iff.mp hΩ).1.subset_closedBall
+    (0 : EuclideanSpace ℝ (Fin n))
+  have hcont2 := continuous_weightedCalibrationPullback hu hsp hv
+  have hint1 : IntegrableOn (fun x : EuclideanSpace ℝ (Fin n) ↦
+      Real.exp (-gaussProductPotential (TauCeti.graphImmersion v x)) *
+        lorentzGraphFactor v x) Ω volume :=
+    (integrable_fVolumeGraph_of_contDiff_one hv).integrableOn
+  have hint2 : IntegrableOn (fun x : EuclideanSpace ℝ (Fin n) ↦
+      Real.exp (-gaussSpacePotential x) *
+        ((1 - ⟪∇ u x, ∇ v x⟫_ℝ) / lorentzGraphFactor u x)) Ω volume :=
+    (hcont2.continuousOn.integrableOn_compact (isCompact_closedBall 0 R)).mono_set hsub
+  have hLHS : fVolumeGraphOn gaussProductPotential Ω v ≤
+      ∫ x in Ω, Real.exp (-gaussSpacePotential x) *
+        ((1 - ⟪∇ u x, ∇ v x⟫_ℝ) / lorentzGraphFactor u x) := by
+    rw [fVolumeGraphOn_def]
+    refine setIntegral_mono_on hint1 hint2 hΩ.isOpen.measurableSet fun x hx ↦ ?_
+    rw [gaussProductPotential_apply, spatialProj_graphImmersion]
+    exact mul_le_mul_of_nonneg_left
+      (lorentzGraphFactor_le_calibrationPullback ((isSpacelikeGraph_iff.mp hsp) x)
+        ((isSpacelikeGraphOn_iff.mp hv_sp) x hx))
+      (exp_neg_gaussSpacePotential_pos x).le
+  have hRHS : fVolumeGraphOn gaussProductPotential Ω u =
+      ∫ x in Ω, Real.exp (-gaussSpacePotential x) * lorentzGraphFactor u x := by
+    rw [fVolumeGraphOn_def]
+    exact setIntegral_congr_fun hΩ.isOpen.measurableSet fun x _ ↦ by
+      rw [gaussProductPotential_apply, spatialProj_graphImmersion]
+  linarith
+
 /-- **Graphical $f$-volume maximization on balls**: every $C^2$ entire $f$-maximal graph $u$ in
 $\mathbb{G}^n \times \mathbb{R}_1$ maximizes $f$-volume over $B^n_R$ among all $C^1$ spacelike
 graphs $v$ over $B^n_R$ with the same boundary values $v|_{S^{n-1}_R} = u|_{S^{n-1}_R}$. -/
@@ -284,7 +400,7 @@ theorem fVolumeGraphOn_ball_le_of_eq_on_sphere {u v : EuclideanSpace ℝ (Fin n)
     simp [gaussProductPotential_apply, spatialProj_graphImmersion, lorentzGraphFactor_apply,
       hgu, hgv]
   · have hn : 0 < n := Nat.pos_of_ne_zero hn0
-    have hsp : IsSpacelikeGraph u := hmax.1
+    have hsp : IsSpacelikeGraph u := (isFMaximalGraph_iff.mp hmax).1
     have hid := calibration_ball_integral_identity hn hu hmax hv hR
     have hbdry0 : ∫ y in sphere (0 : EuclideanSpace ℝ (Fin n)) R,
           (u y - v y) *
@@ -314,7 +430,8 @@ theorem fVolumeGraphOn_ball_le_of_eq_on_sphere {u v : EuclideanSpace ℝ (Fin n)
       refine setIntegral_mono_on hint1 hint2 measurableSet_ball fun x hx ↦ ?_
       rw [gaussProductPotential_apply, spatialProj_graphImmersion]
       exact mul_le_mul_of_nonneg_left
-        (lorentzGraphFactor_le_calibrationPullback (hsp x) (hv_sp x hx))
+        (lorentzGraphFactor_le_calibrationPullback ((isSpacelikeGraph_iff.mp hsp) x)
+          ((isSpacelikeGraphOn_iff.mp hv_sp) x hx))
         (exp_neg_gaussSpacePotential_pos x).le
     have hRHS : fVolumeGraphOn gaussProductPotential (ball 0 R) u =
         ∫ x in ball (0 : EuclideanSpace ℝ (Fin n)) R,
@@ -374,7 +491,7 @@ theorem fVolumeGraphOn_ball_hyperboloid_le {u : EuclideanSpace ℝ (Fin n) → �
     rw [hsph_empty, measure_empty, ENNReal.toReal_zero, mul_zero, add_zero]
     exact hle_ball
   · have hn : 0 < n := Nat.pos_of_ne_zero hn0
-    have hsp : IsSpacelikeGraph u := hmax.1
+    have hsp : IsSpacelikeGraph u := (isFMaximalGraph_iff.mp hmax).1
     have hsp_hr : IsSpacelikeGraph (hyperboloidHeight (n := n) r) :=
       isSpacelikeGraph_hyperboloidHeight hr
     have hid := calibration_ball_integral_identity hn hu hmax (contDiff_hyperboloidHeight hr) hR
@@ -398,7 +515,8 @@ theorem fVolumeGraphOn_ball_hyperboloid_le {u : EuclideanSpace ℝ (Fin n) → �
       refine setIntegral_mono_on hint1 hint2 measurableSet_ball fun x _ ↦ ?_
       rw [gaussProductPotential_apply, spatialProj_graphImmersion]
       exact mul_le_mul_of_nonneg_left
-        (lorentzGraphFactor_le_calibrationPullback (hsp x) (hsp_hr x))
+        (lorentzGraphFactor_le_calibrationPullback ((isSpacelikeGraph_iff.mp hsp) x)
+          ((isSpacelikeGraph_iff.mp hsp_hr) x))
         (exp_neg_gaussSpacePotential_pos x).le
     have hB_le : ∫ y in sphere (0 : EuclideanSpace ℝ (Fin n)) R,
           (u y - hyperboloidHeight r y) *
@@ -422,7 +540,7 @@ theorem fVolumeGraphOn_ball_hyperboloid_le {u : EuclideanSpace ℝ (Fin n) → �
             have : ‖∇ u y‖ ^ 2 ≤ δ₀ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hy 2
             linarith)
         rw [lorentzGraphFlux_def, norm_smul, Real.norm_eq_abs, abs_inv,
-          abs_of_pos (lorentzGraphFactor_pos (hsp y)), inv_mul_eq_div]
+          abs_of_pos (lorentzGraphFactor_pos ((isSpacelikeGraph_iff.mp hsp) y)), inv_mul_eq_div]
         exact div_le_div₀ hδ₀_nonneg hy hfac_pos hfac_ge
       have hsph_fin : μHE[n - 1] (sphere (0 : EuclideanSpace ℝ (Fin n)) R) ≠ (⊤ : ℝ≥0∞) := by
         have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
@@ -440,7 +558,7 @@ theorem fVolumeGraphOn_ball_hyperboloid_le {u : EuclideanSpace ℝ (Fin n) → �
         rw [mem_sphere_zero_iff_norm] at hy
         have hu_lip : |u y| ≤ R := by
           have h1 : ∀ z, ‖fderiv ℝ u z‖ ≤ 1 := fun z ↦ by
-            have hle1 : ‖∇ u z‖ ≤ 1 := (hsp z).le
+            have hle1 : ‖∇ u z‖ ≤ 1 := ((isSpacelikeGraph_iff.mp hsp) z).le
             have hnorm_fd : ‖fderiv ℝ u z‖ = ‖∇ u z‖ := by
               rw [← (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).symm.norm_map
                 (fderiv ℝ u z)]
@@ -596,7 +714,7 @@ theorem fVolumeGraph_hyperboloid_le_of_isFMaximalGraph {u : EuclideanSpace ℝ (
     have : u₀ = fun x ↦ u x + (-u 0) := by ext x; ring
     rw [this, fVolumeGraph_gaussProduct_add_const]
   rw [← hvol_eq]
-  rcases hbdd with ⟨δ, hδ, hle⟩
+  rcases hasGradBoundedAwayFromOne_iff.mp hbdd with ⟨δ, hδ, hle⟩
   have hle₀ : ∀ x, ‖∇ u₀ x‖ ≤ δ := by
     intro x
     have hgrad_eq : ∇ u₀ x = ∇ u x := by
@@ -721,7 +839,8 @@ theorem isHorizontalHyperplane_of_isFMaximalGraph_of_gradBounded
         linarith
       linarith [(mul_eq_zero.mp hmul).resolve_left hexp_pos]
     have hsq1 := congrArg (· ^ 2) hfac_eq1
-    rw [sq_lorentzGraphFactor (hmax.1 x), one_pow] at hsq1
+    rw [sq_lorentzGraphFactor ((isSpacelikeGraph_iff.mp (isFMaximalGraph_iff.mp hmax).1) x),
+      one_pow] at hsq1
     have hnorm0 : ‖∇ u x‖ = 0 := by
       have hnsq : ‖∇ u x‖ ^ 2 = 0 := by linarith
       exact sq_eq_zero_iff.mp hnsq
@@ -730,7 +849,7 @@ theorem isHorizontalHyperplane_of_isFMaximalGraph_of_gradBounded
     intro x
     ext v
     rw [← inner_gradient_left, hgrad_zero x, inner_zero_left, _root_.zero_apply]
-  refine ⟨u 0, fun x ↦ ?_⟩
+  refine isHorizontalHyperplane_iff.mpr ⟨u 0, fun x ↦ ?_⟩
   exact is_const_of_fderiv_eq_zero (hu.differentiable (by norm_num)) hfderiv_zero x 0
 
 /-- **Calabi–Bernstein theorem in $\mathbb{G}^n \times \mathbb{R}_1$**: a $C^2$ entire graph
@@ -743,7 +862,8 @@ theorem isFMaximalGraph_iff_isHorizontalHyperplane_of_gradBounded
     IsFMaximalGraph gaussProductPotential u ↔ IsHorizontalHyperplane u := by
   constructor
   · exact fun hmax ↦ isHorizontalHyperplane_of_isFMaximalGraph_of_gradBounded hu hmax hbdd
-  · rintro ⟨c, hc⟩
+  · rw [isHorizontalHyperplane_iff]
+    rintro ⟨c, hc⟩
     have hu_eq : u = fun _ ↦ c := funext hc
     rw [hu_eq]
     exact isFMaximalGraph_gaussProduct_const c
@@ -780,8 +900,8 @@ theorem calibration_3d_nonvacuous_witness :
   intro u₀
   have hu₀_max := isFMaximalGraph_gaussProduct_const (n := 2) 3
   have hu₀_bdd : HasGradBoundedAwayFromOne u₀ :=
-    ⟨0, zero_lt_one, fun x ↦ by simp [u₀, gradient_fun_const]⟩
-  have hu₀_hor : IsHorizontalHyperplane u₀ := ⟨3, fun _ ↦ rfl⟩
+    hasGradBoundedAwayFromOne_iff.mpr ⟨0, zero_lt_one, fun x ↦ by simp [u₀, gradient_fun_const]⟩
+  have hu₀_hor : IsHorizontalHyperplane u₀ := isHorizontalHyperplane_iff.mpr ⟨3, fun _ ↦ rfl⟩
   have hu₀_vol :=
     fVolumeGraph_eq_one_of_isFMaximalGraph (n := 2) contDiff_const hu₀_max hu₀_bdd
   have hg1_le := fVolumeGraph_hyperboloid_le_of_isFMaximalGraph contDiff_const hu₀_max hu₀_bdd
@@ -810,6 +930,7 @@ theorem theorem4_sharpness_witnesses {n : ℕ} (hn : 0 < n) :
       HasGradBoundedAwayFromOne u ∧
       ¬ IsFMaximalGraph gaussProductPotential u) := by
   have hnot_bdd : ¬ HasGradBoundedAwayFromOne (sigmaZeroFun hn) := by
+    rw [hasGradBoundedAwayFromOne_iff]
     rintro ⟨δ, hδ, hle⟩
     have htend := tendsto_norm_grad_sigmaZeroFun_firstAxis hn
     have hev : ∀ᶠ s : ℝ in atTop,
@@ -818,6 +939,7 @@ theorem theorem4_sharpness_witnesses {n : ℕ} (hn : 0 < n) :
     have h1_le : (1 : ℝ) ≤ δ := le_of_tendsto htend hev
     linarith
   have hnot_hor : ¬ IsHorizontalHyperplane (sigmaZeroFun hn) := by
+    rw [isHorizontalHyperplane_iff]
     rintro ⟨c, hc⟩
     have haff : TauCeti.IsAffineGraphFun (sigmaZeroFun hn) :=
       (TauCeti.isAffineGraphFun_iff).mpr ⟨c, 0, fun x ↦ by rw [hc x, inner_zero_left, add_zero]⟩

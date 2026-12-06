@@ -17,23 +17,23 @@ public import Papers.arxiv_1512_05293.MultiPolyEuler
 # Section 2 (Part II): Bernoulli, Frobenius–Euler, and Differential Recurrences
 
 This module formalizes the remaining results of Section 2 of `arXiv:1512.05293`:
-* **Theorem 2.4** (`\label{add4}`, `\eqref{add1eq33}`): higher-order Bernoulli expansion
+* **Theorem 2.4** (Eq. (22)): higher-order Bernoulli expansion
   (`multiPolyEulerVal_eq_sum_higherOrderBernoulli` and
   `multiPolyEulerReal_eq_sum_higherOrderBernoulli`);
-* **Theorem 2.5** (`\label{add5}`, `\eqref{add1eq44}` repaired): higher-order Frobenius–Euler
+* **Theorem 2.5** (Eq. (23) repaired): higher-order Frobenius–Euler
   expansion evaluated at $j / r$ in place of the misprinted $j$
   (`multiPolyEulerVal_eq_sum_frobeniusEuler` and `multiPolyEulerReal_eq_sum_frobeniusEuler`);
-* **Theorem 2.1** (`\label{add1}`, `\eqref{add1eq1}`–`\eqref{add1eq4}`): single-index ($r = 1$,
+* **Theorem 2.1** (Eqs. (16)–(19)): single-index ($r = 1$,
   $c = e$) specializations of Theorems 2.2–2.5 (`polyEulerTwoParamReal_eq_sum_ascPochhammer`,
   `polyEulerTwoParamReal_eq_sum_descPochhammer`,
   `polyEulerTwoParamReal_eq_sum_higherOrderBernoulli`,
   `polyEulerTwoParamReal_eq_sum_frobeniusEuler`);
-* **Theorem 2.6** (`\label{add6}`): formal generating-series differential recurrences
+* **Theorem 2.6** (lines 262–338): formal generating-series differential recurrences
   for $k_r \ne 1$ and $k_r = 1$ (`multiPolyEulerSeries_deriv_recurrence` and
   `multiPolyEulerSeries_deriv_recurrence_concat_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -44,7 +44,7 @@ section SectionTwoPartTwo
 
 variable (K : Type*) [Field K] [CharZero K]
 
-/-! ### Theorem 2.4 (`\label{add4}`, `\eqref{add1eq33}`): Higher-Order Bernoulli Expansion -/
+/-! ### Theorem 2.4 (Eq. (22)): Higher-Order Bernoulli Expansion -/
 
 /-- Shifted Stirling series $T_s(X) = \sum_{l=0}^\infty \frac{\{l+s\}_s}{\binom{l+s}{l}}
 \frac{X^l}{l!}$ satisfying $X^s T_s(X) = (e^X - 1)^s$. -/
@@ -76,7 +76,7 @@ private lemma X_pow_mul_shiftedStirlingSeries (s : ℕ) :
   · have hlt : m < s := by omega
     rw [Nat.stirlingSecond_eq_zero_of_lt hlt, Nat.cast_zero, zero_div, mul_zero]
 
-/-- **Theorem 2.4** (`\label{add4}`, `\eqref{add1eq33}`) in algebraic parameters:
+/-- **Theorem 2.4** (Eq. (22)) in algebraic parameters:
 $E_n^{(k)}(x; \alpha, \beta, \gamma) = \sum_{m=0}^n \binom{n}{m} \sum_{l=0}^{n-m}
 \frac{\binom{n-m}{l}}{\binom{l+s}{l}} \begin{Bmatrix} l+s \\ s \end{Bmatrix}
 E_{n-m-l}^{(k)}(0; \alpha, \beta, 1) B_m^{(s)}(r\gamma x)$. -/
@@ -233,7 +233,7 @@ theorem multiPolyEulerVal_eq_sum_higherOrderBernoulli (k : List ℤ) (α β γ x
     rw [hLHS, hsigma, Finset.sum_sigma]
   exact hswap
 
-/-- Real specialization of **Theorem 2.4** (`\label{add4}`, `\eqref{add1eq33}`). -/
+/-- Real specialization of **Theorem 2.4** (Eq. (22)). -/
 theorem multiPolyEulerReal_eq_sum_higherOrderBernoulli (k : List ℤ) (x a b c : ℝ) (s n : ℕ) :
     multiPolyEulerReal k x a b c n =
       ∑ m ∈ Finset.range (n + 1),
@@ -248,9 +248,9 @@ theorem multiPolyEulerReal_eq_sum_higherOrderBernoulli (k : List ℤ) (x a b c :
   exact multiPolyEulerVal_eq_sum_higherOrderBernoulli ℝ k (Real.log a) (Real.log b) (Real.log c)
     x s n
 
-/-! ### Theorem 2.5 (`\label{add5}`, `\eqref{add1eq44}` repaired): Frobenius–Euler Expansion -/
+/-! ### Theorem 2.5 (Eq. (23) repaired): Frobenius–Euler Expansion -/
 
-/-- **Theorem 2.5** (`\label{add5}`, `\eqref{add1eq44}` repaired with $j / r$) in algebraic
+/-- **Theorem 2.5** (Eq. (23), repaired with $j / r$) in algebraic
 parameters for $r = k.\text{length} \ge 1$ and $\lambda \ne 1$:
 $E_n^{(k)}(x; \alpha, \beta, \gamma) = \frac{1}{(1 - \lambda)^s} \sum_{m=0}^n \binom{n}{m}
 \sum_{j=0}^s \binom{s}{j} (-\lambda)^{s-j} E_{n-m}^{(k)}(j / r; \alpha, \beta, 1)
@@ -342,7 +342,7 @@ theorem multiPolyEulerVal_eq_sum_frobeniusEuler (k : List ℤ) (hk : k ≠ []) (
             multiPolyEulerVal K k α β 1 ((j : K) / (k.length : K)) (n - m) *
             frobeniusEulerVal K s lam (k.length * γ * x) m) := by rw [hch]
 
-/-- Real specialization of **Theorem 2.5** (`\label{add5}`, `\eqref{add1eq44}` repaired). -/
+/-- Real specialization of **Theorem 2.5** (Eq. (23) repaired). -/
 theorem multiPolyEulerReal_eq_sum_frobeniusEuler (k : List ℤ) (hk : k ≠ []) (x a b c : ℝ)
     {lam : ℝ} (hlam : lam ≠ 1) (s n : ℕ) :
     multiPolyEulerReal k x a b c n =
@@ -357,9 +357,9 @@ theorem multiPolyEulerReal_eq_sum_frobeniusEuler (k : List ℤ) (hk : k ≠ []) 
   exact multiPolyEulerVal_eq_sum_frobeniusEuler ℝ k hk (Real.log a) (Real.log b) (Real.log c)
     x hlam s n
 
-/-! ### Theorem 2.1 (`\label{add1}`, `\eqref{add1eq1}`–`\eqref{add1eq4}`): Single-Index Case -/
+/-! ### Theorem 2.1 (Eqs. (16)–(19)): Single-Index Case -/
 
-/-- **Theorem 2.1, Eq. 1** (`\label{add1}`, `\eqref{add1eq1}`): single-index ($r = 1$, $c = e$)
+/-- **Theorem 2.1, Eq. 1** (Eq. (16)): single-index ($r = 1$, $c = e$)
 rising-factorial Stirling expansion. -/
 theorem polyEulerTwoParamReal_eq_sum_ascPochhammer (k₁ : ℤ) (x a b : ℝ) (n : ℕ) :
     multiPolyEulerTwoParamReal [k₁] x a b n =
@@ -372,7 +372,7 @@ theorem polyEulerTwoParamReal_eq_sum_ascPochhammer (k₁ : ℤ) (x a b : ℝ) (n
   rw [multiPolyEulerTwoParamReal_def]
   simpa [multiPolyEulerTwoParamReal_def, Real.log_exp] using h
 
-/-- **Theorem 2.1, Eq. 2** (`\label{add1}`, `\eqref{add1eq2}`): single-index ($r = 1$, $c = e$)
+/-- **Theorem 2.1, Eq. 2** (Eq. (17)): single-index ($r = 1$, $c = e$)
 falling-factorial Stirling expansion. -/
 theorem polyEulerTwoParamReal_eq_sum_descPochhammer (k₁ : ℤ) (x a b : ℝ) (n : ℕ) :
     multiPolyEulerTwoParamReal [k₁] x a b n =
@@ -385,7 +385,7 @@ theorem polyEulerTwoParamReal_eq_sum_descPochhammer (k₁ : ℤ) (x a b : ℝ) (
   rw [multiPolyEulerTwoParamReal_def]
   simpa [multiPolyEulerTwoParamReal_def, Real.log_exp] using h
 
-/-- **Theorem 2.1, Eq. 3** (`\label{add1}`, `\eqref{add1eq3}`): single-index ($r = 1$, $c = e$)
+/-- **Theorem 2.1, Eq. 3** (Eq. (18)): single-index ($r = 1$, $c = e$)
 higher-order Bernoulli expansion. -/
 theorem polyEulerTwoParamReal_eq_sum_higherOrderBernoulli (k₁ : ℤ) (x a b : ℝ) (s n : ℕ) :
     multiPolyEulerTwoParamReal [k₁] x a b n =
@@ -400,7 +400,7 @@ theorem polyEulerTwoParamReal_eq_sum_higherOrderBernoulli (k₁ : ℤ) (x a b : 
   rw [multiPolyEulerTwoParamReal_def]
   simpa [multiPolyEulerTwoParamReal_def, Real.log_exp] using h
 
-/-- **Theorem 2.1, Eq. 4** (`\label{add1}`, `\eqref{add1eq4}`): single-index ($r = 1$, $c = e$)
+/-- **Theorem 2.1, Eq. 4** (Eq. (19)): single-index ($r = 1$, $c = e$)
 higher-order Frobenius–Euler expansion. -/
 theorem polyEulerTwoParamReal_eq_sum_frobeniusEuler (k₁ : ℤ) (x a b : ℝ)
     {lam : ℝ} (hlam : lam ≠ 1) (s n : ℕ) :
@@ -417,7 +417,7 @@ theorem polyEulerTwoParamReal_eq_sum_frobeniusEuler (k₁ : ℤ) (x a b : ℝ)
   rw [multiPolyEulerTwoParamReal_def]
   simpa [multiPolyEulerTwoParamReal_def, Real.log_exp] using h
 
-/-! ### Theorem 2.6 (`\label{add6}`): Formal Differential Recurrences -/
+/-! ### Theorem 2.6 (lines 262–338): Formal Differential Recurrences -/
 
 private lemma derivative_rescale_exp (c : K) :
     d⁄dX (rescale c (exp K)) = C c * rescale c (exp K) := by
@@ -440,7 +440,7 @@ private lemma derivative_subst_one_sub_rescale_exp (F : K⟦X⟧) (c : K) :
   simp only [map_neg]
   ring
 
-/-- **Theorem 2.6, First Case** (`\label{add6}` repaired): for any index tuple $k' ++ [k_r]$,
+/-- **Theorem 2.6, First Case** (repaired): for any index tuple $k' ++ [k_r]$,
 the formal generating series $\mathcal{E}^{(k)}(x; \alpha, \beta, \gamma; X)$ satisfies
 $(1 - e^{-(\alpha+\beta)X})(e^{-\alpha X} + e^{\beta X})
 \bigl(\frac{\mathrm{d}}{\mathrm{d}X} \mathcal{E}^{(k)}(x) - r\gamma x \mathcal{E}^{(k)}(x)\bigr) =
@@ -547,7 +547,7 @@ theorem multiPolyEulerSeries_deriv_recurrence (k' : List ℤ) (k_r : ℤ) (α β
           multiPolyEulerSeries K k α β γ x := by
           rw [← mul_assoc, hinv, one_mul]
 
-/-- **Theorem 2.6, Second Case ($k_r = 1$)** (`\label{add6}` repaired): when $k = k' ++ [1]$,
+/-- **Theorem 2.6, Second Case ($k_r = 1$)** (repaired): when $k = k' ++ [1]$,
 $(e^{-\alpha X} + e^{\beta X})
 \bigl(\frac{\mathrm{d}}{\mathrm{d}X} \mathcal{E}^{(k' ++ [1])}(x) -
 r\gamma x \mathcal{E}^{(k' ++ [1])}(x)\bigr) =
@@ -683,7 +683,7 @@ private lemma choose_factorial_mul_eq (n ν : ℕ) (hν : ν ≤ n) :
     (n.factorial : K) = (n.choose ν : K) * (ν.factorial : K) * ((n - ν).factorial : K) := by
   exact_mod_cast (Nat.choose_mul_factorial_mul_factorial hν).symm
 
-/-- Repaired `[X^n]` coefficient recurrence for **Theorem 2.6, First Case** (`\label{add6}`):
+/-- Repaired `[X^n]` coefficient recurrence for **Theorem 2.6, First Case** (repaired):
 finite binomial convolution identity relating
 $E_{\nu+1}^{(k)}(x; \alpha, \beta, \gamma) - r\gamma x E_\nu^{(k)}(x; \alpha, \beta, \gamma)$
 to $E_\nu^{(k' ++ [k_r - 1])}(x; \alpha, \beta, \gamma)$ without the divergent infinite $j$-series
@@ -780,7 +780,7 @@ theorem multiPolyEulerVal_deriv_recurrence (k' : List ℤ) (k_r : ℤ) (α β γ
   exact hser
 
 /-- Repaired `[X^n]` coefficient recurrence for **Theorem 2.6, Second Case ($k_r = 1$)**
-(`\label{add6}`): finite binomial convolution identity relating
+(repaired): finite binomial convolution identity relating
 $E_{\nu+1}^{(k' ++ [1])}(x; \alpha, \beta, \gamma) -
 r\gamma x E_\nu^{(k' ++ [1])}(x; \alpha, \beta, \gamma)$
 to $E_\nu^{(k')}(x; \alpha, \beta, \gamma)$ without the divergent infinite $j$-series of the

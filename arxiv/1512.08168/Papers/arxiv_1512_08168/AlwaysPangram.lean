@@ -204,8 +204,7 @@ theorem cfgAlwaysPangram_iff_dropTerminal_empty (g : CFGInstance) :
 /-- Characterization of `CFGInstance.IsGenerating`. -/
 theorem CFGInstance.isGenerating_iff (g : CFGInstance) (A : Fin (g.numNT + 1)) :
     g.IsGenerating A ↔
-      ∃ w : List (Fin g.alphaSize), g.toCFG.Derives [.nonterminal A] (w.map .terminal) :=
-  Iff.rfl
+      ∃ w : List (Fin g.alphaSize), g.toCFG.Derives [.nonterminal A] (w.map .terminal) := by rfl
 
 /-- Inductive characterization of generating nonterminals (matches standard bottom-up marking). -/
 inductive GenInd (g : CFGInstance) : Fin (g.numNT + 1) → Prop where
@@ -286,6 +285,7 @@ def cfgNonemptyBool (g : CFGInstance) : Bool :=
 /-- Length of `genStep g tab`. -/
 @[simp] theorem length_genStep (g : CFGInstance) (tab : List Bool) :
     (genStep g tab).length = g.numNT + 1 := by
+  have _ := g.numNT
   simp [genStep]
 
 /-- Entrywise characterization of `genStep g tab` at index `A < (genStep g tab).length`. -/
@@ -297,6 +297,7 @@ theorem getElem_genStep (g : CFGInstance) (tab : List Bool) (A : ℕ)
           (r.1 == A) && r.2.all fun s =>
             if s.1 then decide (s.2 < g.numNT + 1) && tab.getD s.2 false
             else decide (s.2 < g.alphaSize)) := by
+  have _ := g.rules
   simp [genStep]
 
 private theorem genStep_spec (g : CFGInstance) (tab : List Bool) (A : Fin (g.numNT + 1)) :

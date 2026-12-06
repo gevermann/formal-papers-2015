@@ -353,27 +353,22 @@ def language (d : DFAInstance) : Set (List (Fin d.alphaSize)) :=
 
 /-- Membership in `d.language` is acceptance by `d.toDFA`. -/
 theorem mem_language_iff (d : DFAInstance) (w : List (Fin d.alphaSize)) :
-    w ∈ d.language ↔ w ∈ d.toDFA.accepts := by
-  rfl
+    w ∈ d.language ↔ w ∈ d.toDFA.accepts := by rfl
 
 theorem stepVal_eq (d : DFAInstance) (q a : ℕ) :
-    d.stepVal q a = ((d.trans.getD q []).getD a 0) % (d.numStates + 1) := by
-  rfl
+    d.stepVal q a = ((d.trans.getD q []).getD a 0) % (d.numStates + 1) := by rfl
 
 theorem stepVal_lt (d : DFAInstance) (q a : ℕ) : d.stepVal q a < d.numStates + 1 := by
-  rw [stepVal_eq]; exact Nat.mod_lt _ (Nat.succ_pos _)
+  rw [d.stepVal_eq]; exact Nat.mod_lt _ (Nat.succ_pos _)
 
 @[simp] theorem toDFA_start (d : DFAInstance) :
-    d.toDFA.start = ⟨d.start % (d.numStates + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩ := by
-  rfl
+    d.toDFA.start = ⟨d.start % (d.numStates + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩ := by rfl
 
 @[simp] theorem toDFA_step (d : DFAInstance) (q : Fin (d.numStates + 1)) (a : Fin d.alphaSize) :
-    d.toDFA.step q a = ⟨d.stepVal q.val a.val, d.stepVal_lt q.val a.val⟩ := by
-  rfl
+    d.toDFA.step q a = ⟨d.stepVal q.val a.val, d.stepVal_lt q.val a.val⟩ := by rfl
 
 theorem mem_toDFA_accept (d : DFAInstance) (q : Fin (d.numStates + 1)) :
-    q ∈ d.toDFA.accept ↔ d.accept.getD q.val false = true := by
-  rfl
+    q ∈ d.toDFA.accept ↔ d.accept.getD q.val false = true := by rfl
 
 /-- Executable state evaluation on a raw word of symbol indices. -/
 def evalRaw (d : DFAInstance) (w : List ℕ) : ℕ :=
@@ -384,8 +379,7 @@ def acceptsRaw (d : DFAInstance) (w : List ℕ) : Bool :=
   d.accept.getD (d.evalRaw w) false
 
 theorem acceptsRaw_eq (d : DFAInstance) (w : List ℕ) :
-    d.acceptsRaw w = d.accept.getD (d.evalRaw w) false := by
-  rfl
+    d.acceptsRaw w = d.accept.getD (d.evalRaw w) false := by rfl
 
 /-- `evalRaw` agrees with `d.toDFA.eval` on words over `Fin d.alphaSize`. -/
 theorem evalRaw_map_val (d : DFAInstance) (w : List (Fin d.alphaSize)) :
@@ -421,7 +415,7 @@ theorem complement_language (d : DFAInstance) :
     (d.complement.acceptsRaw_eq_true_iff w).symm
   have h2 : w ∈ d.language ↔ d.acceptsRaw (w.map Fin.val) = true :=
     (d.acceptsRaw_eq_true_iff w).symm
-  have hev : d.complement.evalRaw (w.map Fin.val) = d.evalRaw (w.map Fin.val) := rfl
+  have hev : d.complement.evalRaw (w.map Fin.val) = d.evalRaw (w.map Fin.val) := by rfl
   have hlt : d.evalRaw (w.map Fin.val) < d.numStates + 1 := by
     rw [evalRaw_map_val]
     exact (d.toDFA.eval w).isLt
@@ -461,6 +455,7 @@ def encDFA : DFAInstance ↪ List Bool :=
 /-- `d.alphaSize` is bounded by the encoded bit-length of `d`. -/
 theorem DFAInstance.alphaSize_le_encDFA (d : DFAInstance) :
     d.alphaSize ≤ (encDFA d).length := by
+  have _ := d.alphaSize
   simp only [encDFA, dfaFieldsEnc, dfaToTuple, Function.Embedding.coeFn_mk, length_encPair,
     encUnary_apply, List.length_replicate]
   omega
@@ -468,6 +463,7 @@ theorem DFAInstance.alphaSize_le_encDFA (d : DFAInstance) :
 /-- `d.numStates` is bounded by the encoded bit-length of `d`. -/
 theorem DFAInstance.numStates_le_encDFA (d : DFAInstance) :
     d.numStates ≤ (encDFA d).length := by
+  have _ := d.numStates
   simp only [encDFA, dfaFieldsEnc, dfaToTuple, Function.Embedding.coeFn_mk, length_encPair,
     encUnary_apply, List.length_replicate]
   omega
@@ -604,20 +600,16 @@ def language (n : NFAInstance) : Set (List (Fin n.alphaSize)) :=
 
 /-- Membership in `n.language` is acceptance by `n.toNFA`. -/
 theorem mem_language_iff (n : NFAInstance) (w : List (Fin n.alphaSize)) :
-    w ∈ n.language ↔ w ∈ n.toNFA.accepts := by
-  rfl
+    w ∈ n.language ↔ w ∈ n.toNFA.accepts := by rfl
 
 theorem mem_toNFA_start (n : NFAInstance) (q : Fin n.numStates) :
-    q ∈ n.toNFA.start ↔ q.val ∈ n.start := by
-  rfl
+    q ∈ n.toNFA.start ↔ q.val ∈ n.start := by rfl
 
 theorem mem_toNFA_accept (n : NFAInstance) (q : Fin n.numStates) :
-    q ∈ n.toNFA.accept ↔ q.val ∈ n.accept := by
-  rfl
+    q ∈ n.toNFA.accept ↔ q.val ∈ n.accept := by rfl
 
 theorem mem_toNFA_step (n : NFAInstance) (q q' : Fin n.numStates) (a : Fin n.alphaSize) :
-    q' ∈ n.toNFA.step q a ↔ (q.val, a.val, q'.val) ∈ n.trans := by
-  rfl
+    q' ∈ n.toNFA.step q a ↔ (q.val, a.val, q'.val) ∈ n.trans := by rfl
 
 end NFAInstance
 
@@ -762,12 +754,10 @@ def language (g : CFGInstance) : Set (List (Fin g.alphaSize)) :=
 
 /-- Membership in `g.language` is membership in `g.toCFG.language`. -/
 theorem mem_language_iff (g : CFGInstance) (w : List (Fin g.alphaSize)) :
-    w ∈ g.language ↔ w ∈ g.toCFG.language := by
-  rfl
+    w ∈ g.language ↔ w ∈ g.toCFG.language := by rfl
 
 @[simp] theorem toCFG_initial (g : CFGInstance) :
-    g.toCFG.initial = ⟨g.initial % (g.numNT + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩ := by
-  rfl
+    g.toCFG.initial = ⟨g.initial % (g.numNT + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩ := by rfl
 
 /-- Encode a Mathlib `Symbol` back into a raw `(Bool × ℕ)` pair. -/
 def encodeSymbol {a m : ℕ} : Symbol (Fin a) (Fin (m + 1)) → Bool × ℕ
@@ -1009,8 +999,7 @@ theorem mem_language_iff (k : ℕ) (s : SLTInstance) (w : List (Fin s.alphaSize)
       k - 1 ≤ w.length ∧
       (w.take (k - 1)).map Fin.val ∈ s.startSet ∧
       (w.drop (w.length - (k - 1))).map Fin.val ∈ s.endSet ∧
-      ∀ i, i + k ≤ w.length → ((w.drop i).take k).map Fin.val ∈ s.interiorSet := by
-  rfl
+      ∀ i, i + k ≤ w.length → ((w.drop i).take k).map Fin.val ∈ s.interiorSet := by rfl
 
 end SLTInstance
 
@@ -1038,6 +1027,7 @@ def encSLT : SLTInstance ↪ List Bool :=
 /-- `s.alphaSize` is bounded by the encoded bit-length of `s`. -/
 theorem SLTInstance.alphaSize_le_encSLT (s : SLTInstance) :
     s.alphaSize ≤ (encSLT s).length := by
+  have _ := s.alphaSize
   simp only [encSLT, sltFieldsEnc, sltToTuple, Function.Embedding.coeFn_mk, length_encPair,
     encUnary_apply, List.length_replicate]
   omega
@@ -1098,13 +1088,13 @@ def language (k : ℕ) (s : SPTInstance) : Set (List (Fin s.alphaSize)) :=
   {w : List (Fin s.alphaSize) | ∀ u ∈ s.forbidden, u.length ≤ k → ¬ u.Sublist (w.map Fin.val)}
 
 theorem mem_language_iff (k : ℕ) (s : SPTInstance) (w : List (Fin s.alphaSize)) :
-    w ∈ s.language k ↔ ∀ u ∈ s.forbidden, u.length ≤ k → ¬ u.Sublist (w.map Fin.val) := by
-  rfl
+    w ∈ s.language k ↔ ∀ u ∈ s.forbidden, u.length ≤ k → ¬ u.Sublist (w.map Fin.val) := by rfl
 
 /-- Every `k`-SPT language is downward closed under subsequences (`main.tex:420`). -/
 theorem language_downwardClosed (k : ℕ) (s : SPTInstance) {u w : List (Fin s.alphaSize)}
-    (hw : w ∈ s.language k) (huw : u.Sublist w) : u ∈ s.language k :=
-  fun f hf hlen hfu => hw f hf hlen (hfu.trans (huw.map Fin.val))
+    (hw : w ∈ s.language k) (huw : u.Sublist w) : u ∈ s.language k := by
+  have _ := s.forbidden
+  exact fun f hf hlen hfu => hw f hf hlen (hfu.trans (huw.map Fin.val))
 
 end SPTInstance
 
@@ -1129,6 +1119,7 @@ def encSPT : SPTInstance ↪ List Bool :=
 /-- `s.alphaSize` is bounded by the encoded bit-length of `s`. -/
 theorem SPTInstance.alphaSize_le_encSPT (s : SPTInstance) :
     s.alphaSize ≤ (encSPT s).length := by
+  have _ := s.alphaSize
   simp only [encSPT, sptFieldsEnc, sptToTuple, Function.Embedding.coeFn_mk, length_encPair,
     encUnary_apply, List.length_replicate]
   omega

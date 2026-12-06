@@ -58,7 +58,7 @@ the hyperplane vs. constant characterization needed for Theorem 4 (`IsHorizontal
   are not $f$-maximal (`tiltedHyperplane_isSpacelike_hasGradBounded_not_fMaximal`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function InnerProductSpace MeasureTheory Metric Set
 open scoped BigOperators ContDiff ENNReal Gradient NNReal RealInnerProductSpace Topology
@@ -163,6 +163,7 @@ theorem lorentzGraphFactor_hyperboloidHeight {r : ℝ} (hr : 0 < r)
 $\mathbb{R}^{n+1}_1$. -/
 theorem isSpacelikeGraph_hyperboloidHeight {r : ℝ} (hr : 0 < r) :
     IsSpacelikeGraph (hyperboloidHeight (n := n) r) := by
+  rw [isSpacelikeGraph_iff]
   intro x
   have hpos : 0 < ‖x‖ ^ 2 + r ^ 2 := by positivity
   have hspos : 0 < √(‖x‖ ^ 2 + r ^ 2) := Real.sqrt_pos.mpr hpos
@@ -512,7 +513,8 @@ theorem tiltedHyperplane_isSpacelike_hasGradBounded_not_fMaximal (hn : 0 < n) :
   have hgrad (x : EuclideanSpace ℝ (Fin n)) : ∇ u x = a := by
     refine ext_inner_right ℝ fun v ↦ ?_
     rw [inner_gradient_left, hu_eq, (innerSL ℝ a).hasFDerivAt.fderiv, innerSL_apply_apply]
-  refine ⟨hu_cd, ⟨a, 0, ha_lt, fun x ↦ by simp [u]⟩, ⟨1 / 2, by norm_num, fun x ↦ ?_⟩, ?_, ?_⟩
+  refine ⟨hu_cd, ⟨a, 0, ha_lt, fun x ↦ by simp [u]⟩,
+    hasGradBoundedAwayFromOne_iff.mpr ⟨1 / 2, by norm_num, fun x ↦ ?_⟩, ?_, ?_⟩
   · rw [hgrad x, ha_norm]
   · rintro ⟨c, hc⟩
     have h0 := hc 0

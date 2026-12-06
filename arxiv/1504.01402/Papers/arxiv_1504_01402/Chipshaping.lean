@@ -72,7 +72,7 @@ and Cecil Qiu, *Division by four* (`arXiv:1504.01402v1`), proved under standard 
     `chipTrim_two_step_round_example`, `singleTrimChipRound`, `singleTrim_strands_card_example`.
 -/
 
-@[expose] public section
+public section
 
 open Function Set
 
@@ -101,7 +101,7 @@ theorem ChipBoard.ext {n : ℕ} {A : Type u} {B : Type v} {bd₁ bd₂ : ChipBoa
   exact ⟨hcard, hchip⟩
 
 /-- Initial Chipshaping board placing each rank's poker chip on top of its spade. -/
-def initChipBoard {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def initChipBoard {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) : ChipBoard n A B where
   cardLoc := f
   chipLoc := ⟨fun a ↦ f (0, a), fun _ _ h ↦ (Prod.ext_iff.mp (f.injective h)).2⟩
@@ -119,7 +119,7 @@ theorem initChipBoard_chipLoc {n : ℕ} {A : Type u} {B : Type v}
   rfl
 
 /-- Predicate asserting that rack `b` holds a chip at spot `i`. -/
-def HasChipAt {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def HasChipAt {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) (i : Fin (n + 1)) (b : B) : Prop :=
   ∃ a : A, bd.chipLoc a = (i, b)
 
@@ -127,7 +127,7 @@ def HasChipAt {n : ℕ} {A : Type u} {B : Type v}
 theorem hasChipAt_iff {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) (i : Fin (n + 1)) (b : B) :
     HasChipAt bd i b ↔ ∃ a : A, bd.chipLoc a = (i, b) :=
-  Iff.rfl
+  ⟨fun ⟨a, ha⟩ => ⟨a, ha⟩, fun ⟨a, ha⟩ => ⟨a, ha⟩⟩
 
 /-- Decidability of `HasChipAt bd i b` for finite `A` and decidable equality on `B`. -/
 instance instDecidableHasChipAt {n : ℕ} {A : Type u} {B : Type v}
@@ -170,7 +170,7 @@ theorem leftmostChip_eq_iff {n : ℕ} {A : Type u} {B : Type v}
       ((hle m).mpr hmin)
 
 /-- Raw spot map for `chipShapeUp`. -/
-noncomputable def chipShapeUpSpotFun {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def chipShapeUpSpotFun {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) (p : Fin (n + 1) × B) : Fin (n + 1) × B :=
   (@dite _ (¬ HasChipAt bd 0 p.2 ∧ ∃ j : Fin (n + 1), HasChipAt bd j p.2)
     (Classical.propDecidable _) (fun h ↦ Equiv.swap 0 (leftmostChip bd p.2 h.2) p.1)
@@ -188,13 +188,13 @@ theorem chipShapeUpSpotFun_involutive {n : ℕ} {A : Type u} {B : Type v}
   · rfl
 
 /-- Spot permutation for `chipShapeUp`. -/
-noncomputable def chipShapeUpSpotPerm {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def chipShapeUpSpotPerm {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) : Equiv.Perm (Fin (n + 1) × B) :=
   (chipShapeUpSpotFun_involutive bd).toPerm
 
 /-- Shape Up round for Chipshaping: swaps spot `(0, b)` with `(leftmostChip bd b, b)` in both
 `cardLoc` and `chipLoc` when rack `b` holds a chip and has no chip at `(0, b)`. -/
-noncomputable def chipShapeUp {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def chipShapeUp {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) : ChipBoard n A B where
   cardLoc := bd.cardLoc.trans (chipShapeUpSpotPerm bd).toEmbedding
   chipLoc := bd.chipLoc.trans (chipShapeUpSpotPerm bd).toEmbedding
@@ -234,7 +234,7 @@ noncomputable def chipShipOut {n : ℕ} {A : Type u} {B : Type v}
 /-- Specification of an active `Trim` move from `(i, b)` to `(s, b_home)`: chip `a_chip` sits at
 `(i, b)` on top of card `(s, a)` strictly to the left of its suit (`i < s`), and rank `a`'s
 representative chip sits in the spades spot `(0, b_home)`. -/
-def TrimTargetSpec {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def TrimTargetSpec {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) (i : Fin (n + 1)) (b : B)
     (s : Fin (n + 1)) (b_home : B) : Prop :=
   ∃ (a_chip a : A),
@@ -284,7 +284,7 @@ theorem trimTargetSpec_irrefl {n : ℕ} {A : Type u} {B : Type v}
 
 /-- Isolated active `Trim` pair `(q₁, q₂)` whose endpoints participate in no other active `Trim`
 pair. -/
-def CleanTrimPair {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def CleanTrimPair {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) (q₁ q₂ : Fin (n + 1) × B) : Prop :=
   TrimTargetSpec bd q₁.1 q₁.2 q₂.1 q₂.2 ∧
   (∀ q' : Fin (n + 1) × B, ¬ TrimTargetSpec bd q₂.1 q₂.2 q'.1 q'.2) ∧
@@ -302,7 +302,7 @@ instance instDecidableCleanTrimPair {n : ℕ} {A : Type u} {B : Type v}
     Iff.rfl
 
 /-- Raw spot map swapping all `CleanTrimPair` endpoints. -/
-noncomputable def chipTrimSpotFun {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def chipTrimSpotFun {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) (p : Fin (n + 1) × B) : Fin (n + 1) × B := by
   classical
   exact if h₁ : ∃ q₂, CleanTrimPair bd p q₂ then
@@ -337,13 +337,13 @@ theorem chipTrimSpotFun_involutive {n : ℕ} {A : Type u} {B : Type v}
     · rw [dite_eq_right h₂, dite_eq_right h₁, dite_eq_right h₂]
 
 /-- Spot permutation for `chipTrimStep`. -/
-noncomputable def chipTrimSpotPerm {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def chipTrimSpotPerm {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) : Equiv.Perm (Fin (n + 1) × B) :=
   (chipTrimSpotFun_involutive bd).toPerm
 
 /-- One `Trim` step on `ChipBoard n A B`: swaps cards across all `CleanTrimPair` spots while
 leaving `chipLoc` unchanged. -/
-noncomputable def chipTrimStep {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def chipTrimStep {n : ℕ} {A : Type u} {B : Type v}
     (bd : ChipBoard n A B) : ChipBoard n A B where
   cardLoc := bd.cardLoc.trans (chipTrimSpotPerm bd).toEmbedding
   chipLoc := bd.chipLoc
@@ -361,7 +361,7 @@ theorem chipTrimStep_cardLoc_apply {n : ℕ} {A : Type u} {B : Type v}
 
 /-- Predicate asserting that at least one card topped by a chip sits strictly to the left of the
 spot for its suit (`i < s`). -/
-def HasActiveTrim {n : ℕ} {A : Type u} {B : Type v} (bd : ChipBoard n A B) : Prop :=
+@[expose] def HasActiveTrim {n : ℕ} {A : Type u} {B : Type v} (bd : ChipBoard n A B) : Prop :=
   ∃ (a_chip : A) (i : Fin (n + 1)) (b : B) (s : Fin (n + 1)) (a : A),
     bd.chipLoc a_chip = (i, b) ∧ bd.cardLoc (s, a) = (i, b) ∧ i < s
 
@@ -1101,7 +1101,7 @@ theorem chipRound_divide {n : ℕ} {A : Type u} {B : Type v}
     obtain ⟨f_sw⟩ := hsw
     have hgood_equiv : ↥ChipGoodRanks ≃ ↥ChipGoodRacks := by
       rw [hgood_eq, hracks_eq]
-      exact shortGood_equiv f
+      exact shortGoodEquiv f
     let eA : A ≃ ↥ChipBadRanks ⊕ ↥ChipGoodRanks :=
       (Equiv.Set.sumCompl ChipGoodRanks).symm.trans
         (Equiv.sumComm ↥ChipGoodRanks ↥ChipBadRanks)

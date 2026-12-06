@@ -24,7 +24,7 @@ embeddings `embedT` ($X \mapsto X_0$) and `embedU` ($X \mapsto X_1$), and coeffi
 compatibility lemmas used in Section 3 of `arXiv:1512.05293`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -38,7 +38,7 @@ variable (K : Type*) [Field K]
 /-- Bivariate exponential generating series
 $\sum_{n, m \ge 0} f(n, m) \frac{X_0^n}{n!} \frac{X_1^m}{m!} \in
 K\llbracket X_0, X_1 \rrbracket$. -/
-noncomputable def bivarExpGenSeries (f : ℕ → ℕ → K) : MvPowerSeries (Fin 2) K :=
+@[expose] noncomputable def bivarExpGenSeries (f : ℕ → ℕ → K) : MvPowerSeries (Fin 2) K :=
   fun d ↦ (((d 0).factorial : K)⁻¹ * ((d 1).factorial : K)⁻¹) * f (d 0) (d 1)
 
 @[simp]
@@ -49,12 +49,12 @@ theorem coeff_bivarExpGenSeries (f : ℕ → ℕ → K) (d : Fin 2 →₀ ℕ) :
 
 /-- Embedding $K\llbracket X \rrbracket \to K\llbracket X_0, X_1 \rrbracket$ along variable $0$
 ($T$). -/
-noncomputable def embedT (F : K⟦X⟧) : MvPowerSeries (Fin 2) K :=
+@[expose] noncomputable def embedT (F : K⟦X⟧) : MvPowerSeries (Fin 2) K :=
   fun d ↦ if d 1 = 0 then coeff (d 0) F else 0
 
 /-- Embedding $K\llbracket X \rrbracket \to K\llbracket X_0, X_1 \rrbracket$ along variable $1$
 ($U$). -/
-noncomputable def embedU (G : K⟦X⟧) : MvPowerSeries (Fin 2) K :=
+@[expose] noncomputable def embedU (G : K⟦X⟧) : MvPowerSeries (Fin 2) K :=
   fun d ↦ if d 0 = 0 then coeff (d 1) G else 0
 
 @[simp]

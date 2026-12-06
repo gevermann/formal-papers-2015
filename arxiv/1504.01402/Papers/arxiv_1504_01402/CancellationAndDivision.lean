@@ -11,7 +11,7 @@ module
 public import PaperLib.SetTheory.Cardinal.FiniteDivision
 public import Mathlib.Data.Nat.Nth
 public import Papers.arxiv_1504_01402.Shipshaping
-public import Papers.arxiv_1504_01402.ShortDivision
+import Papers.arxiv_1504_01402.ShortDivision
 
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Card
@@ -56,7 +56,7 @@ This module formalizes Sections 2.1 and 6 of Peter G. Doyle and Cecil Qiu, *Divi
 
 ## Main declarations
 
-- `division_by_four_long_witness`, `division_by_four_le_via_long`,
+- `divisionByFourLongWitness`, `division_by_four_le_via_long`,
   `division_by_four_le_via_short`, `division_by_four_le_via_cancel`, `division_by_four_le`,
   `division_by_four_eq`, `thleq`, `thleq_long`, `thleq_short`, `thleq_cardinal`, `theq`,
   `theq_cardinal`, `euclid`, `omnibus_division`
@@ -93,7 +93,7 @@ This module formalizes Sections 2.1 and 6 of Peter G. Doyle and Cecil Qiu, *Divi
     `tarski_euclid_direct`, `euclidean_division_mul_step`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1504_01402
 
@@ -107,14 +107,14 @@ universe u v w
 section DivisionByFiniteNumber
 
 /-- Explicit embedding `A ↪ B` extracted from `Fin 4 × A ↪ Fin 4 × B` via Long Division. -/
-noncomputable def division_by_four_long_witness {A : Type u} {B : Type v}
+@[expose] noncomputable def divisionByFourLongWitness {A : Type u} {B : Type v}
     (f : Fin 4 × A ↪ Fin 4 × B) : A ↪ B :=
   longDivideFour f
 
 @[simp]
 theorem division_by_four_long_witness_eq {A : Type u} {B : Type v}
     (f : Fin 4 × A ↪ Fin 4 × B) :
-    division_by_four_long_witness f = longDivideFour f :=
+    divisionByFourLongWitness f = longDivideFour f :=
   rfl
 
 /-- Division by four for injections, witnessed explicitly via `longDivideFour`. -/
@@ -133,12 +133,14 @@ theorem division_by_four_le_via_cancel {A : Type u} {B : Type v}
     (h : Nonempty (Fin 4 × A ↪ Fin 4 × B)) : Nonempty (A ↪ B) :=
   Function.Embedding.fin_mul_cancel (by decide) h
 
-/-- **Division by four (injection form)**: `Fin 4 × A ↪ Fin 4 × B` implies `A ↪ B`. -/
+/-- **Division by four (injection form)** (Section 1, `four.tex:103-106`):
+`Fin 4 × A ↪ Fin 4 × B` implies `A ↪ B`. -/
 theorem division_by_four_le {A : Type u} {B : Type v}
     (h : Nonempty (Fin 4 × A ↪ Fin 4 × B)) : Nonempty (A ↪ B) :=
   division_by_four_le_via_long h
 
-/-- **Division by four (bijection form)**: `Fin 4 × A ≃ Fin 4 × B` implies `A ≃ B`. -/
+/-- **Division by four (bijection form)** (Section 1 and Theorem 2 at `n = 4`,
+`four.tex:103-106,265-268`): `Fin 4 × A ≃ Fin 4 × B` implies `A ≃ B`. -/
 theorem division_by_four_eq {A : Type u} {B : Type v}
     (h : Nonempty (Fin 4 × A ≃ Fin 4 × B)) : Nonempty (A ≃ B) := by
   obtain ⟨e⟩ := h
@@ -146,26 +148,27 @@ theorem division_by_four_eq {A : Type u} {B : Type v}
   obtain ⟨f₂⟩ := division_by_four_le ⟨e.symm.toEmbedding⟩
   exact Function.Embedding.antisymm f₁ f₂
 
-/-- **Finite division for injections via Long Division**: for `1 ≤ n`,
+/-- **Theorem 1 via Long Division** (`four.tex:256-259`): for `1 ≤ n`,
 `Fin n × A ↪ Fin n × B` implies `A ↪ B`. -/
 theorem thleq_long {n : ℕ} {A : Type u} {B : Type v}
     (hn : 1 ≤ n) (h : Nonempty (Fin n × A ↪ Fin n × B)) : Nonempty (A ↪ B) :=
   let ⟨f⟩ := h
   ⟨longDivide hn f⟩
 
-/-- **Finite division for injections via Short Division**: for `1 ≤ n`,
+/-- **Theorem 1 via Short Division** (`four.tex:256-259`): for `1 ≤ n`,
 `Fin n × A ↪ Fin n × B` implies `A ↪ B`. -/
 theorem thleq_short {n : ℕ} {A : Type u} {B : Type v}
     (hn : 1 ≤ n) (h : Nonempty (Fin n × A ↪ Fin n × B)) : Nonempty (A ↪ B) :=
   let ⟨f⟩ := h
   shortDivide hn f
 
-/-- **Finite division for injections**: for `1 ≤ n`, `Fin n × A ↪ Fin n × B` implies `A ↪ B`. -/
+/-- **Theorem 1 (Finite division for injections)** (`four.tex:256-259`): for `1 ≤ n`,
+`Fin n × A ↪ Fin n × B` implies `A ↪ B`. -/
 theorem thleq {n : ℕ} {A : Type u} {B : Type v}
     (hn : 1 ≤ n) (h : Nonempty (Fin n × A ↪ Fin n × B)) : Nonempty (A ↪ B) :=
   thleq_long hn h
 
-/-- **Cardinal form of finite division for inequalities**: for `1 ≤ n`,
+/-- **Theorem 1 (Cardinal form)** (`four.tex:256-259`): for `1 ≤ n`,
 `(n : Cardinal.{u}) * #A ≤ (n : Cardinal.{u}) * #B` implies `#A ≤ #B`. -/
 theorem thleq_cardinal {n : ℕ} (hn : 1 ≤ n) {A B : Type u}
     (h : (n : Cardinal.{u}) * #A ≤ (n : Cardinal.{u}) * #B) : #A ≤ #B := by
@@ -174,7 +177,8 @@ theorem thleq_cardinal {n : ℕ} (hn : 1 ≤ n) {A B : Type u}
   obtain ⟨g⟩ := thleq hn ⟨f⟩
   exact (Cardinal.le_def _ _).mpr ⟨g⟩
 
-/-- **Finite division for bijections**: for `1 ≤ n`, `Fin n × A ≃ Fin n × B` implies `A ≃ B`. -/
+/-- **Theorem 2 (Finite division for bijections)** (`four.tex:265-268`): for `1 ≤ n`,
+`Fin n × A ≃ Fin n × B` implies `A ≃ B`. -/
 theorem theq {n : ℕ} {A : Type u} {B : Type v}
     (hn : 1 ≤ n) (h : Nonempty (Fin n × A ≃ Fin n × B)) : Nonempty (A ≃ B) := by
   obtain ⟨e⟩ := h
@@ -182,7 +186,7 @@ theorem theq {n : ℕ} {A : Type u} {B : Type v}
   obtain ⟨f₂⟩ := thleq hn ⟨e.symm.toEmbedding⟩
   exact Function.Embedding.antisymm f₁ f₂
 
-/-- **Cardinal form of finite division for equalities**: for `1 ≤ n`,
+/-- **Theorem 2 (Cardinal form)** (`four.tex:265-268`): for `1 ≤ n`,
 `(n : Cardinal.{u}) * #A = (n : Cardinal.{u}) * #B` implies `#A = #B`. -/
 theorem theq_cardinal {n : ℕ} (hn : 1 ≤ n) {A B : Type u}
     (h : (n : Cardinal.{u}) * #A = (n : Cardinal.{u}) * #B) : #A = #B :=
@@ -196,7 +200,7 @@ section ValentineProofs
 
 /-- `valentineForwardLevel B f k` is the set of elements of `A` reached at stage `k` of the
 forward Valentine-passing process starting from `Bᶜ` along `a ↦ (f a : A)`. -/
-def valentineForwardLevel {A : Type u} (B : Set A) (f : A → B) : ℕ → Set A
+@[expose] def valentineForwardLevel {A : Type u} (B : Set A) (f : A → B) : ℕ → Set A
   | 0 => Bᶜ
   | k + 1 => (fun x : A ↦ (f x : A)) '' valentineForwardLevel B f k
 
@@ -336,8 +340,8 @@ theorem valentineForwardMap_bijective {A : Type u} (B : Set A) {f : A → B}
     (hf : Function.Injective f) : Function.Bijective (valentineForwardMap B f) :=
   ⟨valentineForwardMap_injective B hf, valentineForwardMap_surjective B f⟩
 
-/-- **Cantor--Bernstein theorem via forward Valentine passing**: if `A ↪ B` and `B ↪ A`, then
-`A ≃ B`. -/
+/-- **Proposition 5 (Cantor--Bernstein theorem via forward Valentine passing)**
+(`four.tex:559-605`): if `A ↪ B` and `B ↪ A`, then `A ≃ B`. -/
 theorem cantorBernstein_via_forward_valentine {A : Type u} {B : Type v}
     (hAB : Nonempty (A ↪ B)) (hBA : Nonempty (B ↪ A)) : Nonempty (A ≃ B) := by
   obtain ⟨f⟩ := hAB
@@ -521,7 +525,7 @@ theorem valentineForwardApprox_stabilizes {A : Type u} (B : Set A) (f : A → B)
 
 /-- `clawBackLevel B f k` is the set of elements of `B` that have demanded their Valentine back
 by stage `k` of the clawing-back process. -/
-def clawBackLevel {A : Type u} (B : Set A) (f : A → B) : ℕ → Set B
+@[expose] def clawBackLevel {A : Type u} (B : Set A) (f : A → B) : ℕ → Set B
   | 0 => { b : B | ¬ ∃ a : A, f a = b }
   | k + 1 => { b : B | ∀ a : A, f a = b → ∃ b' : B, (b' : A) = a ∧ b' ∈ clawBackLevel B f k }
 
@@ -657,7 +661,8 @@ theorem clawBackMap_bijective_of_injective {A : Type u} (B : Set A) {f : A → B
     @Finite.of_subsingleton _ ⟨fun ⟨a₁, h₁⟩ ⟨a₂, h₂⟩ ↦ Subtype.ext (hf (h₁.trans h₂.symm))⟩
   exact ⟨clawBackMap_injective_of_injective B hf, clawBackMap_surjective_of_finiteToOne B f hfin⟩
 
-/-- **Cantor--Bernstein theorem via clawing-back**: if `A ↪ B` and `B ↪ A`, then `A ≃ B`. -/
+/-- **Proposition 5 (Cantor--Bernstein theorem via clawing-back)** (`four.tex:559-624`):
+if `A ↪ B` and `B ↪ A`, then `A ≃ B`. -/
 theorem cantorBernstein_via_clawBack {A : Type u} {B : Type v}
     (hAB : Nonempty (A ↪ B)) (hBA : Nonempty (B ↪ A)) : Nonempty (A ≃ B) := by
   obtain ⟨f⟩ := hAB
@@ -895,31 +900,31 @@ end ValentineProofs
 
 section SubtractionPropositions
 
-/-- **Multiple swallowing (indexed form)**: a finite `Fin n`-indexed disjoint union of sets
-swallowed by `B` is swallowed by `B`. -/
+/-- **Proposition 6 (Multiple swallowing, indexed form)** (`four.tex:639-652`): a finite
+`Fin n`-indexed disjoint union of sets swallowed by `B` is swallowed by `B`. -/
 theorem multi_swallow {n : ℕ} {A : Fin n → Type u} {B : Type v}
     (h : ∀ i : Fin n, Set.Swallows (A i) B) :
     Set.Swallows ((i : Fin n) × A i) B :=
   Set.Swallows.sigma_fin h
 
-/-- **Multiple swallowing (constant form)**: if `A` is swallowed by `B`, then `Fin n × A` is
-swallowed by `B`. -/
+/-- **Proposition 6 (Multiple swallowing, constant form)** (`four.tex:639-652`): if `A` is
+swallowed by `B`, then `Fin n × A` is swallowed by `B`. -/
 theorem multi_swallow_const {n : ℕ} {A : Type u} {B : Type v}
     (h : Set.Swallows A B) :
     Set.Swallows (Fin n × A) B :=
   Set.Swallows.prod_fin h
 
-/-- **Tarski subtraction lemma (injection form)**: `A ⊕ C ↪ B ⊕ C` yields `A₀ : Set A` with
-`Set.Swallows A₀ C` and `↥A₀ᶜ ↪ B`. -/
+/-- **Proposition 7 (Tarski subtraction lemma, injection form)** (`four.tex:657-666`):
+`A ⊕ C ↪ B ⊕ C` yields `A₀ : Set A` with `Set.Swallows A₀ C` and `↥A₀ᶜ ↪ B`. -/
 theorem sub_le_swallow {A : Type u} {B : Type v} {C : Type w}
     (h : Nonempty (A ⊕ C ↪ B ⊕ C)) :
     ∃ A₀ : Set A, Set.Swallows A₀ C ∧ Nonempty (↥A₀ᶜ ↪ B) :=
   let ⟨f⟩ := h
   Function.Embedding.sum_cancel_right_sub f
 
-/-- **Tarski subtraction lemma (bijection form)**: `A ⊕ C ≃ B ⊕ C` yields `A₀ : Set A` and
-`B₀ : Set B` with `Set.Swallows A₀ C`, `Set.Swallows B₀ C`, and
-`↥A₀ᶜ ≃ ↥B₀ᶜ`. -/
+/-- **Proposition 8 (Tarski subtraction lemma, bijection form)** (`four.tex:668-677`):
+`A ⊕ C ≃ B ⊕ C` yields `A₀ : Set A` and `B₀ : Set B` with `Set.Swallows A₀ C`,
+`Set.Swallows B₀ C`, and `↥A₀ᶜ ≃ ↥B₀ᶜ`. -/
 theorem sub_eq_swallow {A : Type u} {B : Type v} {C : Type w}
     (h : Nonempty (A ⊕ C ≃ B ⊕ C)) :
     ∃ (A₀ : Set A) (B₀ : Set B),
@@ -927,35 +932,36 @@ theorem sub_eq_swallow {A : Type u} {B : Type v} {C : Type w}
   let ⟨e⟩ := h
   Equiv.sum_cancel_right_sub e
 
-/-- **Two-copy swallowing cancellation**: `A ⊕ C ↪ B ⊕ (Fin 2 × C)` implies `A ↪ B ⊕ C`. -/
+/-- **Proposition 9 (Two-copy swallowing cancellation)** (`four.tex:679-684`):
+`A ⊕ C ↪ B ⊕ (Fin 2 × C)` implies `A ↪ B ⊕ C`. -/
 theorem cancel_two_swallow {A : Type u} {B : Type v} {C : Type w}
     (h : Nonempty (A ⊕ C ↪ B ⊕ (Fin 2 × C))) :
     Nonempty (A ↪ B ⊕ C) :=
   Function.Embedding.add_cancel_two_mul h
 
-/-- **General subtraction inequality**: for `m < n`, `A ⊕ (Fin m × C) ↪ B ⊕ (Fin n × C)` implies
-`A ↪ B ⊕ (Fin (n - m) × C)`. -/
+/-- **Proposition 10 (General subtraction inequality)** (`four.tex:699-707`): for `m < n`,
+`A ⊕ (Fin m × C) ↪ B ⊕ (Fin n × C)` implies `A ↪ B ⊕ (Fin (n - m) × C)`. -/
 theorem sub_mul_le {m n : ℕ} {A : Type u} {B : Type v} {C : Type w}
     (hmn : m < n) (h : Nonempty (A ⊕ (Fin m × C) ↪ B ⊕ (Fin n × C))) :
     Nonempty (A ↪ B ⊕ (Fin (n - m) × C)) :=
   Function.Embedding.add_mul_fin_le hmn h
 
-/-- **Pre-swallowing cancellation (injection form)**: for `1 ≤ n`,
-`A ⊕ (Fin n × C) ↪ B ⊕ (Fin n × C)` implies `A ⊕ C ↪ B ⊕ C`. -/
+/-- **Proposition 11 (Pre-swallowing cancellation, injection form)** (`four.tex:716-725`):
+for `1 ≤ n`, `A ⊕ (Fin n × C) ↪ B ⊕ (Fin n × C)` implies `A ⊕ C ↪ B ⊕ C`. -/
 theorem preswallow_le {n : ℕ} {A : Type u} {B : Type v} {C : Type w}
     (hn : 1 ≤ n) (h : Nonempty (A ⊕ (Fin n × C) ↪ B ⊕ (Fin n × C))) :
     Nonempty (A ⊕ C ↪ B ⊕ C) :=
   Function.Embedding.add_mul_fin_cancel_le hn h
 
-/-- **Pre-swallowing cancellation (bijection form)**: for `1 ≤ n`,
-`A ⊕ (Fin n × C) ≃ B ⊕ (Fin n × C)` implies `A ⊕ C ≃ B ⊕ C`. -/
+/-- **Proposition 12 (Pre-swallowing cancellation, bijection form)** (`four.tex:728-737`):
+for `1 ≤ n`, `A ⊕ (Fin n × C) ≃ B ⊕ (Fin n × C)` implies `A ⊕ C ≃ B ⊕ C`. -/
 theorem preswallow_eq {n : ℕ} {A : Type u} {B : Type v} {C : Type w}
     (hn : 1 ≤ n) (h : Nonempty (A ⊕ (Fin n × C) ≃ B ⊕ (Fin n × C))) :
     Nonempty (A ⊕ C ≃ B ⊕ C) :=
   Equiv.add_mul_fin_cancel hn h
 
-/-- **Swallowing cancellation**: for `1 ≤ n`, `Set.Swallows A (Fin n × C)` implies
-`Set.Swallows A C`. -/
+/-- **Proposition 13 (Swallowing cancellation)** (`four.tex:741-749`): for `1 ≤ n`,
+`Set.Swallows A (Fin n × C)` implies `Set.Swallows A C`. -/
 theorem swallow_mul_right {n : ℕ} {A : Type u} {C : Type v}
     (hn : 1 ≤ n) (h : Set.Swallows A (Fin n × C)) : Set.Swallows A C :=
   h.of_fin_mul_right hn
@@ -1076,9 +1082,9 @@ theorem swallow_chainLimitingSuit_fiber {n : ℕ} {A : Type u} {C : Type v}
     Set.Swallows { a : A // chainLimitingSuit s a = i } C :=
   Set.swallows_iff_prod_nat.mpr ⟨⟨_, trimmedRankChain_fiber_injective s i⟩⟩
 
-/-- **Explicit trimmed-chain proof of swallowing cancellation**: partitions `A` by
-`chainLimitingSuit s` into fibers `A_i`, embeds each `A_i × ℕ` into `C` via `trimmedRankChain`,
-and absorbs all `n` fibers into `C`. -/
+/-- **Proposition 13 (Explicit trimmed-chain proof of swallowing cancellation)**
+(`four.tex:751-794`): partitions `A` by `chainLimitingSuit s` into fibers `A_i`, embeds each
+`A_i × ℕ` into `C` via `trimmedRankChain`, and absorbs all `n` fibers into `C`. -/
 theorem swallow_mul_right_via_trimmed_chains {n : ℕ} {A : Type u} {C : Type v}
     (s : A × ℕ ↪ Fin n × C) : Set.Swallows A C := by
   have eA : A ≃ (i : Fin n) × { a : A // chainLimitingSuit s a = i } :=
@@ -1090,7 +1096,7 @@ theorem swallow_mul_right_via_trimmed_chains {n : ℕ} {A : Type u} {C : Type v}
     (multi_swallow fun i ↦ swallow_chainLimitingSuit_fiber s i)
 
 /-- Single absorption step `f_i : A ⊕ C ↪ { a : A // chainLimitingSuit s a ≠ i } ⊕ C` leaving
-`{ a : A // chainLimitingSuit s a ≠ i }` fixed. -/
+`{ a : A // chainLimitingSuit s a ≠ i }` fixed (Proposition 13 proof, `four.tex:792-794`). -/
 theorem trimmedRankChain_step_injection {n : ℕ} {A : Type u} {C : Type v}
     (s : A × ℕ ↪ Fin n × C) (i : Fin n) :
     ∃ f : A ⊕ C ↪ { a : A // chainLimitingSuit s a ≠ i } ⊕ C,
@@ -1125,9 +1131,9 @@ theorem trimmedRankChain_step_injection {n : ℕ} {A : Type u} {C : Type v}
   · exact absurd h ha
   · rfl
 
-/-- **Euclidean remainder lemma**: for `m < n`, `A ⊕ (Fin m × C) ≃ Fin n × C` yields `E` such
-that `A ⊕ E ≃ Fin (n - m) × C`, `Set.Swallows E (Fin n × C)`, and
-`Set.Swallows E C`. -/
+/-- **Proposition 14 (Euclidean remainder lemma)** (`four.tex:815-824`): for `m < n`,
+`A ⊕ (Fin m × C) ≃ Fin n × C` yields `E` such that `A ⊕ E ≃ Fin (n - m) × C`,
+`Set.Swallows E (Fin n × C)`, and `Set.Swallows E C`. -/
 theorem euclidean_remainder {m n : ℕ} {A : Type u} {C : Type v}
     (hmn : m < n) (h : Nonempty (A ⊕ (Fin m × C) ≃ Fin n × C)) :
     ∃ E : Type v,
@@ -1135,8 +1141,8 @@ theorem euclidean_remainder {m n : ℕ} {A : Type u} {C : Type v}
         Set.Swallows E (Fin n × C) ∧ Set.Swallows E C :=
   Equiv.add_mul_fin_remainder hmn h
 
-/-- **Conway--Doyle cancellation**: for `1 ≤ n`, if `Fin n × A ↪ Fin n × B` and `B ↪ A`, then
-`A ↪ B` and `A ≃ B`. -/
+/-- **Proposition 15 (Conway--Doyle cancellation)** (`four.tex:857-868`): for `1 ≤ n`, if
+`Fin n × A ↪ Fin n × B` and `B ↪ A`, then `A ↪ B` and `A ≃ B`. -/
 theorem conway_doyle_cancel {n : ℕ} {A : Type u} {B : Type v}
     (hn : 1 ≤ n) (hAB : Nonempty (Fin n × A ↪ Fin n × B)) (hBA : Nonempty (B ↪ A)) :
     Nonempty (A ↪ B) ∧ Nonempty (A ≃ B) :=
@@ -1243,10 +1249,11 @@ private theorem tarski_euclid_same :
                   tarski_euclid_same (s - n) n (m - n) (by omega) hcop' he'
               exact ⟨R, ⟨eA⟩, ⟨eB⟩⟩
 
-/-- **Explicit step-by-step Tarski Euclidean proof**: constructs `B ↪ A`, decomposes
-`A ≃ B ⊕ C`, applies `euclidean_remainder` to obtain `E` with `Fin m × C ⊕ E ≃ Fin (n - m) × B`
-and `Set.Swallows E B`, reduces `Fin m × (C ⊕ E) ≃ Fin (n - m) × B`, recurses on
-`(m, n - m)`, and reassembles `A ≃ Fin n × R` and `B ≃ Fin m × R`. -/
+/-- **Explicit step-by-step Tarski Euclidean proof of Theorem 3** (Section 6.2,
+`four.tex:911-970`): constructs `B ↪ A`, decomposes `A ≃ B ⊕ C`, applies `euclidean_remainder` to
+obtain `E` with `Fin m × C ⊕ E ≃ Fin (n - m) × B` and `Set.Swallows E B`, reduces
+`Fin m × (C ⊕ E) ≃ Fin (n - m) × B`, recurses on `(m, n - m)`, and reassembles `A ≃ Fin n × R`
+and `B ≃ Fin m × R`. -/
 theorem tarski_euclid_direct {m n : ℕ} {A : Type u} {B : Type v}
     (hcop : Nat.Coprime m n) (h : Nonempty (Fin m × A ≃ Fin n × B)) :
     ∃ R : Type (max u v), Nonempty (A ≃ Fin n × R) ∧ Nonempty (B ≃ Fin m × R) := by
@@ -1257,15 +1264,17 @@ theorem tarski_euclid_direct {m n : ℕ} {A : Type u} {B : Type v}
   obtain ⟨R, ⟨eA⟩, ⟨eB⟩⟩ := tarski_euclid_same (m + n) m n rfl hcop ⟨e'⟩
   exact ⟨R, ⟨Equiv.ulift.symm.trans eA⟩, ⟨Equiv.ulift.symm.trans eB⟩⟩
 
-/-- **Lindenbaum--Tarski Euclidean division (coprime case)**: if `Nat.Coprime m n` and
-`Fin m × A ≃ Fin n × B`, there exists `R` with `A ≃ Fin n × R` and `B ≃ Fin m × R`. -/
+/-- **Theorem 3 (Lindenbaum--Tarski Euclidean division, coprime case)** (`four.tex:276-281`):
+if `Nat.Coprime m n` and `Fin m × A ≃ Fin n × B`, there exists `R` with `A ≃ Fin n × R` and
+`B ≃ Fin m × R`. -/
 theorem euclid {m n : ℕ} {A : Type u} {B : Type v}
     (hcop : Nat.Coprime m n) (h : Nonempty (Fin m × A ≃ Fin n × B)) :
     ∃ R : Type (max u v), Nonempty (A ≃ Fin n × R) ∧ Nonempty (B ≃ Fin m × R) :=
   tarski_euclid_direct hcop h
 
-/-- **Omnibus division theorem**: if `0 < Nat.gcd m n` and `Fin m × A ≃ Fin n × B`, there exists
-`R` such that `A ≃ Fin (n / Nat.gcd m n) × R` and `B ≃ Fin (m / Nat.gcd m n) × R`. -/
+/-- **Theorem 4 (Omnibus division theorem)** (`four.tex:289-294`): if `0 < Nat.gcd m n` and
+`Fin m × A ≃ Fin n × B`, there exists `R` such that `A ≃ Fin (n / Nat.gcd m n) × R` and
+`B ≃ Fin (m / Nat.gcd m n) × R`. -/
 theorem omnibus_division {m n : ℕ} {A : Type u} {B : Type v}
     (hd : 0 < Nat.gcd m n) (h : Nonempty (Fin m × A ≃ Fin n × B)) :
     ∃ R : Type (max u v),
@@ -1284,9 +1293,9 @@ theorem omnibus_division {m n : ℕ} {A : Type u} {B : Type v}
   obtain ⟨e'⟩ := theq hd ed
   exact euclid (Nat.coprime_div_gcd_div_gcd hd) ⟨e'⟩
 
-/-- **Multiple-subtraction reduction (`n - k * m`)**: for `1 ≤ k`, `2 ≤ m`, `k * m < n`,
-`Fin m × A ≃ Fin n × B` yields `C` and `E` such that `A ≃ (Fin k × B) ⊕ C`,
-`Set.Swallows E B`, `Set.Swallows E A`, and
+/-- **Multiple-subtraction reduction (`n - k * m`)** (Section 6.2, `four.tex:972-1001`): for
+`1 ≤ k`, `2 ≤ m`, `k * m < n`, `Fin m × A ≃ Fin n × B` yields `C` and `E` such that
+`A ≃ (Fin k × B) ⊕ C`, `Set.Swallows E B`, `Set.Swallows E A`, and
 `Fin m × (C ⊕ E) ≃ Fin (n - k * m) × B`. -/
 theorem euclidean_division_mul_reduction {k m n : ℕ} {A : Type u} {B : Type v}
     (hk : 1 ≤ k) (hm2 : 2 ≤ m) (hkmn : k * m < n)
@@ -1355,9 +1364,9 @@ private theorem coprime_sub_mul_right {k m n : ℕ} (hkmn : k * m ≤ n) (hcop :
     rw [hsub]
     exact ih hkmn' ((Nat.coprime_sub_self_right hmn).mpr hcop)
 
-/-- **Recursive `n - k * m` step for Tarski Euclidean division**: for `1 ≤ k`, `2 ≤ m`,
-`k * m < n`, and `Nat.Coprime m n`, `Fin m × A ≃ Fin n × B` yields `R` with `A ≃ Fin n × R` and
-`B ≃ Fin m × R`. -/
+/-- **Recursive `n - k * m` step for Tarski Euclidean division** (Section 6.2,
+`four.tex:972-1016`): for `1 ≤ k`, `2 ≤ m`, `k * m < n`, and `Nat.Coprime m n`,
+`Fin m × A ≃ Fin n × B` yields `R` with `A ≃ Fin n × R` and `B ≃ Fin m × R`. -/
 theorem euclidean_division_mul_step {k m n : ℕ} {A : Type u} {B : Type v}
     (hk : 1 ≤ k) (hm2 : 2 ≤ m) (hkmn : k * m < n) (hcop : Nat.Coprime m n)
     (h : Nonempty (Fin m × A ≃ Fin n × B)) :

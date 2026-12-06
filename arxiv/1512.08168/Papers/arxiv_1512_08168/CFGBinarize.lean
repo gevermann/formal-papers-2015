@@ -92,8 +92,7 @@ theorem unitStep_iff (B : BinCFG) (A C : ℕ) :
     B.UnitStep A C ↔
       (A, C) ∈ B.unit ∨
         (∃ D, (A, C, D) ∈ B.bin ∧ B.DerivesWord D []) ∨
-        (∃ D, (A, D, C) ∈ B.bin ∧ B.DerivesWord D []) := by
-  rfl
+        (∃ D, (A, D, C) ∈ B.bin ∧ B.DerivesWord D []) := by rfl
 
 /-- Reflexive-transitive closure of effective unit steps. -/
 abbrev UnitStar (B : BinCFG) : ℕ → ℕ → Prop :=

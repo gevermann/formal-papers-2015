@@ -61,7 +61,7 @@ pullback identity on graphs, and Remark 3 (`HasGradBoundedAwayFromOne`).
   (`hasGradBoundedAwayFromOne_iff_bddAbove_hyperbolicAngle`).
 -/
 
-@[expose] public section
+public section
 
 open ContinuousAlternatingMap Filter Function InnerProductSpace MeasureTheory Set
 open scoped BigOperators ContDiff Gradient Matrix RealInnerProductSpace
@@ -412,7 +412,8 @@ theorem extDeriv_weightedCalibrationForm_gaussProduct_eq_zero {u : EuclideanSpac
     extDeriv (weightedCalibrationForm gaussProductPotential u) p = 0 := by
   rcases isFMaximalGraph_gaussProduct_iff.mp hmax with ⟨hsp, hpde⟩
   refine extDeriv_weightedCalibrationForm_eq_zero
-    (contDiff_gaussProductPotential.differentiable one_ne_zero p) hu.contDiffAt (hsp _) ?_
+    (contDiff_gaussProductPotential.differentiable one_ne_zero p) hu.contDiffAt
+    ((isSpacelikeGraph_iff.mp hsp) _) ?_
   rw [lorentzGrad_gaussProductPotential, extendedTimelikeNormal_def,
     graphTimelikeNormal_eq_mkSpacetime, lorentzInner_mkSpacetime, zero_mul, sub_zero,
     hpde (spatialProj p), sub_self]
@@ -715,7 +716,7 @@ theorem hasGradBoundedAwayFromOne_def (u : EuclideanSpace ℝ (Fin n) → ℝ) :
 theorem HasGradBoundedAwayFromOne.isSpacelikeGraph {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : HasGradBoundedAwayFromOne u) : IsSpacelikeGraph u := by
   rcases hu with ⟨δ, hδ, hle⟩
-  exact fun x ↦ (hle x).trans_lt hδ
+  exact isSpacelikeGraph_iff.mpr fun x ↦ (hle x).trans_lt hδ
 
 /-- $\|\nabla u\|$ is bounded away from $1$ on $\mathbb{R}^n$ if and only if $u$ defines an entire
 spacelike graph whose hyperbolic angle function $\theta(x)$ is bounded above on $\mathbb{R}^n$. -/
@@ -724,7 +725,7 @@ theorem hasGradBoundedAwayFromOne_iff_bddAbove_hyperbolicAngle
     HasGradBoundedAwayFromOne u ↔
       IsSpacelikeGraph u ∧ BddAbove (Set.range (graphHyperbolicAngle u)) := by
   refine ⟨fun ⟨δ, hδ, hle⟩ ↦ ?_, fun ⟨hsp, M, hM⟩ ↦ ?_⟩
-  · have hsp : IsSpacelikeGraph u := fun x ↦ (hle x).trans_lt hδ
+  · have hsp : ∀ x, ‖∇ u x‖ < 1 := fun x ↦ (hle x).trans_lt hδ
     let δ₀ := max δ 0
     have hδ₀_nonneg : 0 ≤ δ₀ := le_max_right _ _
     have hδ₀_lt : δ₀ < 1 := max_lt hδ one_pos
@@ -732,7 +733,7 @@ theorem hasGradBoundedAwayFromOne_iff_bddAbove_hyperbolicAngle
       refine Real.sqrt_pos.mpr ?_
       have : δ₀ ^ 2 < 1 := by nlinarith
       linarith
-    refine ⟨hsp, Real.arcosh ((√(1 - δ₀ ^ 2))⁻¹), ?_⟩
+    refine ⟨isSpacelikeGraph_iff.mpr hsp, Real.arcosh ((√(1 - δ₀ ^ 2))⁻¹), ?_⟩
     rintro _ ⟨x, rfl⟩
     have hx_le : ‖∇ u x‖ ≤ δ₀ := (hle x).trans (le_max_left _ _)
     have hx_sq : ‖∇ u x‖ ^ 2 ≤ δ₀ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hx_le 2
@@ -745,9 +746,10 @@ theorem hasGradBoundedAwayFromOne_iff_bddAbove_hyperbolicAngle
       lorentzNorm_timelikeUnit, mul_one, neg_neg, div_one]
     exact (Real.arcosh_le_arcosh (inv_pos.mpr (lorentzGraphFactor_pos (hsp x)))
       (inv_pos.mpr hfac_pos)).mpr hinv_le
-  · have hM_nonneg : 0 ≤ M := by
+  · have hsp' := isSpacelikeGraph_iff.mp hsp
+    have hM_nonneg : 0 ≤ M := by
       obtain ⟨x⟩ := (inferInstance : Nonempty (EuclideanSpace ℝ (Fin n)))
-      exact (graphHyperbolicAngle_nonneg (hsp x)).trans (hM ⟨x, rfl⟩)
+      exact (graphHyperbolicAngle_nonneg (hsp' x)).trans (hM ⟨x, rfl⟩)
     let C := Real.cosh M
     have hC : 1 ≤ C := Real.one_le_cosh M
     let δ := √(1 - C⁻¹ ^ 2)
@@ -757,14 +759,14 @@ theorem hasGradBoundedAwayFromOne_iff_bddAbove_hyperbolicAngle
     refine ⟨δ, hδ_lt, fun x ↦ ?_⟩
     have hθ_le : graphHyperbolicAngle u x ≤ M := hM ⟨x, rfl⟩
     have hcosh_le : (lorentzGraphFactor u x)⁻¹ ≤ C := by
-      rw [← cosh_graphHyperbolicAngle (hsp x)]
+      rw [← cosh_graphHyperbolicAngle (hsp' x)]
       exact Real.cosh_le_cosh.mpr
-        (by rw [abs_of_nonneg (graphHyperbolicAngle_nonneg (hsp x)), abs_of_nonneg hM_nonneg]
+        (by rw [abs_of_nonneg (graphHyperbolicAngle_nonneg (hsp' x)), abs_of_nonneg hM_nonneg]
             exact hθ_le)
     have hfac_ge : C⁻¹ ≤ lorentzGraphFactor u x := by
-      rw [inv_le_comm₀ hC_pos (lorentzGraphFactor_pos (hsp x))]; exact hcosh_le
+      rw [inv_le_comm₀ hC_pos (lorentzGraphFactor_pos (hsp' x))]; exact hcosh_le
     have hsq_ge : C⁻¹ ^ 2 ≤ 1 - ‖∇ u x‖ ^ 2 := by
-      rw [← sq_lorentzGraphFactor (hsp x)]
+      rw [← sq_lorentzGraphFactor (hsp' x)]
       exact pow_le_pow_left₀ (inv_pos.mpr hC_pos).le hfac_ge 2
     have hnorm_sq : ‖∇ u x‖ ^ 2 ≤ 1 - C⁻¹ ^ 2 := by linarith
     rw [← Real.sqrt_sq (norm_nonneg (∇ u x))]

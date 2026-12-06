@@ -47,36 +47,36 @@ subspace pursuit for signal periodic decomposition* (`arXiv:1512.08112v1`).
 
 ## Source correspondence (`arXiv:1512.08112v1`, `script_RSP.tex`)
 
-* `\label{SEC:RS}`, `\label{EQ:ROProjector}`: `ramanujanProjMatrix_isSymm`,
+* Section 2.3, Equation (8) (`script_RSP.tex:736-767`): `ramanujanProjMatrix_isSymm`,
   `ramanujanMatrix_mul_self`, `ramanujanProjMatrix_isIdempotentElem`,
   `toEuclideanLin_ramanujanProjMatrix_eq_starProjection`, `trace_ramanujanProjMatrix`,
   `rank_ramanujanMatrix`, `finrank_ramanujanSubspaceBase`,
   `isExactlyPeriodicSeq_of_mem_ramanujanSubspaceBase`,
   `isExactlyPeriodicSignal_of_mem_ramanujanSubspace`.
-* `\label{SEC:OP}`, `\label{EQ:PMor}`, `\label{Eq:PP}`, `\label{EQ:ProjMul}`:
+* Section 3.1, Equations (11)–(13) (`script_RSP.tex:790-825`):
   `ramanujanStackedMatrix`, `ramanujanMulProjMatrix`,
   `transpose_ramanujanStackedMatrix_mul_self`, `ramanujanMulProjMatrix_eq_stacked_mul_transpose`,
   `range_toEuclideanLin_ramanujanMulProjMatrix_eq`, `finrank_ramanujanSubspace_mul`,
   `toEuclideanLin_ramanujanMulProjMatrix_eq_starProjection`.
-* `\label{THE:INTEST}`, `\label{Eq:blocks}`, `\label{EQ:ProjM}`: `signalBlock`, `blockMean`,
+* Theorem 1, Equations (14), (16) (`script_RSP.tex:836-865`): `signalBlock`, `blockMean`,
   `starProjection_ramanujanSubspace_mul_eq_periodicExtend_blockMean`.
-* Section 3.2 zero-padded block-mean construction: `zeroPadSignal`, `weightedBlockMean`,
-  `weightedBlockMeanProj`, `weightedBlockMeanProj_eq_starProjection_of_dvd`,
-  `weightedBlockMeanProj_idem`.
+* Section 3.2 zero-padded block-mean construction (`script_RSP.tex:910-926`): `zeroPadSignal`,
+  `weightedBlockMean`, `weightedBlockMeanProj`,
+  `weightedBlockMeanProj_eq_starProjection_of_dvd`, `weightedBlockMeanProj_idem`.
 
 ## Formalization notes
 
-* In `\label{EQ:PMor}`, $\mathbf{C}_{qM}^T \mathbf{C}_{qM} = \mathbf{P}_q$ has rank
-  $\phi(q) < q$ for $q \ge 2$ and is therefore not invertible in $\mathbb{R}^{q \times q}$;
-  interpreting the inverse as the Moore-Penrose pseudoinverse ($\mathbf{P}_q^\dagger =
-  \mathbf{P}_q$) yields $\mathbf{C}_{qM} \mathbf{P}_q \mathbf{C}_{qM}^T =
-  \mathbf{C}_{qM} \mathbf{C}_{qM}^T = \widetilde{\mathbf{P}}_q$, proved in
-  `ramanujanMulProjMatrix_eq_stacked_mul_transpose`.
-* In Section 3.2, when $q \nmid N$, the zero-padded weighted block-mean operator maps onto
-  $\mathcal{S}_q$ and restricts to the identity on $\mathcal{S}_q$ (`weightedBlockMeanProj_idem`),
-  but is an oblique rather than orthogonal projection onto $\mathcal{S}_q$, as shown by
-  `weightedBlockMeanProj_not_orthogonal_counterexample` ($N = 4$, $q = 3$). See
-  `README.md#formalization-notes`.
+* In Section 3.1, Equation (11) (`script_RSP.tex:808-819`),
+  $\mathbf{C}_{qM}^T \mathbf{C}_{qM} = \mathbf{P}_q$ has rank $\phi(q) < q$ for $q \ge 2$ and
+  is therefore not invertible in $\mathbb{R}^{q \times q}$; interpreting the inverse as the
+  Moore-Penrose pseudoinverse ($\mathbf{P}_q^\dagger = \mathbf{P}_q$) yields
+  $\mathbf{C}_{qM} \mathbf{P}_q \mathbf{C}_{qM}^T = \mathbf{C}_{qM} \mathbf{C}_{qM}^T =
+  \widetilde{\mathbf{P}}_q$, proved in `ramanujanMulProjMatrix_eq_stacked_mul_transpose`.
+* In Section 3.2 (`script_RSP.tex:910-926`), when $q \nmid N$, the zero-padded weighted
+  block-mean operator maps onto $\mathcal{S}_q$ and restricts to the identity on $\mathcal{S}_q$
+  (`weightedBlockMeanProj_idem`), but is an oblique rather than orthogonal projection onto
+  $\mathcal{S}_q$, as shown by `weightedBlockMeanProj_not_orthogonal_counterexample` ($N = 4$,
+  $q = 3$). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -178,7 +178,8 @@ theorem toEuclideanLin_ramanujanProjMatrix_eq_self_of_mem {q : ℕ} [NeZero q]
   obtain ⟨u, rfl⟩ := hv
   rw [← toEuclideanLin_mul_apply, ramanujanProjMatrix_mul_self]
 
-/-- Action of $\mathbf{P}_q$ on $\mathbb{R}^q$ coincides with the orthogonal projection onto
+/-- Equation (8), Section 2.3 (`script_RSP.tex:761-766`): action of $\mathbf{P}_q$ on
+$\mathbb{R}^q$ coincides with the orthogonal projection onto
 $\mathcal{S}_q = \mathrm{Range}(\mathbf{B}_q)$. -/
 theorem toEuclideanLin_ramanujanProjMatrix_eq_starProjection (q : ℕ) [NeZero q]
     (v : EuclideanSpace ℝ (Fin q)) :
@@ -486,8 +487,9 @@ theorem ramanujanStackedMatrix_apply (q M : ℕ) [NeZero q]
         ramanujanProjMatrix q ⟨i.1 % q, Nat.mod_lt i.1 (NeZero.pos q)⟩ j := by
   rfl
 
-/-- Block projection matrix $\widetilde{\mathbf{P}}_q \in \mathbb{R}^{(qM) \times (qM)}$
-consisting of an $M \times M$ grid of copies of $\frac{1}{M} \mathbf{P}_q$. -/
+/-- Section 3.1, Equations (11)–(12) (`script_RSP.tex:808-819`): block projection matrix
+$\widetilde{\mathbf{P}}_q \in \mathbb{R}^{(qM) \times (qM)}$ consisting of an $M \times M$ grid of
+copies of $\frac{1}{M} \mathbf{P}_q$. -/
 noncomputable def ramanujanMulProjMatrix (q M : ℕ) [NeZero q] :
     Matrix (Fin (q * M)) (Fin (q * M)) ℝ :=
   Matrix.of fun i j ↦
@@ -577,7 +579,8 @@ theorem ramanujanStackedMatrix_mul_proj (q M : ℕ) [NeZero q] :
   simp only [Matrix.mul_apply, ramanujanStackedMatrix_apply, mul_assoc, ← Finset.mul_sum]
   rw [← Matrix.mul_apply, ramanujanProjMatrix_mul_self]
 
-/-- Factorization $\widetilde{\mathbf{P}}_q = \mathbf{C}_{qM} \mathbf{C}_{qM}^T$. -/
+/-- Equation (11) (`script_RSP.tex:808-819`): factorization
+$\widetilde{\mathbf{P}}_q = \mathbf{C}_{qM} \mathbf{C}_{qM}^T$. -/
 theorem ramanujanMulProjMatrix_eq_stacked_mul_transpose (q M : ℕ) [NeZero q] :
     ramanujanMulProjMatrix q M =
       ramanujanStackedMatrix q M * (ramanujanStackedMatrix q M)ᵀ := by
@@ -698,8 +701,9 @@ theorem finrank_ramanujanSubspace_mul (q M : ℕ) [NeZero q] [NeZero M] :
     Module.finrank ℝ (ramanujanSubspace q (q * M)) = q.totient :=
   finrank_ramanujanSubspace_of_le (Nat.le_mul_of_pos_right q (NeZero.pos M))
 
-/-- Action of $\widetilde{\mathbf{P}}_q$ on $\mathbb{R}^{qM}$ coincides with the orthogonal
-projection onto $\mathcal{S}_q \subseteq \mathbb{R}^{qM}$. -/
+/-- Equation (13) (`script_RSP.tex:823-825`): action of $\widetilde{\mathbf{P}}_q$ on
+$\mathbb{R}^{qM}$ coincides with the orthogonal projection onto
+$\mathcal{S}_q \subseteq \mathbb{R}^{qM}$. -/
 theorem toEuclideanLin_ramanujanMulProjMatrix_eq_starProjection
     (q M : ℕ) [NeZero q] [NeZero M] (x : EuclideanSpace ℝ (Fin (q * M))) :
     Matrix.toEuclideanLin (ramanujanMulProjMatrix q M) x =
@@ -716,8 +720,8 @@ theorem block_index_lt {q M : ℕ} (m : Fin M) (i : Fin q) : m.1 * q + i.1 < q *
     _ ≤ M * q := Nat.mul_le_mul_right q m.2
     _ = q * M := mul_comm M q
 
-/-- Extraction of the $m$-th length-$q$ block $\mathbf{x}^{(m)} \in \mathbb{R}^q$ from a
-signal $\mathbf{x} \in \mathbb{R}^{qM}$. -/
+/-- Equation (14) (`script_RSP.tex:838-848`): extraction of the $m$-th length-$q$ block
+$\mathbf{x}^{(m)} \in \mathbb{R}^q$ from a signal $\mathbf{x} \in \mathbb{R}^{qM}$. -/
 noncomputable def signalBlock (q M : ℕ)
     (x : EuclideanSpace ℝ (Fin (q * M))) (m : Fin M) : EuclideanSpace ℝ (Fin q) :=
   WithLp.toLp 2 fun i : Fin q ↦ x ⟨m.1 * q + i.1, block_index_lt m i⟩
@@ -756,9 +760,10 @@ theorem blockMean_apply (q M : ℕ)
       (1 / (M : ℝ)) * ∑ m : Fin M, x ⟨m.1 * q + i.1, block_index_lt m i⟩ := by
   simp [blockMean_def, PiLp.smul_apply]
 
-/-- Orthogonal projection of $\mathbf{x} \in \mathbb{R}^{qM}$ onto $\mathcal{S}_q$ equals the
-$M$-fold periodic extension of $\mathbf{P}_q \mathbf{s}$, where $\mathbf{s}$ is the mean of the
-$M$ length-$q$ blocks of $\mathbf{x}$. -/
+/-- Theorem 1, Equations (14), (16) (`script_RSP.tex:836-865`): the orthogonal projection of
+$\mathbf{x} \in \mathbb{R}^{qM}$ onto $\mathcal{S}_q$ equals the $M$-fold periodic extension of
+$\mathbf{P}_q \mathbf{s}$, where $\mathbf{s}$ is the mean of the $M$ length-$q$ blocks of
+$\mathbf{x}$. -/
 theorem starProjection_ramanujanSubspace_mul_eq_periodicExtend_blockMean
     (q M : ℕ) [NeZero q] [NeZero M] (x : EuclideanSpace ℝ (Fin (q * M))) :
     (ramanujanSubspace q (q * M)).starProjection x =

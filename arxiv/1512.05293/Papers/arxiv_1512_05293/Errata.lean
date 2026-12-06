@@ -50,7 +50,7 @@ and $r \ge 2$ for misprinted formulas in `main.tex` (`arXiv:1512.05293`):
    (`erratum_thm4_4_counterexample`, `erratum_thm4_6_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1512_05293
 
@@ -611,10 +611,10 @@ theorem erratum_thm2_2_counterexample :
     hlow4.1, hlow8.1] at hdiff
   norm_num at hdiff
 
-/-! ### 2. Theorem 2.3 (`\label{add3}`, `\eqref{add1eq22}`, line 201) -/
+/-! ### 2. Theorem 2.3 (Eq. (21), line 201) -/
 
-/-- Counterexample to the literal statement of **Theorem 2.3** (`\label{add3}`,
-`\eqref{add1eq22}`, line 201 of `arXiv:1512.05293`), which prints the rising factorial $(x)^{(m)}$
+/-- Counterexample to the literal statement of **Theorem 2.3** (Eq. (21), line 201 of
+`arXiv:1512.05293`), which prints the rising factorial $(x)^{(m)}$
 instead of the falling factorial $(x)_m$: at $k = [1]$, $n = 3$, $x = 1$, $a = e$, $b = 1$,
 $c = e$, the literal right-hand side exceeds $E_3^{[1]}(1; e, 1, e)$ by $6 \ne 0$. -/
 theorem erratum_thm2_3_counterexample :
@@ -687,10 +687,10 @@ theorem erratum_thm2_3_counterexample :
   rw [h2, h3] at hdiff
   norm_num at hdiff
 
-/-! ### 3. Theorem 2.5 (`\label{add5}`, `\eqref{add1eq44}`, line 236) -/
+/-! ### 3. Theorem 2.5 (Eq. (23), line 236) -/
 
-/-- Counterexample to the literal statement of **Theorem 2.5** (`\label{add5}`,
-`\eqref{add1eq44}`, line 236 of `arXiv:1512.05293`), which evaluates $E_{n-m}^{(k)}(j; a, b)$
+/-- Counterexample to the literal statement of **Theorem 2.5** (Eq. (23), line 236 of
+`arXiv:1512.05293`), which evaluates $E_{n-m}^{(k)}(j; a, b)$
 instead of $E_{n-m}^{(k)}(j / r; a, b)$: for $k = [1, 1]$ ($r = 2$), $s = 1$, $\lambda = -1$,
 $x = 0$, $a = e$, $b = 1$, $c = e$, $n = 3$, the literal right-hand side exceeds
 $E_3^{[1,1]}(0; e, 1, e)$ by $3/4 \ne 0$. -/
@@ -752,14 +752,14 @@ theorem erratum_thm2_5_counterexample :
   norm_num at hdiff
   linarith [h3]
 
-/-! ### 4. Theorem 3.2 (`\label{thmm4}`, `\eqref{eqnnnew6}`, line 368) -/
+/-! ### 4. Theorem 3.2 (Eq. (28), line 368) -/
 
-/-- Counterexample to the literal statement of **Theorem 3.2** (`\label{thmm4}`,
-`\eqref{eqnnnew6}`, line 368 of `arXiv:1512.05293`), which places an extraneous $(r - 1)$
+/-- Counterexample to the literal statement of **Theorem 3.2** (Eq. (28), line 368 of
+`arXiv:1512.05293`), which places an extraneous $(r - 1)$
 factor in $(r - 1) x \ln c$ inside the $t$-exponent: for $r = 3$ ($s = 2$), $x = 1$, $y = 0$,
 $a = e$, $b = 1$, $c = e$, specializing at $u = 0$ ($m = 0$) where Definition 3.1 gives
 $\mathcal{D}_n^{(0)}(1, 0; e, 1, e) = E_n^{[0, 0]}(1; e, 1, e) / (\ln e + \ln 1)^n =
-E_n^{[0, 0]}(1; e, 1, e)$, the literal right-hand side of `\eqref{eqnnnew6}` has $t$-exponent
+E_n^{[0, 0]}(1; e, 1, e)$, the literal right-hand side of Eq. (28) has $t$-exponent
 $2 \cdot \frac{2 \cdot 1 \cdot 1 + 1}{1 + 0} + 2 = 8$ instead of $6$ and differs from
 $\sum_{n=0}^\infty \mathcal{D}_n^{(0)}(1, 0; e, 1, e) \frac{t^n}{n!}$ at $n = 3$. -/
 theorem erratum_thm3_2_counterexample :
@@ -1030,7 +1030,7 @@ theorem erratum_thm4_2_eq1_counterexample :
     add_zero] at hdiff
   norm_num at hdiff
 
-/-- Counterexample to the second equation of **Theorem 4.2** (`\label{addd}`, line 487 of
+/-- Counterexample to the second equation of **Theorem 4.2** (line 487 of
 `arXiv:1512.05293`), which prints $(x)^{(m)}$ instead of $(x)_m$: at $k = [1]$, $n = 2$,
 $x = 1$, $a = e$, $b = 1$, $c = e$, the literal right-hand side exceeds $B_2^{[1]}(1; e, 1, e)$
 by $2 \ne 0$. -/
@@ -1091,7 +1091,7 @@ theorem erratum_thm4_2_eq2_counterexample :
     Nat.cast_one, Nat.sub_self, hb0] at hdiff
   norm_num at hdiff
 
-/-- Counterexample to the fourth equation of **Theorem 4.2** (`\label{addd}`, line 489 of
+/-- Counterexample to the fourth equation of **Theorem 4.2** (line 489 of
 `arXiv:1512.05293`), which evaluates $B_{n-m}^{(k)}(j; a, b)$ instead of
 $B_{n-m}^{(k)}(j / r; a, b)$: for $k = [1, 1]$ ($r = 2$), $s = 1$, $\lambda = -1$, $x = 0$,
 $a = e$, $b = 1$, $c = e$, $n = 1$, the literal right-hand side exceeds
@@ -1149,9 +1149,9 @@ theorem erratum_thm4_2_eq4_counterexample :
   norm_num at hdiff
   linarith [hb1]
 
-/-! ### 6. Theorem 4.3 (`\label{thm40}`, line 500) -/
+/-! ### 6. Theorem 4.3 (Eq. (30), line 500) -/
 
-/-- Counterexample to the literal statement of **Theorem 4.3** (`\label{thm40}`, line 500 of
+/-- Counterexample to the literal statement of **Theorem 4.3** (Eq. (30), line 500 of
 `arXiv:1512.05293`), which prints $(r x - j \ln a - (j + 1) \ln b)^n$ instead of
 $(r x \ln c - j \ln a - (j + r) \ln b)^n$: for $k = [1, 1]$ ($r = 2$), $n = 1$, $x = 1$,
 $a = 1$, $b = e$, $c = 1$, the literal infinite series over $m_2 \ge 2$ converges (`HasSum`)
@@ -1265,10 +1265,10 @@ theorem erratum_thm4_3_counterexample :
       multiPolyBernoulliVal_one_one_alt_one]
     norm_num
 
-/-! ### 7. Theorems 4.4 (`\label{thm41}`) & 4.6 (`\label{thm43}`) -/
+/-! ### 7. Theorems 4.4 (Eq. (31)) & 4.6 (Eq. (34)) -/
 
-/-- Counterexample to the literal statement of **Theorem 4.4** (`\label{thm41}`,
-`\eqref{eqnnew1}`, line 529 of `arXiv:1512.05293`), which omits the factor $r$ in
+/-- Counterexample to the literal statement of **Theorem 4.4** (Eq. (31), line 529 of
+`arXiv:1512.05293`), which omits the factor $r$ in
 $(r \ln c)^{n - i}$: for $k = [1, 1]$ ($r = 2$), $n = 1$, $x = 1$, $a = e$, $b = 1$, $c = e$,
 $B_1^{[1,1]}(1; e, 1, e)$ exceeds the literal right-hand side by $1/2 \ne 0$. -/
 theorem erratum_thm4_4_counterexample :
@@ -1285,8 +1285,8 @@ theorem erratum_thm4_4_counterexample :
     multiPolyBernoulliTwoParamReal_eq_val, Real.log_one, multiPolyBernoulliVal_one_one_zero]
   norm_num
 
-/-- Counterexample to the literal statement of **Theorem 4.6** (`\label{thm43}`,
-`\eqref{eqnnew3}`, line 571 of `arXiv:1512.05293`), which omits the factor $r$ in
+/-- Counterexample to the literal statement of **Theorem 4.6** (Eq. (34), line 571 of
+`arXiv:1512.05293`), which omits the factor $r$ in
 $(n + 1)(r \ln c)$: for $k = [1, 1]$ ($r = 2$), $n = 0$, $x = 0$, $a = e$, $b = 1$, $c = e$,
 $\frac{d}{dx} B_1^{[1,1]}(x; e, 1, e)\big|_{x=0} = 1$, whereas the literal right-hand side is
 $1 \cdot \ln e \cdot B_0^{[1,1]}(0; e, 1, e) = 1/2 \ne 1$. -/
@@ -1311,10 +1311,10 @@ theorem erratum_thm4_6_counterexample :
     multiPolyBernoulliVal_one_one_zero]
   norm_num
 
-/-! ### 8. Theorems 2.6 (`\label{add6}`), 3.3 (`\label{thm555}`), & 4.5 (`\label{thm42}`) -/
+/-! ### 8. Theorems 2.6 (lines 262–338), 3.3 (lines 461–470), & 4.5 (Eq. (33)) -/
 
-/-- Counterexample to the displayed coefficient formula of **Theorem 2.6** (`\label{add6}`,
-lines 266–267 and 272 of `arXiv:1512.05293`): for valid parameters $a = e, b = 1$ ($a, b > 0$,
+/-- Counterexample to the displayed coefficient formula of **Theorem 2.6** (lines 266–267 and
+272 of `arXiv:1512.05293`): for valid parameters $a = e, b = 1$ ($a, b > 0$,
 $ab \ne 1$) and $n = \nu = 0$, the inner series $\sum_{j=0}^\infty (\pm j \log(ab))^{n - \nu}$
 has every term equal to $1$ and is therefore not `Summable`. -/
 theorem erratum_thm2_6_not_summable :
@@ -1385,8 +1385,8 @@ private lemma factorial_le_prod_range_add (m c : ℕ) (hc : 1 ≤ c) :
     rw [Finset.prod_range_succ, Nat.factorial_succ, mul_comm (m + 1)]
     exact Nat.mul_le_mul ih (by omega)
 
-/-- Counterexample to the literal statement of **Theorem 3.3** (`\label{thm555}`,
-lines 461–470 of `arXiv:1512.05293`): for $r = 2$ ($s = 1$), $n = 1, m = 0, x = 0, y = 0,
+/-- Counterexample to the literal statement of **Theorem 3.3** (lines 461–470 of
+`arXiv:1512.05293`): for $r = 2$ ($s = 1$), $n = 1, m = 0, x = 0, y = 0,
 a = e, b = 1, c = e$, $\mathcal{D}_1^{(0)}(0, 0; e, 1, e) = 1$, whereas the $p = 0, j = 0$
 series $\sum_{q=0}^\infty \sum_{k=0}^1 (-1)^{k+q} \binom{1}{k}
 \frac{\prod_{i=0}^{q-2}(q+1+i)}{(q-1)!} F_q^0$ simplifies to
@@ -1463,8 +1463,8 @@ theorem erratum_thm3_3_counterexample :
   have h10 : (1 : ℝ) ≤ 0 := ge_of_tendsto hnorm hge
   norm_num at h10
 
-/-- Counterexample to the literal statement of **Theorem 4.5** (`\label{thm42}`,
-`\eqref{eqnnew2}`, line 553 of `arXiv:1512.05293`), which places an extraneous factor $r$ in
+/-- Counterexample to the literal statement of **Theorem 4.5** (Eq. (33), line 553 of
+`arXiv:1512.05293`), which places an extraneous factor $r$ in
 $\frac{x \ln c - r \ln b}{\ln a + \ln b}$: for $k = [1, 1]$ ($r = 2$), $n = 1$, $x = 0$,
 $a = 1$, $b = e$, $c = e$, $B_1^{[1,1]}(0; 1, e, e) = -1/2$, whereas the literal right-hand
 side evaluates at $-2$ and equals $-3/2 \ne -1/2$. -/

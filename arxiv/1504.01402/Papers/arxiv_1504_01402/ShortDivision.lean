@@ -24,7 +24,7 @@ proved under standard Lean axioms:
    cards into spots without leaving cards in the deck. A single pass of Shipshaping
    (`shortSeq f`) alternates `shortShapeUp` and `shortShipOut` while preserving injectivity at
    every step `k : ℕ`:
-   - `shortGood_equiv`: explicit bijection `↥(ShortGoodRanks f) ≃ ↥(ShortGoodRacks f)`.
+   - `shortGoodEquiv`: explicit bijection `↥(ShortGoodRanks f) ≃ ↥(ShortGoodRacks f)`.
    - `shortDivideFinite`: when `[Finite A]`, every rank in $A$ shapes up into spot `0`, yielding a
      direct injection `A ↪ B` without cardinal swallowing.
    - `shortDivide` and `shortDivideFour`: for arbitrary (possibly infinite) $A$, lost bad spades
@@ -50,7 +50,7 @@ proved under standard Lean axioms:
 
 - `ShortHasSpadeAt`, `shortLeftmostSpade`, `shortSpotSwap`, `shortShapeUp`, `shortCardSwap`,
   `shortShipOut`, `shortSeq`
-- `ShortGoodRanks`, `ShortBadRanks`, `ShortGoodRacks`, `shortGood_equiv`, `shortDivideFinite`,
+- `ShortGoodRanks`, `ShortBadRanks`, `ShortGoodRacks`, `shortGoodEquiv`, `shortDivideFinite`,
   `shortDivide`, `shortDivideFour`
 - `StackSlot`, `StackConfig`, `initStackConfig`, `StackHasSpadeAt`, `stackLeftmostSpade`,
   `stackSpotSwap`, `stackShapeUp`, `CanStackShipOut`, `IsStackTargetSpot`, `stackShipOut`,
@@ -66,7 +66,7 @@ proved under standard Lean axioms:
     infinite $A$, and the stack-accumulating variant.
 -/
 
-@[expose] public section
+public section
 
 open Function Set
 
@@ -79,7 +79,7 @@ universe u v
 section ShortDivision
 
 /-- Predicate asserting that rack `b` holds a spade (suit `0`) at spot `i` under `f`. -/
-def ShortHasSpadeAt {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def ShortHasSpadeAt {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) (i : Fin (n + 1)) (b : B) : Prop :=
   ∃ a : A, f (0, a) = (i, b)
 
@@ -90,7 +90,7 @@ theorem shortHasSpadeAt_iff {n : ℕ} {A : Type u} {B : Type v}
   Iff.rfl
 
 /-- Leftmost spot index in rack `b` holding a spade under `f`. -/
-noncomputable def shortLeftmostSpade {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortLeftmostSpade {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) (b : B)
     (h : ∃ j : Fin (n + 1), ShortHasSpadeAt f j b) : Fin (n + 1) :=
   let p : ∃ k : ℕ, ∃ hk : k < n + 1, ShortHasSpadeAt f ⟨k, hk⟩ b :=
@@ -125,7 +125,7 @@ theorem shortLeftmostSpade_eq_iff {n : ℕ} {A : Type u} {B : Type v}
     exact le_antisymm (@Nat.find_min' _ (Classical.decPred _) p m hm) ((hle m).mpr hmin)
 
 /-- Spot-level involution on `Fin (n + 1) × B` for the Shape Up round of Short Division. -/
-noncomputable def shortSpotSwap {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortSpotSwap {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) (p : Fin (n + 1) × B) : Fin (n + 1) × B :=
   (@dite _ (¬ ShortHasSpadeAt f 0 p.2 ∧ ∃ j : Fin (n + 1), ShortHasSpadeAt f j p.2)
     (Classical.propDecidable _) (fun h ↦ Equiv.swap 0 (shortLeftmostSpade f p.2 h.2) p.1)
@@ -182,7 +182,7 @@ theorem shortSpotSwap_involutive {n : ℕ} {A : Type u} {B : Type v}
   · rfl
 
 /-- Shape Up round for Short Division: composes `f` with `shortSpotSwap f`. -/
-noncomputable def shortShapeUp {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortShapeUp {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : Fin (n + 1) × A → Fin (n + 1) × B :=
   shortSpotSwap f ∘ f
 
@@ -221,7 +221,7 @@ theorem shortShapeUp_inv {n : ℕ} {A : Type u} {B : Type v}
     exact ⟨a₀, by rw [shortShapeUp_apply, ha₀, shortSpotSwap_leftmost_of_not f h0 hex]⟩
 
 /-- Card-level involution on `Fin (n + 1) × A` for the Ship Out round of Short Division. -/
-noncomputable def shortCardSwap {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortCardSwap {n : ℕ} {A : Type u} {B : Type v}
     (g : Fin (n + 1) × A → Fin (n + 1) × B) (p : Fin (n + 1) × A) : Fin (n + 1) × A :=
   @dite _ (p.1 = 0) (Classical.propDecidable _)
     (fun _ ↦ @dite _ (ShortHasSpadeAt g 0 (g (0, p.2)).2 ∧ (g (0, p.2)).1 ≠ 0)
@@ -318,7 +318,7 @@ theorem shortCardSwap_involutive {n : ℕ} {A : Type u} {B : Type v}
     · rw [shortCardSwap_fixed g hs ht, shortCardSwap_fixed g hs ht]
 
 /-- Ship Out round for Short Division: composes `g` with `shortCardSwap g`. -/
-noncomputable def shortShipOut {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortShipOut {n : ℕ} {A : Type u} {B : Type v}
     (g : Fin (n + 1) × A → Fin (n + 1) × B) : Fin (n + 1) × A → Fin (n + 1) × B :=
   g ∘ shortCardSwap g
 
@@ -336,7 +336,7 @@ theorem shortShipOut_injective {n : ℕ} {A : Type u} {B : Type v}
   hg.comp (shortCardSwap_involutive hg hinv).injective
 
 /-- Raw step function for single-pass Shipshaping iteration. -/
-noncomputable def shortSeqFun {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortSeqFun {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : ℕ → Fin (n + 1) × A → Fin (n + 1) × B
   | 0 => f
   | k + 1 => shortShipOut (shortShapeUp (shortSeqFun f k))
@@ -351,7 +351,7 @@ theorem shortSeqFun_injective {n : ℕ} {A : Type u} {B : Type v}
     exact shortShipOut_injective (shortShapeUp_injective ih) (shortShapeUp_inv (shortSeqFun f k))
 
 /-- Single-pass Shipshaping iteration `shortSeq f : ℕ → Fin (n + 1) × A ↪ Fin (n + 1) × B`. -/
-noncomputable def shortSeq {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortSeq {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) (k : ℕ) :
     Fin (n + 1) × A ↪ Fin (n + 1) × B :=
   ⟨shortSeqFun f k, shortSeqFun_injective f.injective k⟩
@@ -496,7 +496,7 @@ theorem shortSeq_bad_disjoint {n : ℕ} {A : Type u} {B : Type v}
   · exact absurd heq.symm (step a₂ a₁ k₂ k₁ ha₂ hgt)
 
 /-- The set of good ranks $A_{\mathrm{good}}$ whose spades eventually reach spot `0`. -/
-def ShortGoodRanks {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def ShortGoodRanks {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) : Set A :=
   { a | ∃ k, (shortSeq f k (0, a)).1 = 0 }
 
@@ -508,7 +508,7 @@ theorem mem_shortGoodRanks_iff {n : ℕ} {A : Type u} {B : Type v}
 
 /-- The set of lost ranks $A_{\mathrm{bad}} = A \setminus A_{\mathrm{good}}$ whose spades never
 reach spot `0`. -/
-def ShortBadRanks {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def ShortBadRanks {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) : Set A :=
   (ShortGoodRanks f)ᶜ
 
@@ -519,7 +519,7 @@ theorem mem_shortBadRanks_iff {n : ℕ} {A : Type u} {B : Type v}
   simp [ShortBadRanks]
 
 /-- The set of good racks $B_{\mathrm{good}}$ that receive a spade at spot `0`. -/
-def ShortGoodRacks {n : ℕ} {A : Type u} {B : Type v}
+@[expose] def ShortGoodRacks {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) : Set B :=
   { b | ∃ k a, shortSeq f k (0, a) = (0, b) }
 
@@ -531,7 +531,7 @@ theorem mem_shortGoodRacks_iff {n : ℕ} {A : Type u} {B : Type v}
 
 /-- Explicit bijection `ShortGoodRanks f ≃ ShortGoodRacks f` matching each good rank `a` with the
 unique rack `b` where spade `(0, a)` stabilizes. -/
-noncomputable def shortGood_equiv {n : ℕ} {A : Type u} {B : Type v}
+noncomputable def shortGoodEquiv {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) :
     ↥(ShortGoodRanks f) ≃ ↥(ShortGoodRacks f) := by
   classical
@@ -602,17 +602,17 @@ theorem shortGoodRanks_of_finite {n : ℕ} {A : Type u} {B : Type v} [Finite A]
     · exact absurd hpeq.symm (step k₂ k₁ hgt)
   exact absurd hpair_inj (not_injective_infinite_finite pairAt)
 
-/-- For finite $A$, Short Division yields a direct injection `A ↪ B` via `shortGood_equiv`. -/
+/-- For finite $A$, Short Division yields a direct injection `A ↪ B` via `shortGoodEquiv`. -/
 theorem shortDivideFinite {n : ℕ} {A : Type u} {B : Type v} [Finite A]
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) :
     Nonempty (A ↪ B) :=
   ⟨(⟨fun a ↦ ⟨a, shortGoodRanks_of_finite f a⟩, fun _ _ h ↦ Subtype.ext_iff.mp h⟩ :
       A ↪ ↥(ShortGoodRanks f)).trans
-    ((shortGood_equiv f).toEmbedding.trans (Embedding.subtype (· ∈ ShortGoodRacks f)))⟩
+    ((shortGoodEquiv f).toEmbedding.trans (Embedding.subtype (· ∈ ShortGoodRacks f)))⟩
 
 /-- Pairwise disjoint infinite sequences in `Fin (m + 1) × ↥(ShortGoodRacks f)` traced by lost
 bad spades in Short Division. -/
-noncomputable def shortBadChain {m : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def shortBadChain {m : ℕ} {A : Type u} {B : Type v}
     (f : Fin (m + 2) × A ↪ Fin (m + 2) × B) :
     ↥(ShortBadRanks f) × ℕ ↪ Fin (m + 1) × ↥(ShortGoodRacks f) := by
   classical
@@ -672,7 +672,7 @@ theorem shortDivide {n : ℕ} {A : Type u} {B : Type v}
         (Equiv.sumComm ↥(ShortGoodRanks f) ↥(ShortBadRanks f))
     let step1 : A ↪ ↥(ShortBadRanks f) ⊕ ↥(ShortGoodRacks f) :=
       eA.toEmbedding.trans
-        (Embedding.sumMap (Embedding.refl ↥(ShortBadRanks f)) (shortGood_equiv f).toEmbedding)
+        (Embedding.sumMap (Embedding.refl ↥(ShortBadRanks f)) (shortGoodEquiv f).toEmbedding)
     exact ⟨step1.trans (f_sw.trans (Embedding.subtype (· ∈ ShortGoodRacks f)))⟩
 
 /-- **Short Division by four**: an injection `Fin 4 × A ↪ Fin 4 × B` yields `A ↪ B`. -/
@@ -826,7 +826,7 @@ noncomputable def stackShipOut {n : ℕ} {A : Type u} {B : Type v}
       cfg p
 
 /-- Stack-accumulating Short Division iteration `stackSeq f : ℕ → StackConfig n A B`. -/
-noncomputable def stackSeq {n : ℕ} {A : Type u} {B : Type v}
+@[expose] noncomputable def stackSeq {n : ℕ} {A : Type u} {B : Type v}
     (f : Fin (n + 1) × A ↪ Fin (n + 1) × B) : ℕ → StackConfig n A B
   | 0 => initStackConfig f
   | k + 1 => stackShipOut (stackShapeUp (stackSeq f k))

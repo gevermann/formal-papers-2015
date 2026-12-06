@@ -82,7 +82,7 @@ This module formalizes Sections 7.1, 7.3, and 7.4 of Doyle and Qiu, *Division by
     `longPassReachable_two_pow_mul_ge`, `longPassReachable_one_clog_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1504_01402
 
@@ -127,7 +127,7 @@ def longShipOutSwaps {n : ℕ} {A : Type u} {B : Type v} [Fintype A]
     p.1 ≠ 0 ∧ LongHasSpadeAt (longShapeUp f) p.1 p.2)).card
 
 /-- Total number of swaps (Shape Up + Ship Out) in one synchronous Long Division round on `f`. -/
-def longRoundSwaps {n : ℕ} {A : Type u} {B : Type v} [Fintype A]
+@[expose] def longRoundSwaps {n : ℕ} {A : Type u} {B : Type v} [Fintype A]
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : ℕ :=
   longShapeUpSwaps f + longShipOutSwaps f
 
@@ -436,7 +436,7 @@ private lemma shortShipOutSwaps_eq {n : ℕ} {A : Type u} {B : Type v} [Fintype 
   apply Finset.filter_congr_decidable
 
 /-- Total number of swaps (Shape Up + Ship Out) in one synchronous Short Division round on `f`. -/
-noncomputable def shortRoundSwaps {n : ℕ} {A : Type u} {B : Type v} [Fintype A]
+@[expose] noncomputable def shortRoundSwaps {n : ℕ} {A : Type u} {B : Type v} [Fintype A]
     (f : Fin (n + 1) × A → Fin (n + 1) × B) : ℕ :=
   shortShapeUpSwaps f + shortShipOutSwaps f
 
@@ -765,7 +765,8 @@ theorem divideBijectionViaTwoPasses {n : ℕ} {A : Type u} {B : Type v}
 /-! ### 3. Divisor Reduction, Pasting, Sped-Up `4n|A|` Bound, and `⌈log₂ n⌉` Lower Bound -/
 
 /-- Canonical equivalence `Fin (k * q) × X ≃ Fin k × (Fin q × X)`. -/
-def finMulEquivProd (k q : ℕ) (X : Type u) : Fin (k * q) × X ≃ Fin k × (Fin q × X) :=
+@[expose] def finMulEquivProd (k q : ℕ) (X : Type u) :
+    Fin (k * q) × X ≃ Fin k × (Fin q × X) :=
   (Equiv.prodCongr (finProdFinEquiv (m := k) (n := q)).symm (Equiv.refl X)).trans
     (Equiv.prodAssoc (Fin k) (Fin q) X)
 
@@ -777,7 +778,7 @@ theorem finMulEquivProd_apply {k q : ℕ} {X : Type u} (p : Fin (k * q) × X) :
   rfl
 
 /-- Cast equivalence `Fin m × X ≃ Fin n × X` along `m = n`. -/
-def castFinProd {m n : ℕ} (h : m = n) (X : Type u) : Fin m × X ≃ Fin n × X :=
+@[expose] def castFinProd {m n : ℕ} (h : m = n) (X : Type u) : Fin m × X ≃ Fin n × X :=
   Equiv.prodCongr (finCongr h) (Equiv.refl X)
 
 @[simp]
@@ -814,8 +815,9 @@ noncomputable def longReduceHalf {q : ℕ} {A : Type u} {B : Type v}
     (finOneEquivSelf (Fin q × B)).toEmbedding
 
 /-- Equivalence `Fin (∑ i, r i * m i) × X ≃ (i : Fin t) × (Fin (r i) × (Fin (m i) × X))`. -/
-def finSumMulEquivSigma {t : ℕ} (r m : Fin t → ℕ) (X : Type u) :
-    Fin (∑ i : Fin t, r i * m i) × X ≃ (i : Fin t) × (Fin (r i) × (Fin (m i) × X)) where
+@[expose] def finSumMulEquivSigma {t : ℕ} (r m : Fin t → ℕ) (X : Type u) :
+    Fin (∑ i : Fin t, r i * m i) × X ≃
+      (i : Fin t) × (Fin (r i) × (Fin (m i) × X)) where
   toFun p :=
     let q := finSigmaFinEquiv.symm p.1
     let ab := finProdFinEquiv.symm q.2
@@ -896,7 +898,7 @@ theorem fastLongNext_pos {n : ℕ} (hn : 2 ≤ n) : 1 ≤ fastLongNext n := by
   split_ifs <;> omega
 
 /-- Suit count sequence under sped-up Long Division starting from `n`. -/
-def fastLongSuitSeq (n : ℕ) : ℕ → ℕ
+@[expose] def fastLongSuitSeq (n : ℕ) : ℕ → ℕ
   | 0 => n
   | t + 1 => fastLongNext (fastLongSuitSeq n t)
 

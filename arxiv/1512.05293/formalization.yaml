@@ -25,7 +25,8 @@ sources:
     year: 2015
     url: "https://arxiv.org/abs/1512.05293v1"
     source_category: "arxiv"
-    arxiv: "1512.05293v1"
+    arxiv: "1512.05293"
+    arxiv_version: "v1"
     submitted_date: "2015-12-16"
     venue: "Fibonacci Quarterly. 55 (2017), no. 1, 41-53"
 
@@ -49,9 +50,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

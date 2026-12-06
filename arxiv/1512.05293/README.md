@@ -21,7 +21,7 @@ All items below refer to `main.tex` (`arXiv:1512.05293v1`). Every discrepancy ha
 
 ### 4. Theorem 2.6 (`main.tex:262–338`)
 
-- **Note**: The displayed coefficient formulas (`main.tex:265–274`) expand $(1 - (ab)^t)^{-1}$ and $(1 + (ab)^t)^{-1}$ as formal geometric series in $(ab)^{jt}$ (omitting $(-1)^j$ on line 300) and swap the $j$ and $\nu$ sums, producing inner series $\sum_{j=0}^\infty (\pm j\log(ab))^{n-\nu}$ that diverge whenever $n = \nu$ (where every term equals $1$). In the $k_r = 1$ case, line 326 also drops a factor $(ac^x)^t / (1 + (ab)^t)$ when canceling $(ab)^{-t}$.
+- **Note**: The displayed coefficient formulas (`main.tex:265–274`) expand $(1 - (ab)^t)^{-1}$ and $(1 + (ab)^t)^{-1}$ as formal geometric series in $(ab)^{jt}$ and $(ab)^{-jt}$ respectively (omitting $(-1)^j$ on line 300, and misprinting the sign of $\frac{d}{dt}(1 - (ab)^{-t})$ on lines 283 and 324) and swap the $j$ and $\nu$ sums, producing inner series $\sum_{j=0}^\infty (\pm j\log(ab))^{n-\nu}$ that diverge whenever $n = \nu$ (where every term equals $1$). In the $k_r = 1$ case, line 326 also drops a factor $(ac^x)^t / (1 + (ab)^t)$ when canceling $(ab)^{-t}$.
 - **Formalization & counterexample**: `multiPolyEulerSeries_deriv_recurrence` and `multiPolyEulerSeries_deriv_recurrence_concat_one` (`Papers/arxiv_1512_05293/MultiPolyEulerExpansions.lean`) formalize the cleared-denominator generating-series differential recurrences, and `multiPolyEulerVal_deriv_recurrence` and `multiPolyEulerVal_deriv_recurrence_concat_one` extract the exact finite binomial-convolution coefficient recurrences. `erratum_thm2_6_not_summable` (`Papers/arxiv_1512_05293/Errata.lean`) proves that for $a = e, b = 1$ ($a, b > 0, ab \ne 1$) and $n = \nu = 0$, neither $\sum_{j=0}^\infty (-j\log(ab))^{n-\nu}$ nor $\sum_{j=0}^\infty (j\log(ab))^{n-\nu}$ is `Summable`.
 
 ### 5. Theorem 3.2 (Eq. (28), `main.tex:365–407`)
@@ -92,7 +92,6 @@ This formalization covers all definitions, propositions, theorems, and corollari
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_1512_05293.lean` | Top-level module re-exporting all formalization leaves |
 | `Papers/arxiv_1512_05293/Basic.lean` | Section 1 definitions, differential recurrences (Eq. (24)), and Section 1 identities |
 | `Papers/arxiv_1512_05293/MultiPolyEuler.lean` | Section 2, Theorems 2.2 and 2.3 (rising and falling Stirling–Pochhammer expansions) |
 | `Papers/arxiv_1512_05293/MultiPolyEulerExpansions.lean` | Section 2, Theorems 2.1, 2.4, 2.5, and 2.6 |
