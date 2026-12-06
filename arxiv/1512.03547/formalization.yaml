@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1512.03547"
+  description: "Lean 4 formalization of the CFSG-free combinatorial and group-theoretic core of Babai's Graph Isomorphism in Quasipolynomial Time (arXiv:1512.03547v2): twins and symmetrical sets (Section 2.4, including Proposition 2.4.10 and a repaired Corollary 2.4.13 with a counterexample to the original), hypergraph twins and the proportion lemma (Section 2.6), the binomial inequalities of Section 5 (with a repaired Lemma 5.2.1), and the CFSG-free lemmas of Section 8 (Lemma 8.1.1, Proposition 8.3.6, Observation 8.4.1)."
+  authors:
+    - "Formal Papers Contributor"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Graph Isomorphism in Quasipolynomial Time"
+    authors:
+      - "László Babai"
+    id: "arxiv:1512.03547"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1512.03547"
+    source_category: "arxiv"
+    arxiv: "1512.03547"
+    arxiv_version: "v2"
+    submitted_date: "2015-12-11"
+    updated_date: "2016-01-19"
+
+classification:
+  arxiv:
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

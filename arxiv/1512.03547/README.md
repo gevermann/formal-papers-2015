@@ -1,0 +1,150 @@
+# Formalization of `arXiv:1512.03547v2`: *Graph Isomorphism in Quasipolynomial Time*
+
+Standalone Lean 4 formalization of the self-contained, CFSG-free combinatorial and group-theoretic
+core of László Babai's *Graph Isomorphism in Quasipolynomial Time* (`arXiv:1512.03547v2`). It
+covers four parts of the paper:
+
+- **Twins and symmetrical sets (§2.4).** These are the weak/strong twin equivalence relations and
+  the characterization of symmetrical sets via `Sym(Ψ)` and `Alt(Ψ)`. Also included are
+  Proposition 2.4.10 (in a `k`-ary relational structure, `k + 2` pairwise weak twins are
+  pairwise strong twins), Proposition 2.4.12 (independent sets in biregular digraphs), and a
+  repaired Corollary 2.4.13 (the symmetry defect of biregular digraphs).
+- **Hypergraphs (§2.6).** In a hypergraph, weak twins are strong twins (Proposition 2.6.4). The
+  proportion lemma is Proposition 2.6.7.
+- **Colored partitions (§5.2).** This part contains the binomial inequalities (Claim 5.2.4,
+  Proposition 5.2.3 and Corollary 5.2.5) and a repaired Lemma 5.2.1 (the effect of a coloring of
+  `Γ` on `(Γ choose t)`).
+- **Alternating quotients (§8), CFSG-free part.** It contains the simple quotient of a subdirect
+  product (Lemma 8.1.1), the orbit lengths of `ker φ` (Proposition 8.3.6), and Observation 8.4.1.
+
+## Source & Attribution
+
+- **Title**: *Graph Isomorphism in Quasipolynomial Time*
+- **Author(s)**: László Babai
+- **Copyright**: Copyright © 2015 the author(s) (retained under CC BY 4.0).
+- **Source**: <https://arxiv.org/abs/1512.03547> (`arXiv:1512.03547v2`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  (<https://creativecommons.org/licenses/by/4.0/>, legal code:
+  <https://creativecommons.org/licenses/by/4.0/legalcode>)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of
+  CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and this `README.md` are an
+  AI-generated mathematical formalization adapted from the source preprint. They include
+  statement repairs, which are documented below under Formalization Notes. No endorsement by or
+  affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+This is a **partial** formalization. The headline results of the paper (the quasipolynomial-time
+algorithms for String Isomorphism and Graph Isomorphism, Theorems 1.1.1 and 1.1.3 and their
+corollaries) are statements
+about running time, and the paper's group theory depends on the Classification of Finite Simple
+Groups. Neither is formalized here. The following are **out of scope**:
+
+- all algorithmic and running-time statements: Luks's framework (§3), the functors and canonical
+  constructions (§4), the algorithmic content of the Design Lemma (§6), Split-or-Johnson (§7),
+  the verification of the top action (§9), local certificates and their aggregation (§10), the
+  effect of canonical structures (§11), and the Master Algorithm (§12);
+- the results of §8 that depend on the Classification of Finite Simple Groups, on the
+  O'Nan–Scott theorem or on the Jordan–Liebeck theorem: Corollary 8.2.3, Lemmas 8.2.4, 8.3.1 and
+  8.3.3, Theorem 8.3.5, Corollary 8.3.7, Theorems 8.4.2 and 8.5.1, and Proposition 8.5.4;
+- the classical coherent configuration theory of §2.5, the random-hypergraph and skeleton results
+  of §2.6 (Propositions 2.6.3 and 2.6.6, Lemma 2.6.8), and Corollary 5.2.2;
+- Bochert's theorem (Theorem 2.2.3), which is cited by the paper.
+
+The statements are faithful to the paper except for the repairs listed under Formalization Notes.
+Two conventions apply throughout:
+
+- Inequalities between ratios are stated over `ℕ` with denominators cleared; for example,
+  `x ≤ (2/3) y` is written `3 x ≤ 2 y`.
+- The *symmetry defect* (Definition 2.4.7) is the least `|T|` such that `Ω \ T` is weakly
+  symmetrical. Lower bounds on it are stated as bounds on `|T|` for every such `T`
+  (`IsDefectSet`).
+
+## Main Results
+
+| Source Result | Lean Declaration |
+| :--- | :--- |
+| Definition 2.4.2 (twins) | `Papers.arxiv_1512_03547.StrongTwins`, `Papers.arxiv_1512_03547.WeakTwins` |
+| Observation 2.4.3 (twin relations are equivalences) | `Papers.arxiv_1512_03547.strongTwins_equivalence`, `Papers.arxiv_1512_03547.weakTwins_equivalence` |
+| Definition 2.4.5 (symmetrical sets) | `Papers.arxiv_1512_03547.StronglySymmetrical`, `Papers.arxiv_1512_03547.WeaklySymmetrical` |
+| Observation 2.4.6 (`obs:weak-alt`) | `Papers.arxiv_1512_03547.stronglySymmetrical_iff`, `Papers.arxiv_1512_03547.weaklySymmetrical_iff` |
+| Definition 2.4.7 (symmetry defect) | `Papers.arxiv_1512_03547.IsDefectSet` |
+| Definition 2.4.8 (automorphisms of structures) | `Papers.arxiv_1512_03547.relAut`, `Papers.arxiv_1512_03547.digraphAut`, `Papers.arxiv_1512_03547.hypAut` |
+| Proposition 2.4.10 (`prop:alt-sym`) | `Papers.arxiv_1512_03547.prop_alt_sym` |
+| Proposition 2.4.12 (`prop:digraph-indep`) | `Papers.arxiv_1512_03547.prop_digraph_indep` |
+| Corollary 2.4.13 (`cor:reg-defect`), repaired | `Papers.arxiv_1512_03547.cor_reg_defect` |
+| Corollary 2.4.13, counterexample for `n = 5` | `Papers.arxiv_1512_03547.cor_reg_defect_counterexample` |
+| Proposition 2.6.4 (`prop:weak-is-strong`) | `Papers.arxiv_1512_03547.prop_weak_is_strong` |
+| Proposition 2.6.7 (`prop:proportion`) | `Papers.arxiv_1512_03547.prop_proportion` |
+| Lemma 5.2.1(a) (`lem:effect-on-tuples`), repaired | `Papers.arxiv_1512_03547.lem_effect_on_tuples_a`, `Papers.arxiv_1512_03547.lem_effect_on_tuples_a_unique` |
+| Lemma 5.2.1(a), counterexample without `t ≤ m/2` | `Papers.arxiv_1512_03547.lem_effect_on_tuples_a_counterexample` |
+| Lemma 5.2.1(b) | `Papers.arxiv_1512_03547.lem_effect_on_tuples_b` |
+| Proposition 5.2.3 (`prop:binom-ineq`) | `Papers.arxiv_1512_03547.prop_binom_ineq` |
+| Claim 5.2.4 (`claim:binom`) | `Papers.arxiv_1512_03547.claim_binom` |
+| Corollary 5.2.5 (`cor:binom-ineq`) | `Papers.arxiv_1512_03547.cor_binom_ineq` |
+| Lemma 8.1.1 (`lem:topfactor`) | `Papers.arxiv_1512_03547.lem_topfactor` |
+| Proposition 8.3.6 (`prop:affected-orbit`) | `Papers.arxiv_1512_03547.prop_affected_orbit` |
+| Observation 8.4.1 (`obs:unique`) | `Papers.arxiv_1512_03547.obs_unique` |
+
+Non-vacuity witnesses for the theorems with custom predicates are in
+`Papers/arxiv_1512_03547/NonVacuity.lean`.
+
+## Formalization Notes
+
+1. **Corollary 2.4.13 (`cor:reg-defect`) is false for `n = 5`.** The statement says that a
+   nontrivial irreflexive biregular digraph with `n ≥ 4` vertices has relative symmetry defect
+   `≥ 1/2`. A counterexample on 5 vertices is the disjoint union of the directed triangle
+   `0 → 1 → 2 → 0` and the directed 2-cycle `3 ⇄ 4`:
+   - all in- and out-degrees are `1`;
+   - the digraph is nontrivial;
+   - the 3-cycle `(0 1 2)` is an automorphism, so `{0, 1, 2}` is weakly symmetrical.
+
+   Hence the symmetry defect is at most `2`, and `2/5 < 1/2`
+   (`cor_reg_defect_counterexample`).
+
+   The proof argues that a weakly symmetrical set `A` with `|A| ≥ 3` is independent in `X` or in
+   its irreflexive complement, because `Alt(A) ≤ Aut(X)`. This fails for `|A| = 3`: there
+   `Alt(A)` is cyclic of order 3, is not transitive on ordered pairs, and preserves a directed
+   triangle. For `|A| ≥ 4` the argument is correct (`edge_transfer`). For `n ≥ 6` the case
+   `|A| = 3` is harmless, since `3 ≤ n/2`. We therefore prove the corollary for `n ≥ 6`
+   (`cor_reg_defect`). The case `n = 4` is not formalized. The paper applies the corollary in
+   Section 10.2 (item 2b2).
+
+2. **Proposition 2.4.10 (`prop:alt-sym`): gap in the proof; the statement is correct.** To show
+   that the transposition `τ = (x y)` preserves a relation, the proof takes a tuple
+   `x⃗ = (x₁, …, x_k)` and points `u ≠ v` of `Ψ \ {x₁, …, x_k}`, and uses `σ = (x y)(u v)`. If
+   `x` or `y` does not occur in `x⃗`, then `u` or `v` may coincide with `x` or `y`, and `σ` is no
+   longer a product of two disjoint transpositions. The gap is repaired as follows:
+   - if neither `x` nor `y` occurs in `x⃗`, then `τ` fixes `x⃗`;
+   - if exactly one of them occurs, say `x`, then the 3-cycle `(x y u)` with
+     `u ∈ Ψ \ ({x₁, …, x_k} ∪ {y})` acts on `x⃗` as `τ` does;
+   - if both occur, then `u, v ∉ {x, y}` automatically, and
+     `(x y)(u v) = (x y u)(y u v)` is a product of two 3-cycles in `G`.
+
+   Throughout, the needed 3-cycles on a weakly symmetrical set are obtained directly by
+   conjugation (`WeaklySymmetrical.cyc3_mem`), without appealing to the generation of `Alt(Ψ)`.
+
+3. **Lemma 5.2.1(a) (`lem:effect-on-tuples`) needs the hypothesis `t ≤ m/2`.** The lemma
+   states that every color class of `(Γ choose t)` other than one of the sets
+   `(Δ_i choose t)` has size at most `(2/3) |Φ|`. It does not assume `t ≤ m/2`, where
+   `m = |Γ|`, but its proof goes through Proposition 5.2.3, which does. Without it the claim
+   fails. Take `|Δ₁| = 3`, `|Δ₂| = 1` and `t = 3`: the class with color `(2, 1)` contains `3` of
+   the `4` triples, and `3 > (2/3) · 4` (`lem_effect_on_tuples_a_counterexample`). We prove (a)
+   under `t ≤ m/2` (`lem_effect_on_tuples_a`), together with the uniqueness of the exceptional
+   class (`lem_effect_on_tuples_a_unique`).
+
+   Instead of the paper's induction on `k`, the proof merges all color classes except one, using
+   `∏ C(m_l, t_l) ≤ C(∑ m_l, ∑ t_l)`, and then applies Proposition 5.2.3 once.
+
+4. **Formulation of Lemma 5.2.1.** The lemma is formalized at the level of color-class sizes. The
+   class of the color vector `(t_l)_l` has `∏ C(|Δ_l|, t_l)` elements, and the classes
+   `(Δ_i choose t)` are exactly those whose vector has a single nonzero entry.
+
+5. **Generality.** Proposition 8.3.6 is stated for an arbitrary group action of `G` on `Ω`, not
+   only for subgroups `G ≤ Sym(Ω)`. Lemma 8.1.1 describes the subdirect product
+   `G ≤ K₁ × ⋯ × K_m` by surjections `G → K_i` with trivial common kernel. Proposition 2.6.4
+   holds for arbitrary hypergraphs `H ⊆ 2^V`, as stated.
+
+All declarations are `sorry`-free and depend only on the standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`).
