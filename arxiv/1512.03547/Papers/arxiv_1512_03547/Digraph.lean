@@ -25,8 +25,8 @@ the binary relational structure `(V; E)` (Definition `def:rel-defect`).
 ## Main declarations
 
 - `prop_digraph_indep`: a nonempty biregular digraph has no independent set of size `> n / 2`.
-- `cor_reg_defect`: **repaired** Corollary `cor:reg-defect`: for `n ≥ 6`, a nontrivial irreflexive
-  biregular digraph has relative symmetry defect `≥ 1/2`.
+- `cor_reg_defect`: **repaired** Corollary `cor:reg-defect`: for `n ≥ 4` with `n ≠ 5`, a nontrivial
+  irreflexive biregular digraph has relative symmetry defect `≥ 1/2`.
 - `cor_reg_defect_counterexample`: the Corollary **as stated** (for `n ≥ 4`) fails for `n = 5`:
   the disjoint union of a directed triangle and a directed 2-cycle has symmetry defect `2 < 5/2`.
 
@@ -178,7 +178,8 @@ theorem exists_mem_ne_three {A : Finset V} (hA : 4 ≤ #A) (p q r : V) :
   have h3 : #({p, q, r} : Finset V) ≤ 3 := card_le_three
   obtain ⟨c, hc⟩ : (A \ {p, q, r}).Nonempty := card_pos.mp (by omega)
   simp only [mem_sdiff, mem_insert, mem_singleton, not_or] at hc
-  exact ⟨c, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2⟩
+  rcases hc with ⟨hcA, hcp, hcq, hcr⟩
+  exact ⟨c, hcA, hcp, hcq, hcr⟩
 
 omit [Fintype V] [DecidableRel E] in
 /-- If `Alt(A) ≤ Aut(X)` with `|A| ≥ 4` (i.e. `A` is weakly symmetrical), then either all or
@@ -209,29 +210,98 @@ theorem edge_transfer {A : Finset V} (hA : 4 ≤ #A) (hW : WeaklySymmetrical (di
   exact M2 ha' hc hb' (Ne.symm hca') hab'
     (M1 ha ha' hc (Ne.symm hca) (Ne.symm hca') (M2 ha hb hc hab (Ne.symm hca) h))
 
-/-- **Corollary `cor:reg-defect` (repaired: `n ≥ 6`).** Let `X = (V, E)` be a nontrivial
-irreflexive biregular digraph with `n ≥ 6` vertices. Then the relative symmetry defect of `X` is at
-least `1/2`: every `T` with `V \ T` weakly symmetrical for `Aut(X)` has `n ≤ 2 |T|`.
-The source states this for `n ≥ 4`; it fails for `n = 5` (`cor_reg_defect_counterexample`). -/
+/-- **Corollary `cor:reg-defect` (repaired: `n ≥ 4` and `n ≠ 5`).** Let `X = (V, E)` be a
+nontrivial irreflexive biregular digraph with `n ≥ 4` and `n ≠ 5` vertices. Then the relative
+symmetry defect of `X` is at least `1/2`: every `T` with `V \ T` weakly symmetrical for `Aut(X)`
+has `n ≤ 2 |T|`. The source states this for all `n ≥ 4`; it fails for `n = 5`
+(`cor_reg_defect_counterexample`). -/
 theorem cor_reg_defect (hirr : ∀ v, ¬E v v) (hb : IsBiregular E) (hnt : digraphAut E ≠ ⊤)
-    (hn : 6 ≤ Fintype.card V) {T : Finset V} (hT : IsDefectSet (digraphAut E) T) :
-    Fintype.card V ≤ 2 * #T := by
+    (hn : 4 ≤ Fintype.card V) (hn5 : Fintype.card V ≠ 5) {T : Finset V}
+    (hT : IsDefectSet (digraphAut E) T) : Fintype.card V ≤ 2 * #T := by
   have hTc := card_compl T
   have hTle := card_le_univ T
-  by_cases h3 : #Tᶜ ≤ 3
-  · omega
-  have h4 : 4 ≤ #Tᶜ := by omega
-  suffices 2 * #Tᶜ ≤ Fintype.card V by omega
-  by_cases hedge : ∃ a ∈ Tᶜ, ∃ b ∈ Tᶜ, a ≠ b ∧ E a b
-  · obtain ⟨a, ha, b, hb', hab, hE⟩ := hedge
-    refine prop_digraph_indep (exists_irreflCompl_of_ne_top hirr hnt) (hb.compl hirr)
-      fun x hx y hy hc ↦
-        hc.2 (edge_transfer h4 ((isDefectSet_def T).mp hT) ha hb' hx hy hab hc.1 hE)
-  · simp only [not_exists, not_and] at hedge
-    refine prop_digraph_indep (exists_edge_of_ne_top hnt) hb fun x hx y hy hxy ↦ ?_
-    by_cases h : x = y
-    · subst h; exact hirr x hxy
-    · exact hedge x hx y hy h hxy
+  by_cases h4 : 4 ≤ #Tᶜ
+  · suffices 2 * #Tᶜ ≤ Fintype.card V by omega
+    by_cases hedge : ∃ a ∈ Tᶜ, ∃ b ∈ Tᶜ, a ≠ b ∧ E a b
+    · obtain ⟨a, ha, b, hb', hab, hE⟩ := hedge
+      refine prop_digraph_indep (exists_irreflCompl_of_ne_top hirr hnt) (hb.compl hirr)
+        fun x hx y hy ⟨hxy, hnotE⟩ ↦
+          hnotE (edge_transfer h4 ((isDefectSet_def T).mp hT) ha hb' hx hy hab hxy hE)
+    · simp only [not_exists, not_and] at hedge
+      refine prop_digraph_indep (exists_edge_of_ne_top hnt) hb fun x hx y hy hxy ↦ ?_
+      by_cases h : x = y
+      · subst h; exact hirr x hxy
+      · exact hedge x hx y hy h hxy
+  · by_cases h4eq : Fintype.card V = 4 ∧ #Tᶜ = 3
+    · exfalso
+      rcases h4eq with ⟨hcard4, hTc3⟩
+      have hT1 : #T = 1 := by omega
+      obtain ⟨w, hwT⟩ := card_eq_one.mp hT1
+      have hw : w ∉ Tᶜ := by simp [hwT]
+      have hW : WeaklySymmetrical (digraphAut E) Tᶜ := (isDefectSet_def T).mp hT
+      have htrans : ∀ x ∈ Tᶜ, ∀ y ∈ Tᶜ, E w x ↔ E w y := by
+        intro x hx y hy
+        by_cases hxy : x = y
+        · rw [hxy]
+        · have hsub : #({x, y} : Finset V) = 2 := card_pair hxy
+          have hdiff : (Tᶜ \ {x, y}).Nonempty := by
+            rw [← card_pos]
+            have := le_card_sdiff {x, y} Tᶜ
+            omega
+          obtain ⟨z, hz⟩ := hdiff
+          simp only [mem_sdiff, mem_insert, mem_singleton, not_or] at hz
+          rcases hz with ⟨hzTc, hzx, hzy⟩
+          have hg := hW.cyc3_mem hx hy hzTc hxy (Ne.symm hzx) (Ne.symm hzy)
+          have hwx : w ≠ x := fun h ↦ hw (h ▸ hx)
+          have hwy : w ≠ y := fun h ↦ hw (h ▸ hy)
+          have hwz : w ≠ z := fun h ↦ hw (h ▸ hzTc)
+          have hiff := mem_digraphAut.mp hg w x
+          rw [cyc3_apply_of_ne hwx hwy hwz, cyc3_apply_left hxy (Ne.symm hzx)] at hiff
+          exact hiff.symm
+      obtain ⟨d, d', hd, _⟩ := hb
+      obtain ⟨a, ha⟩ : Tᶜ.Nonempty := card_pos.mp (by omega)
+      by_cases hwa : E w a
+      · have hout3 : outDeg E w = 3 := by
+          have hset : ({v | E w v} : Finset V) = Tᶜ := by
+            ext v
+            simp only [mem_filter, mem_univ, true_and]
+            by_cases hv : v ∈ Tᶜ
+            · exact iff_of_true ((htrans a ha v hv).mp hwa) hv
+            · have hvw : v = w := by
+                have hvT : v ∈ T := by simpa using hv
+                rwa [hwT, mem_singleton] at hvT
+              subst hvw
+              exact iff_of_false (hirr v) hv
+          rw [outDeg, hset, hTc3]
+        have hd3 : d = 3 := (hd w).symm.trans hout3
+        obtain ⟨u, v, huv, hnotE⟩ := exists_irreflCompl_of_ne_top hirr hnt
+        have hsub : ({x | E u x} : Finset V) ⊆ univ.erase u := by
+          intro x hx
+          simp only [mem_filter, mem_univ, true_and] at hx
+          exact mem_erase.mpr ⟨fun hxu ↦ hirr u (hxu ▸ hx), mem_univ x⟩
+        have hcardeq : #({x | E u x} : Finset V) = #(univ.erase u) := by
+          rw [← outDeg, hd u, hd3, card_erase_of_mem (mem_univ u), card_univ, hcard4]
+        have heq := eq_of_subset_of_card_le hsub hcardeq.ge
+        have hvmem : v ∈ ({x | E u x} : Finset V) := by
+          rw [heq]
+          exact mem_erase.mpr ⟨huv.symm, mem_univ v⟩
+        exact hnotE (mem_filter.mp hvmem).right
+      · have hout0 : outDeg E w = 0 := by
+          rw [outDeg, card_eq_zero, eq_empty_iff_forall_notMem]
+          intro v hv
+          simp only [mem_filter, mem_univ, true_and] at hv
+          by_cases hvTc : v ∈ Tᶜ
+          · exact hwa ((htrans a ha v hvTc).mpr hv)
+          · have hvw : v = w := by
+              have hvT : v ∈ T := by simpa using hvTc
+              rwa [hwT, mem_singleton] at hvT
+            exact hirr w (hvw ▸ hv)
+        have hd0 : d = 0 := (hd w).symm.trans hout0
+        obtain ⟨u, v, huv⟩ := exists_edge_of_ne_top hnt
+        have hpos : 0 < outDeg E u := card_pos.mpr ⟨v, by simpa using huv⟩
+        have hdu : outDeg E u = d := hd u
+        omega
+    · omega
 
 /-! ### The counterexample for `n = 5` -/
 

@@ -119,9 +119,10 @@ theorem prop_weak_is_strong {H : Finset (Finset V)} {x y : V} (h : WeakTwins (hy
     exact (hg E).mpr hE
 
 /-- **Proposition `prop:proportion`.** Let `H` be a nonempty, regular, `d`-uniform hypergraph on
-`V` and `S ⊆ V`, `α = |S| / |V|`. Then some edge `E` satisfies `|E ∩ S| ≥ α d`. -/
-theorem prop_proportion [Fintype V] {H : Finset (Finset V)} (hne : H.Nonempty) {d r : ℕ}
-    (hunif : ∀ E ∈ H, #E = d) (hreg : ∀ x, #{E ∈ H | x ∈ E} = r) (S : Finset V) :
+a nonempty finite set `V` and `S ⊆ V`, `α = |S| / |V|`. Then some edge `E` satisfies
+`|E ∩ S| ≥ α d`. -/
+theorem prop_proportion [Fintype V] [Nonempty V] {H : Finset (Finset V)} (hne : H.Nonempty)
+    {d r : ℕ} (hunif : ∀ E ∈ H, #E = d) (hreg : ∀ x, #{E ∈ H | x ∈ E} = r) (S : Finset V) :
     ∃ E ∈ H, (#S / Fintype.card V : ℝ) * d ≤ #(E ∩ S) := by
   have h1 : ∑ E ∈ H, #(S ∩ E) = #S * r := sum_card_inter fun a _ ↦ hreg a
   have h2 : ∑ E ∈ H, #E = Fintype.card V * r := sum_card hreg
@@ -129,13 +130,7 @@ theorem prop_proportion [Fintype V] {H : Finset (Finset V)} (hne : H.Nonempty) {
   by_contra! hc
   obtain ⟨E₀, hE₀⟩ := hne
   set n : ℝ := (Fintype.card V : ℝ) with hn_def
-  have hn : 0 < n := by
-    have := hc E₀ hE₀
-    have h0 : (0 : ℝ) ≤ #(E₀ ∩ S) := Nat.cast_nonneg _
-    by_contra hn
-    have : n = 0 := le_antisymm (not_lt.mp hn) (Nat.cast_nonneg _)
-    simp [this] at *
-    linarith
+  have hn : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
   have hlt : ∀ E ∈ H, (#(S ∩ E) : ℝ) * n < #S * d := fun E hE ↦ by
     have := hc E hE
     rw [inter_comm]

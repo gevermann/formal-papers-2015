@@ -12,10 +12,11 @@ covers four parts of the paper:
 - **Hypergraphs (§2.6).** In a hypergraph, weak twins are strong twins (Proposition 2.6.4). The
   proportion lemma is Proposition 2.6.7.
 - **Colored partitions (§5.2).** This part contains the binomial inequalities (Claim 5.2.4,
-  Proposition 5.2.3 and Corollary 5.2.5) and a repaired Lemma 5.2.1 (the effect of a coloring of
-  `Γ` on `(Γ choose t)`).
+  Proposition 5.2.3 and Corollary 5.2.5), a repaired Lemma 5.2.1 (the effect of a coloring of
+  `Γ` on `(Γ choose t)`), and Corollary 5.2.2.
 - **Alternating quotients (§8), CFSG-free part.** It contains the simple quotient of a subdirect
-  product (Lemma 8.1.1), the orbit lengths of `ker φ` (Proposition 8.3.6), and Observation 8.4.1.
+  product (Lemma 8.1.1), the orbit lengths of `ker φ` (Proposition 8.3.6), the Affected Orbit
+  Lemma (Corollary 8.3.7), and Observation 8.4.1.
 
 ## Source & Attribution
 
@@ -46,17 +47,19 @@ Groups. Neither is formalized here. The following are **out of scope**:
   the verification of the top action (§9), local certificates and their aggregation (§10), the
   effect of canonical structures (§11), and the Master Algorithm (§12);
 - the results of §8 that depend on the Classification of Finite Simple Groups, on the
-  O'Nan–Scott theorem or on the Jordan–Liebeck theorem: Corollary 8.2.3, Lemmas 8.2.4, 8.3.1 and
-  8.3.3, Theorem 8.3.5, Corollary 8.3.7, Theorems 8.4.2 and 8.5.1, and Proposition 8.5.4;
-- the classical coherent configuration theory of §2.5, the random-hypergraph and skeleton results
-  of §2.6 (Propositions 2.6.3 and 2.6.6, Lemma 2.6.8), and Corollary 5.2.2;
+  O'Nan–Scott theorem or on the Jordan–Liebeck theorem, or are algorithmic: Corollary 8.2.3,
+  Lemmas 8.2.4, 8.3.1 and 8.3.3, Theorem 8.3.5, Theorems 8.4.2 and 8.5.1, and Proposition 8.5.4;
+- the classical coherent configuration theory of §2.5 and the random-hypergraph and skeleton
+  results of §2.6 (Propositions 2.6.3 and 2.6.6, Lemma 2.6.8);
 - Bochert's theorem (Theorem 2.2.3), which is cited by the paper.
 
 The statements are faithful to the paper except for the repairs listed under Formalization Notes.
-Two conventions apply throughout:
+Two conventions apply:
 
-- Inequalities between ratios are stated over `ℕ` with denominators cleared; for example,
-  `x ≤ (2/3) y` is written `3 x ≤ 2 y`.
+- For the `ℕ`-valued bounds (§2.4, §5.2 binomial inequalities and Lemma 5.2.1, §8), inequalities
+  between ratios are stated over `ℕ` with denominators cleared; for example, `x ≤ (2/3) y` is
+  written `3 x ≤ 2 y`. Proposition 2.6.7 (`prop_proportion`) and Corollary 5.2.2
+  (`cor_effect_on_tuples2`) are stated over `ℝ`.
 - The *symmetry defect* (Definition 2.4.7) is the least `|T|` such that `Ω \ T` is weakly
   symmetrical. Lower bounds on it are stated as bounds on `|T|` for every such `T`
   (`IsDefectSet`).
@@ -70,7 +73,7 @@ Two conventions apply throughout:
 | Definition 2.4.5 (symmetrical sets) | `Papers.arxiv_1512_03547.StronglySymmetrical`, `Papers.arxiv_1512_03547.WeaklySymmetrical` |
 | Observation 2.4.6 (`obs:weak-alt`) | `Papers.arxiv_1512_03547.stronglySymmetrical_iff`, `Papers.arxiv_1512_03547.weaklySymmetrical_iff` |
 | Definition 2.4.7 (symmetry defect) | `Papers.arxiv_1512_03547.IsDefectSet` |
-| Definition 2.4.8 (automorphisms of structures) | `Papers.arxiv_1512_03547.relAut`, `Papers.arxiv_1512_03547.digraphAut`, `Papers.arxiv_1512_03547.hypAut` |
+| §2.3 / Definition 2.4.8 (`def:rel-defect`), Definition 2.4.11, §2.6 (automorphisms of structures) | `Papers.arxiv_1512_03547.relAut`, `Papers.arxiv_1512_03547.digraphAut`, `Papers.arxiv_1512_03547.hypAut` |
 | Proposition 2.4.10 (`prop:alt-sym`) | `Papers.arxiv_1512_03547.prop_alt_sym` |
 | Proposition 2.4.12 (`prop:digraph-indep`) | `Papers.arxiv_1512_03547.prop_digraph_indep` |
 | Corollary 2.4.13 (`cor:reg-defect`), repaired | `Papers.arxiv_1512_03547.cor_reg_defect` |
@@ -80,11 +83,13 @@ Two conventions apply throughout:
 | Lemma 5.2.1(a) (`lem:effect-on-tuples`), repaired | `Papers.arxiv_1512_03547.lem_effect_on_tuples_a`, `Papers.arxiv_1512_03547.lem_effect_on_tuples_a_unique` |
 | Lemma 5.2.1(a), counterexample without `t ≤ m/2` | `Papers.arxiv_1512_03547.lem_effect_on_tuples_a_counterexample` |
 | Lemma 5.2.1(b) | `Papers.arxiv_1512_03547.lem_effect_on_tuples_b` |
+| Corollary 5.2.2 (`cor:effect-on-tuples2`), repaired | `Papers.arxiv_1512_03547.cor_effect_on_tuples2` |
 | Proposition 5.2.3 (`prop:binom-ineq`) | `Papers.arxiv_1512_03547.prop_binom_ineq` |
 | Claim 5.2.4 (`claim:binom`) | `Papers.arxiv_1512_03547.claim_binom` |
 | Corollary 5.2.5 (`cor:binom-ineq`) | `Papers.arxiv_1512_03547.cor_binom_ineq` |
 | Lemma 8.1.1 (`lem:topfactor`) | `Papers.arxiv_1512_03547.lem_topfactor` |
 | Proposition 8.3.6 (`prop:affected-orbit`) | `Papers.arxiv_1512_03547.prop_affected_orbit` |
+| Corollary 8.3.7 (`cor:affected`, Affected Orbit Lemma) | `Papers.arxiv_1512_03547.cor_affected` |
 | Observation 8.4.1 (`obs:unique`) | `Papers.arxiv_1512_03547.obs_unique` |
 
 Non-vacuity witnesses for the theorems with custom predicates are in
@@ -107,9 +112,10 @@ Non-vacuity witnesses for the theorems with custom predicates are in
    its irreflexive complement, because `Alt(A) ≤ Aut(X)`. This fails for `|A| = 3`: there
    `Alt(A)` is cyclic of order 3, is not transitive on ordered pairs, and preserves a directed
    triangle. For `|A| ≥ 4` the argument is correct (`edge_transfer`). For `n ≥ 6` the case
-   `|A| = 3` is harmless, since `3 ≤ n/2`. We therefore prove the corollary for `n ≥ 6`
-   (`cor_reg_defect`). The case `n = 4` is not formalized. The paper applies the corollary in
-   Section 10.2 (item 2b2).
+   `|A| = 3` is harmless, since `3 ≤ n/2`, and for `n = 4` the case `|A| = 3` forces the unique
+   vertex outside `A` to have out-degree `0` or `3`, contradicting nontriviality. We therefore
+   prove the corollary for the sharp threshold `n ≥ 4` with `n ≠ 5` (`cor_reg_defect`). The paper
+   applies the corollary in Section 10.2 (item 2b2).
 
 2. **Proposition 2.4.10 (`prop:alt-sym`): gap in the proof; the statement is correct.** To show
    that the transposition `τ = (x y)` preserves a relation, the proof takes a tuple
@@ -135,14 +141,15 @@ Non-vacuity witnesses for the theorems with custom predicates are in
    class (`lem_effect_on_tuples_a_unique`).
 
    Instead of the paper's induction on `k`, the proof merges all color classes except one, using
-   `∏ C(m_l, t_l) ≤ C(∑ m_l, ∑ t_l)`, and then applies Proposition 5.2.3 once.
+   `∏ C(m_l, t_l) ≤ C(∑ m_l, ∑ t_l)`, and then applies Proposition 5.2.3 once. Corollary 5.2.2
+   (`cor_effect_on_tuples2`) inherits the same `2 * t ≤ #Γ` hypothesis.
 
-4. **Formulation of Lemma 5.2.1.** The lemma is formalized at the level of color-class sizes. The
-   class of the color vector `(t_l)_l` has `∏ C(|Δ_l|, t_l)` elements, and the classes
-   `(Δ_i choose t)` are exactly those whose vector has a single nonzero entry.
+4. **Explicit boundary guards.** In Observation 2.4.6 (`obs:weak-alt`), `stronglySymmetrical_iff`
+   makes the `|Ψ| ≥ 2` requirement from Definition 2.4.5 explicit. In Proposition 2.6.7
+   (`prop:proportion`), `prop_proportion` includes `[Nonempty V]` to guard the division by `|V|`.
 
-5. **Generality.** Proposition 8.3.6 is stated for an arbitrary group action of `G` on `Ω`, not
-   only for subgroups `G ≤ Sym(Ω)`. Lemma 8.1.1 describes the subdirect product
+5. **Generality.** Proposition 8.3.6 and Corollary 8.3.7 are stated for an arbitrary group action
+   of `G` on `Ω`, not only for subgroups `G ≤ Sym(Ω)`. Lemma 8.1.1 describes the subdirect product
    `G ≤ K₁ × ⋯ × K_m` by surjections `G → K_i` with trivial common kernel. Proposition 2.6.4
    holds for arbitrary hypergraphs `H ⊆ 2^V`, as stated.
 

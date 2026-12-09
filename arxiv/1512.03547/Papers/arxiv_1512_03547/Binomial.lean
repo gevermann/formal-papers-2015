@@ -11,7 +11,10 @@ module
 -/
 
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -19,25 +22,29 @@ import Mathlib.Tactic.Ring
 /-!
 # Section 5: Colored Partitions and a Binomial Inequality
 
-Lemma `lem:effect-on-tuples`, Claim `claim:binom`, Proposition `prop:binom-ineq` and Corollary
-`cor:binom-ineq` (`main.tex:2800–2919`) of Babai, *Graph Isomorphism in Quasipolynomial Time*.
+Lemma `lem:effect-on-tuples`, Corollary `cor:effect-on-tuples2`, Claim `claim:binom`, Proposition
+`prop:binom-ineq` and Corollary `cor:binom-ineq` (`main.tex:2800–2919`) of Babai,
+*Graph Isomorphism in Quasipolynomial Time*.
 
-All inequalities are stated over `ℕ` with denominators cleared: `x ≤ (2/3) y` is `3 x ≤ 2 y`.
+The binomial inequalities are stated over `ℕ` with denominators cleared: `x ≤ (2/3) y` is
+`3 x ≤ 2 y`, while Corollary `cor:effect-on-tuples2` is stated over `ℝ` for a real parameter
+`α < 1`.
 
-Lemma `lem:effect-on-tuples` concerns the coloring of `Φ = (Γ choose t)`, `|Γ| = m`, induced by a
-partition `Γ = Δ₁ ⊔ ⋯ ⊔ Δ_k`: the color of `T` is the vector `(|T ∩ Δ_i|)_i`. The color class of
-the vector `(t_i)` has `∏ (|Δ_i| choose t_i)` elements, and the classes `(Δ_i choose t)` are those
-whose vector has a single nonzero entry. We formalize the lemma at the level of these class
-sizes. Part (a) needs the hypothesis `t ≤ m / 2`, which the source omits
-(`lem_effect_on_tuples_a_counterexample`); it is the standing hypothesis of
-`prop:binom-ineq`, through which the source proves (a).
+Lemma `lem:effect-on-tuples` concerns the canonical coloring of `Φ = Γ.powersetCard t` induced by
+a partition `Γ = Δ₁ ⊔ ⋯ ⊔ Δ_k`: the color of `T ∈ Φ` is the vector `tupleColor Δ T = (|T ∩ Δ_i|)`.
+Part (a) needs the hypothesis `2 * t ≤ #Γ`, which the source omits
+(`lem_effect_on_tuples_a_counterexample`); it is the standing hypothesis of `prop:binom-ineq`,
+through which the source proves (a).
 
 ## Main declarations
 
 - `claim_binom`: `C(n, k)² ≤ 4 C(n, k - 1) C(n, k + 1)` for `1 ≤ k ≤ n - 1`.
 - `prop_binom_ineq`: `C(m₁, t₁) C(m₂, t₂) ≤ (2/3) C(m, t)` for `t_i ≥ 1`, `t ≤ m / 2`.
 - `cor_binom_ineq`: `C(m, t)^r ≤ (2/3)^(r-1) C(m r, t r)` for `r, t ≥ 1`, `m ≥ 2 t`.
+- `tupleColor`, `tupleColorClass`: canonical coloring of `Γ.powersetCard t` by a partition `Δ`.
 - `lem_effect_on_tuples_a`, `lem_effect_on_tuples_a_unique`, `lem_effect_on_tuples_b`.
+- `cor_effect_on_tuples2`: an `α`-coloring of `Γ` induces a `max (2/3) α`-coloring of
+  `Γ.powersetCard t`.
 -/
 
 public section
@@ -178,11 +185,9 @@ theorem prod_choose_le_choose_sum {ι : Type*} (s : Finset ι) (m t : ι → ℕ
     rw [prod_insert ha, sum_insert ha, sum_insert ha]
     exact (Nat.mul_le_mul_left _ ih).trans (choose_mul_choose_le _ _ _ _)
 
-/-- **Lemma `lem:effect-on-tuples` (a) (with `t ≤ m / 2`).** Let `Γ = Δ₁ ⊔ ⋯ ⊔ Δ_k` with
-`|Δ_l| = m l`, and let `(t l)_l` be a color of `(Γ choose t)`, `t = ∑ t l ≤ |Γ| / 2`, with at
-least two nonzero entries (i.e. the class is not one of the sets `(Δ_i choose t)`). Then the
-class has at most `(2/3) |Φ|` elements. -/
-theorem lem_effect_on_tuples_a {k : ℕ} (m t : Fin k → ℕ) (ht : 2 * ∑ l, t l ≤ ∑ l, m l)
+/-- Numeric form of Lemma `lem:effect-on-tuples` (a): a product of binomial coefficients with at
+least two nonzero `t l` is at most `(2/3) C(∑ m l, ∑ t l)` when `2 * ∑ t l ≤ ∑ m l`. -/
+theorem lem_effect_on_tuples_a_card {k : ℕ} (m t : Fin k → ℕ) (ht : 2 * ∑ l, t l ≤ ∑ l, m l)
     {i j : Fin k} (hij : i ≠ j) (hi : 1 ≤ t i) (hj : 1 ≤ t j) :
     3 * ∏ l, (m l).choose (t l) ≤ 2 * (∑ l, m l).choose (∑ l, t l) := by
   have hj' : j ∈ univ.erase i := mem_erase.mpr ⟨hij.symm, mem_univ j⟩
@@ -197,9 +202,9 @@ theorem lem_effect_on_tuples_a {k : ℕ} (m t : Fin k → ℕ) (ht : 2 * ∑ l, 
         Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (prod_choose_le_choose_sum _ _ _))
     _ ≤ _ := prop_binom_ineq ht hi hT
 
-/-- **Lemma `lem:effect-on-tuples` (a), the exceptional class is unique.** For `t ≥ 1`, at most
-one of the sets `(Δ_i choose t)` has more than `(2/3) |Φ|` elements. -/
-theorem lem_effect_on_tuples_a_unique {k : ℕ} (m : Fin k → ℕ) {t : ℕ} (ht : 1 ≤ t)
+/-- Numeric uniqueness form of Lemma `lem:effect-on-tuples` (a): for `t ≥ 1`, at most one
+`C(m i, t)` exceeds `(2/3) C(∑ m l, t)`. -/
+theorem lem_effect_on_tuples_a_unique_card {k : ℕ} (m : Fin k → ℕ) {t : ℕ} (ht : 1 ≤ t)
     {i j : Fin k} (hij : i ≠ j) :
     3 * (m i).choose t ≤ 2 * (∑ l, m l).choose t ∨
       3 * (m j).choose t ≤ 2 * (∑ l, m l).choose t := by
@@ -214,13 +219,12 @@ theorem lem_effect_on_tuples_a_unique {k : ℕ} (m : Fin k → ℕ) {t : ℕ} (h
       intro p hp; simp only [mem_insert, mem_singleton] at hp
       rcases hp with rfl | rfl <;> simp
     refine le_trans (le_of_eq ?_) (sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ Nat.zero_le _)
-    rw [sum_insert (by simp; omega), sum_singleton]
+    rw [sum_insert (by simp only [mem_singleton, Prod.mk.injEq]; omega), sum_singleton]
     simp [Nat.choose_zero_right]
   omega
 
-/-- **Lemma `lem:effect-on-tuples` (b).** `|(Δ choose t)| / |(Γ choose t)| ≤ (|Δ| / |Γ|)^t`,
-i.e. `C(d, t) m^t ≤ d^t C(m, t)` for `d ≤ m`. -/
-theorem lem_effect_on_tuples_b {d m : ℕ} (hdm : d ≤ m) (t : ℕ) :
+/-- Numeric form of Lemma `lem:effect-on-tuples` (b): `C(d, t) m^t ≤ d^t C(m, t)` for `d ≤ m`. -/
+theorem lem_effect_on_tuples_b_card {d m : ℕ} (hdm : d ≤ m) (t : ℕ) :
     d.choose t * m ^ t ≤ d ^ t * m.choose t := by
   have key : d.descFactorial t * m ^ t ≤ d ^ t * m.descFactorial t := by
     induction t with
@@ -245,14 +249,267 @@ theorem lem_effect_on_tuples_b {d m : ℕ} (hdm : d ≤ m) (t : ℕ) :
     _ ≤ d ^ t * (t.factorial * m.choose t) := key
     _ = t.factorial * (d ^ t * m.choose t) := by ring
 
-/-- **Lemma `lem:effect-on-tuples` (a) fails without `t ≤ m / 2`.** Take `|Δ₁| = 3`,
-`|Δ₂| = 1` and `t = 3`: the class `(2, 1)` has `3` of the `4` elements of `(Γ choose 3)`, and
-`3 > (2/3) · 4`, although it is not one of the sets `(Δ_i choose 3)`. -/
+section InducedColoring
+
+variable {α : Type*} [DecidableEq α] {k : ℕ}
+
+/-- The canonical coloring of `t`-subsets of `Γ` induced by a partition `Δ : Fin k → Finset α`:
+the color of `T` is the vector `i ↦ #(T ∩ Δ i)`. -/
+def tupleColor (Δ : Fin k → Finset α) (T : Finset α) : Fin k → ℕ :=
+  fun i ↦ #(T ∩ Δ i)
+
+/-- The color class of color vector `c` in `Γ.powersetCard t` under `tupleColor Δ`. -/
+def tupleColorClass (Γ : Finset α) (t : ℕ) (Δ : Fin k → Finset α) (c : Fin k → ℕ) :
+    Finset (Finset α) :=
+  (Γ.powersetCard t).filter (fun T ↦ tupleColor Δ T = c)
+
+private lemma biUnion_inter_eq {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hcover : univ.biUnion Δ = Γ) {T : Finset α} (hT : T ⊆ Γ) :
+    univ.biUnion (fun i ↦ T ∩ Δ i) = T := by
+  ext x
+  simp only [mem_biUnion, mem_univ, true_and, mem_inter]
+  constructor
+  · rintro ⟨_, hx, _⟩; exact hx
+  · intro hx
+    have hxΓ : x ∈ univ.biUnion Δ := hcover ▸ hT hx
+    rcases mem_biUnion.mp hxΓ with ⟨i, -, hxi⟩
+    exact ⟨i, hx, hxi⟩
+
+private lemma card_eq_sum_inter {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ)
+    {T : Finset α} (hT : T ⊆ Γ) :
+    ∑ i, #(T ∩ Δ i) = #T := by
+  rw [← card_biUnion, biUnion_inter_eq hcover hT]
+  intro i _ j _ hij
+  exact (hdisj hij).mono inter_subset_right inter_subset_right
+
+private lemma card_partition_sum {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ) :
+    ∑ i, #(Δ i) = #Γ := by
+  rw [← hcover, card_biUnion]
+  intro i _ j _ hij
+  exact hdisj hij
+
+/-- The cardinality of the color class of `c` in `Γ.powersetCard t` is `∏ i, (#(Δ i)).choose (c i)`
+when `∑ i, c i = t`, and `0` otherwise. -/
+theorem card_tupleColorClass {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ)
+    (t : ℕ) (c : Fin k → ℕ) (hsum : ∑ i, c i = t) :
+    #(tupleColorClass Γ t Δ c) = ∏ i, (#(Δ i)).choose (c i) := by
+  rw [show ∏ i, (#(Δ i)).choose (c i) = #(Fintype.piFinset fun i ↦ (Δ i).powersetCard (c i)) by
+    simp [Fintype.card_piFinset, card_powersetCard]]
+  refine card_bij (fun T _ i ↦ T ∩ Δ i) ?_ ?_ ?_
+  · intro T hT
+    simp only [tupleColorClass, mem_filter, mem_powersetCard] at hT
+    rcases hT with ⟨⟨-, -⟩, hcol⟩
+    rw [Fintype.mem_piFinset]
+    intro i
+    rw [mem_powersetCard]
+    exact ⟨inter_subset_right, congrFun hcol i⟩
+  · intro T₁ hT₁ T₂ hT₂ heq
+    simp only [tupleColorClass, mem_filter, mem_powersetCard] at hT₁ hT₂
+    rcases hT₁ with ⟨⟨hT₁Γ, -⟩, -⟩
+    rcases hT₂ with ⟨⟨hT₂Γ, -⟩, -⟩
+    rw [← biUnion_inter_eq hcover hT₁Γ, ← biUnion_inter_eq hcover hT₂Γ]
+    exact congrArg (univ.biUnion) heq
+  · intro f hf
+    rw [Fintype.mem_piFinset] at hf
+    refine ⟨univ.biUnion f, ?_, ?_⟩
+    · simp only [tupleColorClass, mem_filter, mem_powersetCard]
+      have hsub : ∀ i, f i ⊆ Δ i := fun i ↦ (mem_powersetCard.mp (hf i)).left
+      have hcard : ∀ i, #(f i) = c i := fun i ↦ (mem_powersetCard.mp (hf i)).right
+      have hfdisj : Set.Pairwise (↑(univ : Finset (Fin k))) (fun i j ↦ Disjoint (f i) (f j)) :=
+        fun i _ j _ hij ↦ (hdisj hij).mono (hsub i) (hsub j)
+      refine ⟨⟨?_, ?_⟩, ?_⟩
+      · rw [← hcover]
+        exact biUnion_subset.mpr fun i _ ↦ (hsub i).trans (subset_biUnion_of_mem Δ (mem_univ i))
+      · rw [card_biUnion hfdisj, ← hsum]
+        exact sum_congr rfl (fun i _ ↦ hcard i)
+      · ext i
+        change #(univ.biUnion f ∩ Δ i) = c i
+        have hinter : univ.biUnion f ∩ Δ i = f i := by
+          ext x
+          simp only [mem_inter, mem_biUnion, mem_univ, true_and]
+          constructor
+          · rintro ⟨⟨j, hxj⟩, hxi⟩
+            by_cases hij : j = i
+            · rwa [hij] at hxj
+            · exact absurd (Disjoint.le_bot (hdisj hij) (mem_inter.mpr ⟨hsub j hxj, hxi⟩))
+                (notMem_empty x)
+          · intro hxi
+            exact ⟨⟨i, hxi⟩, hsub i hxi⟩
+        rw [hinter, hcard i]
+    · ext i x
+      have hsub : ∀ j, f j ⊆ Δ j := fun j ↦ (mem_powersetCard.mp (hf j)).left
+      simp only [mem_inter, mem_biUnion, mem_univ, true_and]
+      constructor
+      · rintro ⟨⟨j, hxj⟩, hxi⟩
+        by_cases hij : j = i
+        · rwa [hij] at hxj
+        · exact absurd (Disjoint.le_bot (hdisj hij) (mem_inter.mpr ⟨hsub j hxj, hxi⟩))
+            (notMem_empty x)
+      · intro hxi
+        exact ⟨⟨i, hxi⟩, hsub i hxi⟩
+
+private lemma tupleColorClass_eq_empty_of_sum_ne {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ)
+    {t : ℕ} {c : Fin k → ℕ} (hne : ∑ i, c i ≠ t) :
+    tupleColorClass Γ t Δ c = ∅ := by
+  rw [eq_empty_iff_forall_notMem]
+  intro T hT
+  simp only [tupleColorClass, mem_filter, mem_powersetCard] at hT
+  rcases hT with ⟨⟨hTΓ, hTt⟩, hcol⟩
+  have hsum : ∑ i, c i = #T := by
+    rw [← card_eq_sum_inter hdisj hcover hTΓ]
+    exact sum_congr rfl (fun i _ ↦ (congrFun hcol i).symm)
+  exact hne (hsum.trans hTt)
+
+/-- The color class of the singleton-support vector `Pi.single i t` is `(Δ i).powersetCard t`. -/
+theorem tupleColorClass_single {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ)
+    (t : ℕ) (i : Fin k) :
+    tupleColorClass Γ t Δ (Pi.single i t) = (Δ i).powersetCard t := by
+  ext T
+  simp only [tupleColorClass, mem_filter, mem_powersetCard]
+  constructor
+  · rintro ⟨⟨-, hTt⟩, hcol⟩
+    have hi : #(T ∩ Δ i) = t := by simpa [tupleColor] using congrFun hcol i
+    have hsub : T ⊆ Δ i := by
+      have heq : T ∩ Δ i = T := eq_of_subset_of_card_le inter_subset_left (by omega)
+      rw [← heq]
+      exact inter_subset_right
+    exact ⟨hsub, hTt⟩
+  · rintro ⟨hsub, hTt⟩
+    have hΓ : T ⊆ Γ := hsub.trans (hcover ▸ subset_biUnion_of_mem Δ (mem_univ i))
+    refine ⟨⟨hΓ, hTt⟩, ?_⟩
+    ext j
+    change #(T ∩ Δ j) = (Pi.single i t : Fin k → ℕ) j
+    by_cases hji : j = i
+    · subst hji
+      simp [inter_eq_left.mpr hsub, hTt]
+    · have hdj : Disjoint T (Δ j) := (hdisj (Ne.symm hji)).mono_left hsub
+      simp [Pi.single_eq_of_ne hji, disjoint_iff_inter_eq_empty.mp hdj]
+
+/-- **Lemma `lem:effect-on-tuples` (a) (with `1 ≤ t` and `2 * t ≤ #Γ`).** Let `Γ` be partitioned
+into color classes `Δ : Fin k → Finset α`. Every color class of `Γ.powersetCard t` other than the
+`k` sets `(Δ i).powersetCard t` has size at most `(2/3) * #(Γ.powersetCard t)`. -/
+theorem lem_effect_on_tuples_a {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ)
+    {t : ℕ} (ht1 : 1 ≤ t) (ht2 : 2 * t ≤ #Γ) (c : Fin k → ℕ)
+    (hnot : ∀ i, tupleColorClass Γ t Δ c ≠ (Δ i).powersetCard t) :
+    3 * #(tupleColorClass Γ t Δ c) ≤ 2 * #(Γ.powersetCard t) := by
+  by_cases hsum : ∑ l, c l = t
+  · rw [card_tupleColorClass hdisj hcover t c hsum, card_powersetCard,
+      ← card_partition_sum hdisj hcover, ← hsum]
+    have hpos : ∃ i, 1 ≤ c i := by
+      by_contra h
+      push Not at h
+      have hzero : ∑ l, c l = 0 := sum_eq_zero (fun l _ ↦ Nat.lt_one_iff.mp (h l))
+      omega
+    rcases hpos with ⟨i, hi⟩
+    have hex : ∃ j, i ≠ j ∧ 1 ≤ c j := by
+      by_contra h
+      push Not at h
+      have hceq : c = Pi.single i t := by
+        ext j
+        by_cases hji : j = i
+        · subst hji
+          rw [Pi.single_eq_same, ← hsum, ← add_sum_erase _ _ (mem_univ j)]
+          have hrest : ∑ l ∈ univ.erase j, c l = 0 := sum_eq_zero fun l hl ↦
+            Nat.lt_one_iff.mp (h l (mem_erase.mp hl).left.symm)
+          omega
+        · rw [Pi.single_eq_of_ne hji]
+          exact Nat.lt_one_iff.mp (h j (Ne.symm hji))
+      exact hnot i (hceq ▸ tupleColorClass_single hdisj hcover t i)
+    rcases hex with ⟨j, hij, hj⟩
+    rw [← card_partition_sum hdisj hcover, ← hsum] at ht2
+    exact lem_effect_on_tuples_a_card (fun l ↦ #(Δ l)) c ht2 hij hi hj
+  · rw [tupleColorClass_eq_empty_of_sum_ne hdisj hcover hsum]
+    simp
+
+/-- **Lemma `lem:effect-on-tuples` (a), uniqueness of the exceptional class.** For `t ≥ 1`, at most
+one of the `k` sets `(Δ i).powersetCard t` has more than `(2/3) * #(Γ.powersetCard t)` elements. -/
+theorem lem_effect_on_tuples_a_unique {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ)
+    {t : ℕ} (ht : 1 ≤ t) {i j : Fin k} (hij : i ≠ j) :
+    3 * #((Δ i).powersetCard t) ≤ 2 * #(Γ.powersetCard t) ∨
+      3 * #((Δ j).powersetCard t) ≤ 2 * #(Γ.powersetCard t) := by
+  rw [card_powersetCard, card_powersetCard, card_powersetCard, ← card_partition_sum hdisj hcover]
+  exact lem_effect_on_tuples_a_unique_card (fun l ↦ #(Δ l)) ht hij
+
+/-- **Lemma `lem:effect-on-tuples` (b).** `#((Δ i).powersetCard t) / #(Γ.powersetCard t) ≤
+(#(Δ i) / #Γ)^t`, stated with denominators cleared. -/
+theorem lem_effect_on_tuples_b {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hcover : univ.biUnion Δ = Γ) (t : ℕ) (i : Fin k) :
+    #((Δ i).powersetCard t) * (#Γ) ^ t ≤ (#(Δ i)) ^ t * #(Γ.powersetCard t) := by
+  rw [card_powersetCard, card_powersetCard]
+  have hsub : Δ i ⊆ Γ := hcover ▸ subset_biUnion_of_mem Δ (mem_univ i)
+  exact lem_effect_on_tuples_b_card (card_le_card hsub) t
+
+/-- **Corollary `cor:effect-on-tuples2` (with `2 * t ≤ #Γ`).** Let `α < 1` and `t ≥ 2` with
+`2 * t ≤ #Γ`. Then any `α`-coloring of `Γ` (every color class has size `≤ α * #Γ`) induces a
+`max (2/3) α`-coloring of `Γ.powersetCard t`. -/
+theorem cor_effect_on_tuples2 {Γ : Finset α} {Δ : Fin k → Finset α}
+    (hdisj : Pairwise (fun i j ↦ Disjoint (Δ i) (Δ j))) (hcover : univ.biUnion Δ = Γ)
+    {t : ℕ} (ht : 2 ≤ t) (ht2 : 2 * t ≤ #Γ) {α_r : ℝ} (hα : α_r < 1)
+    (hcol : ∀ i, (#(Δ i) : ℝ) ≤ α_r * (#Γ : ℝ)) (c : Fin k → ℕ) :
+    (#(tupleColorClass Γ t Δ c) : ℝ) ≤ max (2 / 3 : ℝ) α_r * (#(Γ.powersetCard t) : ℝ) := by
+  by_cases hex : ∃ i, tupleColorClass Γ t Δ c = (Δ i).powersetCard t
+  · rcases hex with ⟨i, hci⟩
+    rw [hci]
+    have hΓpos : (0 : ℝ) < (#Γ : ℝ) := by exact_mod_cast (show 0 < #Γ by omega)
+    have hα0 : 0 ≤ α_r := by
+      have hnonneg : (0 : ℝ) ≤ α_r * (#Γ : ℝ) := le_trans (Nat.cast_nonneg _) (hcol i)
+      exact nonneg_of_mul_nonneg_left hnonneg hΓpos
+    have hb : (#((Δ i).powersetCard t) : ℝ) * (#Γ : ℝ) ^ t ≤
+        (#(Δ i) : ℝ) ^ t * (#(Γ.powersetCard t) : ℝ) := by
+      exact_mod_cast lem_effect_on_tuples_b hcover t i
+    have hpow : (#(Δ i) : ℝ) ^ t ≤ (α_r * (#Γ : ℝ)) ^ t :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) (hcol i) t
+    have hαpow : α_r ^ t ≤ α_r := by
+      have hle : α_r ^ t ≤ α_r ^ 1 := pow_le_pow_of_le_one hα0 hα.le (by omega)
+      simpa using hle
+    have hmul : (#((Δ i).powersetCard t) : ℝ) * (#Γ : ℝ) ^ t ≤
+        (α_r * (#(Γ.powersetCard t) : ℝ)) * (#Γ : ℝ) ^ t := by
+      calc (#((Δ i).powersetCard t) : ℝ) * (#Γ : ℝ) ^ t
+          ≤ (#(Δ i) : ℝ) ^ t * (#(Γ.powersetCard t) : ℝ) := hb
+        _ ≤ (α_r * (#Γ : ℝ)) ^ t * (#(Γ.powersetCard t) : ℝ) :=
+            mul_le_mul_of_nonneg_right hpow (Nat.cast_nonneg _)
+        _ = α_r ^ t * (#(Γ.powersetCard t) : ℝ) * (#Γ : ℝ) ^ t := by rw [mul_pow]; ring
+        _ ≤ α_r * (#(Γ.powersetCard t) : ℝ) * (#Γ : ℝ) ^ t := by
+            gcongr
+    have hle_α : (#((Δ i).powersetCard t) : ℝ) ≤ α_r * (#(Γ.powersetCard t) : ℝ) :=
+      le_of_mul_le_mul_right hmul (pow_pos hΓpos t)
+    exact hle_α.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (Nat.cast_nonneg _))
+  · push Not at hex
+    have ha : 3 * (#(tupleColorClass Γ t Δ c) : ℝ) ≤ 2 * (#(Γ.powersetCard t) : ℝ) := by
+      exact_mod_cast lem_effect_on_tuples_a hdisj hcover (by omega) ht2 c hex
+    have hle : (#(tupleColorClass Γ t Δ c) : ℝ) ≤ (2 / 3 : ℝ) * (#(Γ.powersetCard t) : ℝ) := by
+      linarith
+    exact hle.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg _))
+
+end InducedColoring
+
+/-- Counterexample partition of `Fin 4` into `{0, 1, 2}` and `{3}` showing that Lemma
+`lem:effect-on-tuples` (a) fails without `2 * t ≤ #Γ`. -/
+def cexTuplePartition : Fin 2 → Finset (Fin 4) := ![{0, 1, 2}, {3}]
+
+/-- Counterexample color vector `(2, 1)` on `cexTuplePartition` for `t = 3`. -/
+def cexTupleColor : Fin 2 → ℕ := ![2, 1]
+
+/-- **Lemma `lem:effect-on-tuples` (a) fails without `2 * t ≤ #Γ`.** Take `Γ = Fin 4`,
+`Δ₀ = {0, 1, 2}`, `Δ₁ = {3}`, and `t = 3`: the color class `(2, 1)` has `3` of the `4` elements
+of `(Γ choose 3)`, and `3 > (2/3) · 4`, although it is not one of the sets `(Δ_i choose 3)`. -/
 theorem lem_effect_on_tuples_a_counterexample :
-    let m : Fin 2 → ℕ := ![3, 1]
-    let t : Fin 2 → ℕ := ![2, 1]
-    (0 : Fin 2) ≠ 1 ∧ 1 ≤ t 0 ∧ 1 ≤ t 1 ∧
-      ¬3 * ∏ l, (m l).choose (t l) ≤ 2 * (∑ l, m l).choose (∑ l, t l) := by
+    Pairwise (fun i j ↦ Disjoint (cexTuplePartition i) (cexTuplePartition j)) ∧
+      univ.biUnion cexTuplePartition = (univ : Finset (Fin 4)) ∧
+      (∀ i, tupleColorClass (univ : Finset (Fin 4)) 3 cexTuplePartition cexTupleColor ≠
+        (cexTuplePartition i).powersetCard 3) ∧
+      ¬3 * #(tupleColorClass (univ : Finset (Fin 4)) 3 cexTuplePartition cexTupleColor) ≤
+        2 * #((univ : Finset (Fin 4)).powersetCard 3) := by
+  refine ⟨?_, by decide, by decide, by decide⟩
+  intro i j hij
+  revert i j hij
   decide
 
 end Papers.arxiv_1512_03547

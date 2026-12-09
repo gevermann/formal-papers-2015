@@ -110,11 +110,13 @@ theorem strongTwins_iff {x y : Ω} : StrongTwins G x y ↔ x ≠ y ∧ swap x y 
 theorem weakTwins_iff {x y : Ω} :
     WeakTwins G x y ↔ x ≠ y ∧ (swap x y ∈ G ∨ ∃ z, z ≠ x ∧ z ≠ y ∧ cyc3 x y z ∈ G) := Iff.rfl
 
-theorem StrongTwins.weakTwins {x y : Ω} (h : StrongTwins G x y) : WeakTwins G x y :=
-  ⟨h.1, Or.inl h.2⟩
+theorem StrongTwins.weakTwins {x y : Ω} (h : StrongTwins G x y) : WeakTwins G x y := by
+  obtain ⟨hxy, hs⟩ := h
+  exact ⟨hxy, Or.inl hs⟩
 
-theorem StrongTwins.symm {x y : Ω} (h : StrongTwins G x y) : StrongTwins G y x :=
-  ⟨h.1.symm, by rw [swap_comm]; exact h.2⟩
+theorem StrongTwins.symm {x y : Ω} (h : StrongTwins G x y) : StrongTwins G y x := by
+  obtain ⟨hxy, hs⟩ := h
+  exact ⟨hxy.symm, by rwa [swap_comm]⟩
 
 section memLemmas
 
@@ -171,9 +173,11 @@ theorem strongTwins_equivalence : Equivalence (fun x y : Ω ↦ x = y ∨ Strong
     · exact Or.inr hxy
     · by_cases hxz : x = z
       · exact Or.inl hxz
+      obtain ⟨hxy_ne, hxy_mem⟩ := hxy
+      obtain ⟨-, hyz_mem⟩ := hyz
       refine Or.inr ⟨hxz, ?_⟩
-      have := G.mul_mem (G.mul_mem hyz.2 hxy.2) hyz.2
-      rwa [swap_mul_swap_mul_swap hxy.1 hxz, swap_comm] at this
+      have := G.mul_mem (G.mul_mem hyz_mem hxy_mem) hyz_mem
+      rwa [swap_mul_swap_mul_swap hxy_ne hxz, swap_comm] at this
 
 /-- **Observation after `def:twins`.** "Weak twin or equal" is an equivalence relation. -/
 theorem weakTwins_equivalence : Equivalence (fun x y : Ω ↦ x = y ∨ WeakTwins G x y) where
@@ -190,13 +194,15 @@ theorem weakTwins_equivalence : Equivalence (fun x y : Ω ↦ x = y ∨ WeakTwin
     · by_cases hxz : x = z
       · exact Or.inl hxz
       refine Or.inr ?_
+      have hxy_ne : x ≠ y := hxy.left
+      have hyz_ne : y ≠ z := hyz.left
       -- move `y` to `z` by an element of `G` fixing `x`, then conjugate the `(x, y)` witness
-      rcases hyz.exists_mem_apply (w := x) hxy.1 hxz with h | ⟨g, hg, hgy, hgx, -, -⟩
+      rcases hyz.exists_mem_apply (w := x) hxy_ne hxz with h | ⟨g, hg, hgy, hgx, -, -⟩
       · -- `(y z x) ∈ G`, i.e. `(x y z) ∈ G`, so `(x z y) = (x y z)⁻¹ ∈ G`
-        rw [cyc3_rotate hxy.1 hxz hyz.1] at h
-        have h2 := cyc3_mem_swap hxy.1 hxz hyz.1 h
-        rw [← cyc3_rotate hxy.1.symm hyz.1 hxz] at h2
-        exact weakTwins_of_cyc3_mem hxz hxy.1 hyz.1.symm h2
+        rw [cyc3_rotate hxy_ne hxz hyz_ne] at h
+        have h2 := cyc3_mem_swap hxy_ne hxz hyz_ne h
+        rw [← cyc3_rotate hxy_ne.symm hyz_ne hxz] at h2
+        exact weakTwins_of_cyc3_mem hxz hxy_ne hyz_ne.symm h2
       · obtain ⟨-, hs | ⟨u, hux, huy, hu⟩⟩ := hxy
         · refine ⟨hxz, Or.inl ?_⟩
           have := G.mul_mem (G.mul_mem hg hs) (G.inv_mem hg)
@@ -307,8 +313,10 @@ theorem cyc3_mem_of_weakTwins {a b d : Ω} (hab : a ≠ b) (had : a ≠ d) (hbd 
 /-- **Every 3-cycle on a weakly symmetrical set lies in `G`.** -/
 theorem WeaklySymmetrical.cyc3_mem {Ψ : Finset Ω} (h : WeaklySymmetrical G Ψ) {a b d : Ω}
     (ha : a ∈ Ψ) (hb : b ∈ Ψ) (hd : d ∈ Ψ) (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d) :
-    cyc3 a b d ∈ G :=
-  cyc3_mem_of_weakTwins hab had hbd (h.2 a ha b hb hab) (h.2 b hb d hd hbd) (h.2 a ha d hd had)
+    cyc3 a b d ∈ G := by
+  obtain ⟨-, hpair⟩ := h
+  exact cyc3_mem_of_weakTwins hab had hbd (hpair a ha b hb hab) (hpair b hb d hd hbd)
+    (hpair a ha d hd had)
 
 theorem ofSubtype_cyc3 {Ψ : Finset Ω} (a b c : Ψ) :
     Perm.ofSubtype (cyc3 a b c) = cyc3 (a : Ω) b c := by
@@ -327,7 +335,7 @@ theorem symOn_le_iff {Ψ : Finset Ω} :
       Subgroup.closure_le]
     rintro _ ⟨σ, ⟨x, y, hxy, rfl⟩, rfl⟩
     rw [ofSubtype_swap_eq]
-    exact h x x.2 y y.2 (fun e ↦ hxy (Subtype.ext e))
+    exact h x x.prop y y.prop (fun e ↦ hxy (Subtype.ext e))
 
 /-- `Alt(Ψ) ≤ G` iff all 3-cycles on points of `Ψ` lie in `G`. -/
 theorem altOn_le_iff {Ψ : Finset Ω} :
@@ -349,15 +357,16 @@ theorem altOn_le_iff {Ψ : Finset Ω} :
     rw [heq, ← cyc3_def, ofSubtype_cyc3]
     simp only [List.nodup_cons, List.mem_cons, not_or, List.not_mem_nil,
       not_false_eq_true, List.nodup_nil, and_true] at hnd
-    exact h _ a.2 _ (σ a).2 _ (σ (σ a)).2 (fun e ↦ hnd.1.1 (Subtype.ext e))
-      (fun e ↦ hnd.1.2 (Subtype.ext e)) (fun e ↦ hnd.2 (Subtype.ext e))
+    rcases hnd with ⟨⟨h1, h2⟩, h3⟩
+    exact h _ a.prop _ (σ a).prop _ (σ (σ a)).prop (fun e ↦ h1 (Subtype.ext e))
+      (fun e ↦ h2 (Subtype.ext e)) (fun e ↦ h3 (Subtype.ext e))
 
 /-- **Observation `obs:weak-alt`, strong part.** `Ψ` is strongly symmetrical iff `|Ψ| ≥ 2` and
 `Sym(Ψ) ≤ G`. -/
 theorem stronglySymmetrical_iff {Ψ : Finset Ω} :
     StronglySymmetrical G Ψ ↔ 2 ≤ #Ψ ∧ symOn Ψ ≤ G := by
   rw [symOn_le_iff]
-  exact and_congr_right fun _ ↦ ⟨fun h x hx y hy hxy ↦ (h x hx y hy hxy).2,
+  exact and_congr_right fun _ ↦ ⟨fun h x hx y hy hxy ↦ (h x hx y hy hxy).right,
     fun h x hx y hy hxy ↦ ⟨hxy, h x hx y hy hxy⟩⟩
 
 /-- A 3-cycle in `G` makes its support weakly symmetrical. -/
@@ -399,10 +408,11 @@ theorem weaklySymmetrical_iff {Ψ : Finset Ω} :
       (#Ψ = 2 ∧ ∃ Ψ', Ψ ⊂ Ψ' ∧ altOn Ψ' ≤ G) := by
   constructor
   · intro h
-    rcases (show 3 ≤ #Ψ ∨ #Ψ = 2 by have := h.1; omega) with h3 | h2
+    have ⟨hcard, hpair⟩ := h
+    rcases (show 3 ≤ #Ψ ∨ #Ψ = 2 by omega) with h3 | h2
     · exact Or.inl ⟨h3, (weaklySymmetrical_iff_altOn_le h3).mp h⟩
     obtain ⟨x, y, hxy, rfl⟩ := card_eq_two.mp h2
-    obtain ⟨-, hs | ⟨z, hzx, hzy, hz⟩⟩ := h.2 x (by simp) y (by simp) hxy
+    obtain ⟨-, hs | ⟨z, hzx, hzy, hz⟩⟩ := hpair x (by simp) y (by simp) hxy
     · refine Or.inr (Or.inl ⟨h2, symOn_le_iff.mpr ?_⟩)
       simp only [mem_insert, mem_singleton]
       rintro a (rfl | rfl) b (rfl | rfl) hab
@@ -414,14 +424,16 @@ theorem weaklySymmetrical_iff {Ψ : Finset Ω} :
       have h3 : 3 ≤ #({x, y, z} : Finset Ω) := by
         rw [card_insert_of_notMem (by simp [hxy, hzx.symm]), card_pair hzy.symm]
       refine Or.inr (Or.inr ⟨h2, {x, y, z}, ?_, (weaklySymmetrical_iff_altOn_le h3).mp hW⟩)
-      refine ssubset_iff_of_subset (by intro w; simp; tauto) |>.mpr ⟨z, by simp, ?_⟩
+      refine ssubset_iff_of_subset
+        (by intro w hw; simp only [mem_insert, mem_singleton] at hw ⊢; tauto)
+        |>.mpr ⟨z, by simp, ?_⟩
       simp [hzx, hzy]
   · rintro (⟨h3, h⟩ | ⟨h2, h⟩ | ⟨h2, Ψ', hss, h⟩)
     · exact (weaklySymmetrical_iff_altOn_le h3).mpr h
     · exact ⟨h2.ge, fun x hx y hy hxy ↦ ⟨hxy, Or.inl (symOn_le_iff.mp h x hx y hy hxy)⟩⟩
     · have h3 : 3 ≤ #Ψ' := by have := card_lt_card hss; omega
       have hW := (weaklySymmetrical_iff_altOn_le h3).mpr h
-      exact ⟨h2.ge, fun x hx y hy hxy ↦ hW.2 x (hss.1 hx) y (hss.1 hy) hxy⟩
+      exact ⟨h2.ge, fun x hx y hy hxy ↦ hW.right x (hss.subset hx) y (hss.subset hy) hxy⟩
 
 /-! ### Relational structures and Proposition `prop:alt-sym` -/
 
@@ -442,65 +454,69 @@ omit [DecidableEq Ω] in
 theorem mem_relAut {ι : Type*} {k : ℕ} {R : ι → Set (Fin k → Ω)} {σ : Perm Ω} :
     σ ∈ relAut R ↔ ∀ i (v : Fin k → Ω), σ ∘ v ∈ R i ↔ v ∈ R i := Iff.rfl
 
+/-- On a weakly symmetrical set `Ψ` of size at least `k + 2`, for any distinct `x, y ∈ Ψ` and any
+`k`-tuple `v`, some element of `G` acts on the entries of `v` as the transposition `(x y)` does. -/
+theorem WeaklySymmetrical.exists_mem_comp_eq_swap_comp {k : ℕ} {Ψ : Finset Ω}
+    (h : WeaklySymmetrical G Ψ) (hΨ : k + 2 ≤ #Ψ) {x y : Ω} (hx : x ∈ Ψ) (hy : y ∈ Ψ)
+    (hxy : x ≠ y) (v : Fin k → Ω) :
+    ∃ g ∈ G, g ∘ v = swap x y ∘ v := by
+  set S : Finset Ω := univ.image v
+  have hS : #S ≤ k := card_image_le.trans (by simp)
+  have hfree : 2 ≤ #(Ψ \ S) := by
+    have := le_card_sdiff S Ψ; omega
+  have hyS2 : ∀ {a b : Ω}, a ∉ S → b ∉ S → (swap a b) ∘ v = v := fun ha hb ↦ by
+    funext i
+    exact swap_apply_of_ne_of_ne (fun e ↦ ha (e ▸ mem_image_of_mem v (mem_univ i)))
+      (fun e ↦ hb (e ▸ mem_image_of_mem v (mem_univ i)))
+  have hpick : ∀ w : Ω, ∃ u ∈ Ψ \ S, u ≠ w := by
+    intro w
+    by_contra! hc
+    have : Ψ \ S ⊆ {w} := fun u hu ↦ mem_singleton.mpr (hc u hu)
+    have := card_le_card this
+    rw [card_singleton] at this
+    omega
+  by_cases hxS : x ∈ S <;> by_cases hyS : y ∈ S
+  · obtain ⟨u, hu, -⟩ := hpick x
+    obtain ⟨w, hw, hwu⟩ := hpick u
+    obtain ⟨huΨ, huS⟩ := mem_sdiff.mp hu
+    obtain ⟨hwΨ, hwS⟩ := mem_sdiff.mp hw
+    have hux : u ≠ x := fun e ↦ huS (e ▸ hxS)
+    have huy : u ≠ y := fun e ↦ huS (e ▸ hyS)
+    have hwx : w ≠ x := fun e ↦ hwS (e ▸ hxS)
+    have hwy : w ≠ y := fun e ↦ hwS (e ▸ hyS)
+    refine ⟨cyc3 x y u * cyc3 y u w, G.mul_mem ?_ ?_, ?_⟩
+    · exact h.cyc3_mem hx hy huΨ hxy hux.symm huy.symm
+    · exact h.cyc3_mem hy huΨ hwΨ huy.symm hwy.symm hwu.symm
+    · rw [cyc3_def, cyc3_def, mul_assoc, ← mul_assoc (swap y u), swap_mul_self, one_mul,
+        Perm.coe_mul, Function.comp_assoc, hyS2 huS hwS]
+  · obtain ⟨u, hu, huy⟩ := hpick y
+    obtain ⟨huΨ, huS⟩ := mem_sdiff.mp hu
+    have hux : u ≠ x := fun e ↦ huS (e ▸ hxS)
+    refine ⟨cyc3 x y u, h.cyc3_mem hx hy huΨ hxy hux.symm huy.symm, ?_⟩
+    rw [cyc3_def, Perm.coe_mul, Function.comp_assoc, hyS2 hyS huS]
+  · obtain ⟨u, hu, hux⟩ := hpick x
+    obtain ⟨huΨ, huS⟩ := mem_sdiff.mp hu
+    have huy : u ≠ y := fun e ↦ huS (e ▸ hyS)
+    refine ⟨cyc3 y x u, h.cyc3_mem hy hx huΨ hxy.symm huy.symm hux.symm, ?_⟩
+    rw [cyc3_def, swap_comm, Perm.coe_mul, Function.comp_assoc, hyS2 hxS huS]
+  · exact ⟨1, G.one_mem, by rw [hyS2 hxS hyS]; rfl⟩
+
 /-- **Proposition `prop:alt-sym`.** Let `X` be a `k`-ary relational structure on `Ω` and
 `Ψ ⊆ Ω` with `|Ψ| ≥ k + 2`. If `Ψ` is weakly symmetrical for `Aut(X)`, then it is strongly
 symmetrical. -/
 theorem prop_alt_sym {ι : Type*} {k : ℕ} (R : ι → Set (Fin k → Ω)) {Ψ : Finset Ω}
     (hΨ : k + 2 ≤ #Ψ) (h : WeaklySymmetrical (relAut R) Ψ) :
     StronglySymmetrical (relAut R) Ψ := by
-  refine ⟨h.1, fun x hx y hy hxy ↦ ⟨hxy, ?_⟩⟩
-  -- for each tuple `v`, some element of `Aut(X)` acts on the entries of `v` as `(x y)` does
-  have key : ∀ v : Fin k → Ω, ∃ g ∈ relAut R, g ∘ v = swap x y ∘ v := by
-    intro v
-    set S : Finset Ω := univ.image v
-    have hS : #S ≤ k := card_image_le.trans (by simp)
-    have hfree : 2 ≤ #(Ψ \ S) := by
-      have := le_card_sdiff S Ψ; omega
-    have hyS2 : ∀ {a b : Ω}, a ∉ S → b ∉ S → (swap a b) ∘ v = v := fun ha hb ↦ by
-      funext i
-      exact swap_apply_of_ne_of_ne (fun e ↦ ha (e ▸ mem_image_of_mem v (mem_univ i)))
-        (fun e ↦ hb (e ▸ mem_image_of_mem v (mem_univ i)))
-    -- pick a point of `Ψ \ S` different from a given point
-    have hpick : ∀ w : Ω, ∃ u ∈ Ψ \ S, u ≠ w := by
-      intro w
-      by_contra! hc
-      have : Ψ \ S ⊆ {w} := fun u hu ↦ mem_singleton.mpr (hc u hu)
-      have := card_le_card this
-      simp at this; omega
-    by_cases hxS : x ∈ S <;> by_cases hyS : y ∈ S
-    · obtain ⟨u, hu, -⟩ := hpick x
-      obtain ⟨w, hw, hwu⟩ := hpick u
-      have hu' := mem_sdiff.mp hu
-      have hw' := mem_sdiff.mp hw
-      have hux : u ≠ x := fun e ↦ hu'.2 (e ▸ hxS)
-      have huy : u ≠ y := fun e ↦ hu'.2 (e ▸ hyS)
-      have hwx : w ≠ x := fun e ↦ hw'.2 (e ▸ hxS)
-      have hwy : w ≠ y := fun e ↦ hw'.2 (e ▸ hyS)
-      refine ⟨cyc3 x y u * cyc3 y u w, (relAut R).mul_mem ?_ ?_, ?_⟩
-      · exact h.cyc3_mem hx hy hu'.1 hxy hux.symm huy.symm
-      · exact h.cyc3_mem hy hu'.1 hw'.1 huy.symm hwy.symm hwu.symm
-      · rw [cyc3_def, cyc3_def, mul_assoc, ← mul_assoc (swap y u), swap_mul_self, one_mul,
-          Perm.coe_mul, Function.comp_assoc, hyS2 hu'.2 hw'.2]
-    · obtain ⟨u, hu, huy⟩ := hpick y
-      have hu' := mem_sdiff.mp hu
-      have hux : u ≠ x := fun e ↦ hu'.2 (e ▸ hxS)
-      refine ⟨cyc3 x y u, h.cyc3_mem hx hy hu'.1 hxy hux.symm huy.symm, ?_⟩
-      rw [cyc3_def, Perm.coe_mul, Function.comp_assoc, hyS2 hyS hu'.2]
-    · obtain ⟨u, hu, hux⟩ := hpick x
-      have hu' := mem_sdiff.mp hu
-      have huy : u ≠ y := fun e ↦ hu'.2 (e ▸ hyS)
-      refine ⟨cyc3 y x u, h.cyc3_mem hy hx hu'.1 hxy.symm huy.symm hux.symm, ?_⟩
-      rw [cyc3_def, swap_comm, Perm.coe_mul, Function.comp_assoc, hyS2 hxS hu'.2]
-    · exact ⟨1, (relAut R).one_mem, by rw [hyS2 hxS hyS]; rfl⟩
+  refine ⟨h.left, fun x hx y hy hxy ↦ ⟨hxy, ?_⟩⟩
   intro i v
   constructor
   · intro hv
-    obtain ⟨g, hg, hgv⟩ := key (swap x y ∘ v)
+    obtain ⟨g, hg, hgv⟩ := h.exists_mem_comp_eq_swap_comp hΨ hx hy hxy (swap x y ∘ v)
     have hss : ⇑(swap x y) ∘ ⇑(swap x y) ∘ v = v := by funext j; simp
     rw [hss] at hgv
     rw [← hgv]; exact (hg i _).mpr hv
   · intro hv
-    obtain ⟨g, hg, hgv⟩ := key v
+    obtain ⟨g, hg, hgv⟩ := h.exists_mem_comp_eq_swap_comp hΨ hx hy hxy v
     rw [← hgv]; exact (hg i v).mpr hv
 
 end Papers.arxiv_1512_03547

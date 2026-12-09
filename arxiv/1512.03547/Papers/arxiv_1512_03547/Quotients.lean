@@ -10,20 +10,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1512_03547.Twins
+public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.Index
-public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 public import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.Algebra.Group.Subgroup.Pointwise
+import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import Papers.arxiv_1512_03547.Twins
 
 /-!
 # Section 8: Alternating Quotients of a Permutation Group (CFSG-free part)
 
-Lemma `lem:topfactor`, Proposition `prop:affected-orbit` and Observation `obs:unique`
-(`main.tex:4716–5075`) of Babai, *Graph Isomorphism in Quasipolynomial Time*.
+Lemma `lem:topfactor`, Proposition `prop:affected-orbit`, Corollary `cor:affected` (Affected Orbit
+Lemma) and Observation `obs:unique` (`main.tex:4716–5075`) of Babai, *Graph Isomorphism in
+Quasipolynomial Time*.
 
 ## Main declarations
 
@@ -31,10 +34,16 @@ Lemma `lem:topfactor`, Proposition `prop:affected-orbit` and Observation `obs:un
   nonabelian simple, then some projection kernel `M_i` lies in `ker φ`, so some `K_i ↠ S`.
 - `prop_affected_orbit`: for `φ : G ↠ H`, a `G`-orbit `Δ ∋ x` and `L = φ(G_x)`, every
   `ker φ`-orbit in `Δ` has length `|Δ| / |H : L|`.
+- `IsGiantRep`, `IsAffected`, `cor_affected`: Corollary `cor:affected` (Affected Orbit Lemma) —
+  for a giant representation `φ : G → Sym(k)` with `k ≥ 5` and an affected `G`-orbit `Δ`, every
+  `ker φ`-orbit in `Δ` has length at most `|Δ| / k` (and `ker φ` is not transitive on `Δ`).
 - `obs_unique`: for `|T|, |U| < n / 2`, `n ≥ 5`, `Alt(Ω)_(T) ≤ Sym(Ω)_U` implies `U ⊆ T`.
 
-The remaining results of Section 8 depend on the Classification of Finite Simple Groups (through
-Schreier's conjecture) or on the Jordan–Liebeck theorem and are not formalized here.
+The remaining results of Section 8 are not formalized here: Corollary `cor:primitive` and its
+downstream consequences (including Theorem `thm:unaffected`, Theorem `thm:altquotient` and
+Theorem `thm:structure`) depend on CFSG (via Schreier's conjecture), O'Nan–Scott, or the
+Jordan–Liebeck theorem; Proposition `prop:find-standard` is algorithmic; and the remaining
+elementary structural lemmas are left for future work.
 -/
 
 public section
@@ -141,6 +150,127 @@ theorem prop_affected_orbit {G H Ω : Type*} [Group G] [Group H] [MulAction G Ω
   rw [orbit_normal_smul, Set.ncard_image_of_injective _ (MulAction.injective g)]
   exact hx
 
+/-- `φ : G →* Sym(k)` is a *giant representation* if `Alt(k) ≤ φ(G)` (Definition in §8.3). -/
+def IsGiantRep {G : Type*} [Group G] {k : ℕ} (φ : G →* Perm (Fin k)) : Prop :=
+  alternatingGroup (Fin k) ≤ φ.range
+
+/-- `x ∈ Ω` is *affected* by `φ : G →* Sym(k)` if `Alt(k) ≰ φ(G_x)` (Definition in §8.3). -/
+def IsAffected {G Ω : Type*} [Group G] [MulAction G Ω] {k : ℕ}
+    (φ : G →* Perm (Fin k)) (x : Ω) : Prop :=
+  ¬alternatingGroup (Fin k) ≤ (stabilizer G x).map φ
+
+theorem isGiantRep_iff {G : Type*} [Group G] {k : ℕ} {φ : G →* Perm (Fin k)} :
+    IsGiantRep φ ↔ alternatingGroup (Fin k) ≤ φ.range := Iff.rfl
+
+theorem isAffected_iff {G Ω : Type*} [Group G] [MulAction G Ω] {k : ℕ}
+    {φ : G →* Perm (Fin k)} {x : Ω} :
+    IsAffected φ x ↔ ¬alternatingGroup (Fin k) ≤ (stabilizer G x).map φ := Iff.rfl
+
+/-- For `k ≥ 5`, every proper subgroup of `Alt(k)` has index at least `k`. -/
+private theorem index_ge_of_ne_top_alternating {k : ℕ} (hk : 5 ≤ k)
+    (M : Subgroup (alternatingGroup (Fin k))) (hM : M ≠ ⊤) : k ≤ M.index := by
+  classical
+  have : IsSimpleGroup (alternatingGroup (Fin k)) :=
+    alternatingGroup.isSimpleGroup (by simp; omega)
+  let act : alternatingGroup (Fin k) →* Perm (alternatingGroup (Fin k) ⧸ M) :=
+    MulAction.toPermHom (alternatingGroup (Fin k)) (alternatingGroup (Fin k) ⧸ M)
+  have hker_le : act.ker ≤ M := by
+    intro g hg
+    have h1 : g • ((1 : alternatingGroup (Fin k)) : alternatingGroup (Fin k) ⧸ M) =
+        ((1 : alternatingGroup (Fin k)) : alternatingGroup (Fin k) ⧸ M) := by
+      have := congrArg (fun p ↦ p ((1 : alternatingGroup (Fin k)) :
+        alternatingGroup (Fin k) ⧸ M)) (MonoidHom.mem_ker.mp hg)
+      simpa [act] using this
+    change ((g * 1 : alternatingGroup (Fin k)) : alternatingGroup (Fin k) ⧸ M) =
+      ((1 : alternatingGroup (Fin k)) : alternatingGroup (Fin k) ⧸ M) at h1
+    rw [mul_one, QuotientGroup.eq] at h1
+    simpa using M.inv_mem h1
+  have hker : act.ker = ⊥ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal act.ker with h | h
+    · exact h
+    · exact absurd (eq_top_iff.mpr (h ▸ hker_le)) hM
+  have hinj : Function.Injective act := (MonoidHom.ker_eq_bot_iff act).mp hker
+  have hcard_le : Fintype.card (alternatingGroup (Fin k)) ≤
+      Fintype.card (Perm (alternatingGroup (Fin k) ⧸ M)) :=
+    Fintype.card_le_of_injective act hinj
+  rw [Fintype.card_perm, show Fintype.card (alternatingGroup (Fin k) ⧸ M) = M.index by
+    rw [← Nat.card_eq_fintype_card, Subgroup.index_eq_card]] at hcard_le
+  have halt : 2 * Fintype.card (alternatingGroup (Fin k)) = k.factorial := by
+    have : Nontrivial (Fin k) := Fintype.one_lt_card_iff_nontrivial.mp (by simp; omega)
+    simpa [Fintype.card_perm, Fintype.card_fin] using two_mul_card_alternatingGroup (α := Fin k)
+  by_contra hlt
+  have hle : M.index ≤ k - 1 := by omega
+  have hfac_le : M.index.factorial ≤ (k - 1).factorial := Nat.factorial_le hle
+  have hkfac : k.factorial = k * (k - 1).factorial := by
+    cases k with
+    | zero => omega
+    | succ m => simp [Nat.factorial_succ]
+  have hpos : 0 < (k - 1).factorial := Nat.factorial_pos _
+  nlinarith
+
+/-- **Corollary `cor:affected` (Affected Orbit Lemma).** Let `G` act on `Ω` and let
+`φ : G →* Sym(k)` be a giant representation with `k ≥ 5`. If `Δ = orbit G x` is an affected
+`G`-orbit (`x` is affected), then every orbit of `ker φ` in `Δ` has length at most `|Δ| / k`
+(with denominator cleared: `|orbit (ker φ) y| * k ≤ |Δ|`), and if `Δ` is finite then `ker φ`
+is not transitive on `Δ`. -/
+theorem cor_affected {G Ω : Type*} [Group G] [MulAction G Ω] {k : ℕ}
+    (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (hk : 5 ≤ k)
+    {x y : Ω} (haff : IsAffected φ x) (hy : y ∈ orbit G x) :
+    (orbit φ.ker y).ncard * k ≤ (orbit G x).ncard ∧
+      ((orbit G x).Finite → orbit φ.ker y ≠ orbit G x) := by
+  classical
+  set L : Subgroup (Perm (Fin k)) := (stabilizer G x).map φ
+  set A : Subgroup (Perm (Fin k)) := alternatingGroup (Fin k)
+  set H : Subgroup (Perm (Fin k)) := φ.range
+  have hM_ne : L.subgroupOf A ≠ ⊤ := by
+    intro htop
+    apply haff
+    intro a ha
+    have : (⟨a, ha⟩ : A) ∈ L.subgroupOf A := htop ▸ Subgroup.mem_top _
+    exact this
+  have hidxA : k ≤ (L.subgroupOf A).index := index_ge_of_ne_top_alternating hk _ hM_ne
+  -- Embed `A / (L ∩ A)` into `H / (L ∩ H)` via `a ↦ a`.
+  let ι : A →* H := Subgroup.inclusion hgiant
+  let f : A ⧸ L.subgroupOf A → H ⧸ L.subgroupOf H :=
+    Quotient.lift (fun a : A ↦ (ι a : H ⧸ L.subgroupOf H)) fun a₁ a₂ h ↦ by
+      have hrel : a₁⁻¹ * a₂ ∈ L.subgroupOf A := QuotientGroup.leftRel_apply.mp h
+      exact QuotientGroup.eq.mpr hrel
+  have hf_inj : Function.Injective f := by
+    intro q₁ q₂ heq
+    induction q₁ using QuotientGroup.induction_on with
+    | H a₁ =>
+      induction q₂ using QuotientGroup.induction_on with
+      | H a₂ =>
+        change (ι a₁ : H ⧸ L.subgroupOf H) = (ι a₂ : H ⧸ L.subgroupOf H) at heq
+        rw [QuotientGroup.eq] at heq ⊢
+        exact heq
+  have hidxH : (L.subgroupOf A).index ≤ (L.subgroupOf H).index := by
+    rw [Subgroup.index_eq_card, Subgroup.index_eq_card, Nat.card_eq_fintype_card,
+      Nat.card_eq_fintype_card]
+    exact Fintype.card_le_of_injective f hf_inj
+  have hmap_eq : (stabilizer G x).map φ.rangeRestrict = L.subgroupOf H := by
+    ext ⟨h, hh⟩
+    simp only [L, H, Subgroup.mem_map, Subgroup.mem_subgroupOf]
+    constructor
+    · rintro ⟨g, hg, hgh⟩
+      exact ⟨g, hg, congrArg Subtype.val hgh⟩
+    · rintro ⟨g, hg, hgh⟩
+      exact ⟨g, hg, Subtype.ext hgh⟩
+  have hker_eq : φ.rangeRestrict.ker = φ.ker := by
+    ext g
+    simp [MonoidHom.mem_ker]
+  have horb := prop_affected_orbit φ.rangeRestrict φ.rangeRestrict_surjective x y hy
+  rw [hker_eq, hmap_eq] at horb
+  have hle : (orbit φ.ker y).ncard * k ≤ (orbit G x).ncard := by
+    calc (orbit φ.ker y).ncard * k
+        ≤ (orbit φ.ker y).ncard * (L.subgroupOf H).index :=
+          Nat.mul_le_mul_left _ (hidxA.trans hidxH)
+      _ = (orbit G x).ncard := horb
+  refine ⟨hle, fun hfin heq ↦ ?_⟩
+  rw [heq] at hle
+  have hpos : 0 < (orbit G x).ncard := (Set.ncard_pos hfin).mpr ⟨x, mem_orbit_self x⟩
+  nlinarith
+
 /-- **Observation `obs:unique`.** Let `T, U ⊆ Ω` with `|T|, |U| < n / 2`, where `n = |Ω| ≥ 5`.
 If `Alt(Ω)_(T) ≤ Sym(Ω)_U` (the pointwise stabilizer of `T` in `Alt(Ω)` fixes `U` setwise),
 then `U ⊆ T`. -/
@@ -163,17 +293,18 @@ theorem obs_unique {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {T U : Finset Ω}
     have := card_le_two (a := u) (b := w)
     omega
   simp only [mem_sdiff, mem_compl, mem_insert, mem_singleton, not_or] at hc
+  rcases hc with ⟨hcT, hcu, hcw⟩
   rw [mem_compl] at hwT
   have hσ : cyc3 u w c ∈ alternatingGroup Ω ⊓ fixingSubgroup (Perm Ω) (T : Set Ω) := by
     refine Subgroup.mem_inf.mpr
-      ⟨(isThreeCycle_cyc3 hwu (Ne.symm hc.2.1) (Ne.symm hc.2.2)).mem_alternatingGroup, ?_⟩
+      ⟨(isThreeCycle_cyc3 hwu (Ne.symm hcu) (Ne.symm hcw)).mem_alternatingGroup, ?_⟩
     rw [mem_fixingSubgroup_iff]
     intro z hz
     exact cyc3_apply_of_ne (fun e ↦ huT (e ▸ hz)) (fun e ↦ hwT (e ▸ hz))
-      (fun e ↦ hc.1 (e ▸ hz))
+      (fun e ↦ hcT (e ▸ hz))
   have hfix := mem_stabilizer_iff.mp (h hσ)
   have : cyc3 u w c • u ∈ cyc3 u w c • U := smul_mem_smul_finset hu
-  rw [hfix, Perm.smul_def, cyc3_apply_left hwu (Ne.symm hc.2.1)] at this
+  rw [hfix, Perm.smul_def, cyc3_apply_left hwu (Ne.symm hcu)] at this
   exact hwU this
 
 end Papers.arxiv_1512_03547

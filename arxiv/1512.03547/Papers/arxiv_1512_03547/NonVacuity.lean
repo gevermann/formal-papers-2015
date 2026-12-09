@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_1512_03547.Digraph
 public import Papers.arxiv_1512_03547.Hypergraph
 public import Papers.arxiv_1512_03547.Quotients
-public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 /-!
 # Non-Vacuity Witnesses
@@ -27,11 +27,13 @@ non-degenerate examples:
   irreflexive and biregular, and `T = {1, 2, 4, 5}` is a defect set (`{0, 3}` is symmetrical).
 - `prop_digraph_indep_hyps`: the counterexample digraph `cexE` is nonempty and biregular, with
   the independent set `{0, 3}`.
-- `prop_weak_is_strong_hyps`: in the empty hypergraph on 3 points, `0` and `1` are weak twins via
-  the 3-cycle `(0 1 2)`.
+- `prop_weak_is_strong_hyps`: in the nontrivial single-edge hypergraph `{{0, 1, 2}}` on `Fin 4`,
+  `0` and `1` are weak twins via the 3-cycle `(0 1 2)`.
 - `prop_proportion_hyps`: the hypergraph `{V}` on 2 points is nonempty, regular and 2-uniform.
 - `lem_topfactor_hyps`: `G = S = A₅` (simple and nonabelian), with the trivial subdirect
   decomposition.
+- `cor_affected_hyps`: `G = Sym(Fin 5)` acting on `Fin 5` via the identity homomorphism; `φ` is a
+  giant representation and `0` is affected.
 -/
 
 public section
@@ -66,10 +68,12 @@ instance : DecidableRel matchE := fun u v ↦ inferInstanceAs (Decidable (v = u 
 /-- **Non-vacuity of `cor_reg_defect`.** -/
 theorem cor_reg_defect_hyps :
     (∀ v, ¬matchE v v) ∧ IsBiregular matchE ∧ digraphAut matchE ≠ ⊤ ∧
-      6 ≤ Fintype.card (Fin 6) ∧ IsDefectSet (digraphAut matchE) {1, 2, 4, 5} := by
+      4 ≤ Fintype.card (Fin 6) ∧ Fintype.card (Fin 6) ≠ 5 ∧
+      IsDefectSet (digraphAut matchE) {1, 2, 4, 5} := by
   have hswap : swap (0 : Fin 6) 3 ∈ digraphAut matchE := by
     rw [mem_digraphAut]; decide
-  refine ⟨by decide, isBiregular_iff.mpr ⟨1, 1, by decide, by decide⟩, fun h ↦ ?_, by simp, ?_⟩
+  refine ⟨by decide, isBiregular_iff.mpr ⟨1, 1, by decide, by decide⟩, fun h ↦ ?_, by decide,
+    by decide, ?_⟩
   · have := mem_digraphAut.mp (h ▸ Subgroup.mem_top (swap (0 : Fin 6) 1)) 0 3
     revert this
     decide
@@ -89,9 +93,27 @@ theorem prop_digraph_indep_hyps :
   ⟨⟨0, 1, by decide⟩, isBiregular_iff.mpr ⟨1, 1, by decide, by decide⟩,
     isIndependent_iff.mpr (by decide)⟩
 
+/-- The nontrivial single-edge hypergraph `{{0, 1, 2}}` on `Fin 4`. -/
+@[expose] def singleEdgeHyp : Finset (Finset (Fin 4)) := {{0, 1, 2}}
+
 /-- **Non-vacuity of `prop_weak_is_strong`.** -/
-theorem prop_weak_is_strong_hyps : WeakTwins (hypAut (∅ : Finset (Finset (Fin 3)))) 0 1 :=
-  weakTwins_iff.mpr ⟨by decide, Or.inr ⟨2, by decide, by decide, by simp [mem_hypAut]⟩⟩
+theorem prop_weak_is_strong_hyps :
+    singleEdgeHyp.Nonempty ∧ hypAut singleEdgeHyp ≠ ⊤ ∧
+      WeakTwins (hypAut singleEdgeHyp) 0 1 := by
+  refine ⟨by decide, fun h ↦ ?_,
+    weakTwins_iff.mpr ⟨by decide, Or.inr ⟨2, by decide, by decide, ?_⟩⟩⟩
+  · have hmem := mem_hypAut.mp (h ▸ Subgroup.mem_top (swap (0 : Fin 4) 3)) {0, 1, 2}
+    revert hmem
+    decide
+  · rw [mem_hypAut]
+    intro E
+    simp only [singleEdgeHyp, mem_singleton]
+    constructor
+    · intro hE
+      have himg : ({0, 1, 2} : Finset (Fin 4)).image (cyc3 0 1 2) = {0, 1, 2} := by decide
+      exact image_injective (cyc3 (0 : Fin 4) 1 2).injective (hE.trans himg.symm)
+    · rintro rfl
+      decide
 
 /-- **Non-vacuity of `prop_proportion`.** -/
 theorem prop_proportion_hyps :
@@ -112,5 +134,22 @@ theorem lem_topfactor_hyps :
     (isThreeCycle_cyc3 (by decide) (by decide) (by decide)).mem_alternatingGroup
   have hne : cyc3 (0 : Fin 5) 1 2 * cyc3 0 1 3 ≠ cyc3 0 1 3 * cyc3 0 1 2 := by decide
   exact ⟨⟨_, h1⟩, ⟨_, h2⟩, fun h ↦ hne (congrArg Subtype.val h)⟩
+
+/-- **Non-vacuity of `cor_affected`.** -/
+theorem cor_affected_hyps :
+    IsGiantRep (MonoidHom.id (Perm (Fin 5))) ∧
+      IsAffected (MonoidHom.id (Perm (Fin 5))) (0 : Fin 5) ∧
+      (1 : Fin 5) ∈ MulAction.orbit (Perm (Fin 5)) (0 : Fin 5) := by
+  refine ⟨isGiantRep_iff.mpr fun σ _ ↦ ⟨σ, rfl⟩, isAffected_iff.mpr fun hle ↦ ?_,
+    ⟨swap (0 : Fin 5) 1, by decide⟩⟩
+  have hmem : cyc3 (0 : Fin 5) 1 2 ∈
+      (MulAction.stabilizer (Perm (Fin 5)) (0 : Fin 5)).map (MonoidHom.id (Perm (Fin 5))) :=
+    hle (isThreeCycle_cyc3 (by decide) (by decide) (by decide)).mem_alternatingGroup
+  rcases hmem with ⟨σ, hσ, hσeq⟩
+  have hfix : cyc3 (0 : Fin 5) 1 2 0 = 0 := by
+    rw [← hσeq]
+    exact MulAction.mem_stabilizer_iff.mp hσ
+  revert hfix
+  decide
 
 end Papers.arxiv_1512_03547
