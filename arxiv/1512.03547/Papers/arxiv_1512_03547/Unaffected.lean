@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1512_03547.CFSGPrerequisites
 public import Papers.arxiv_1512_03547.Quotients
 import Papers.arxiv_1512_03547.PrimitiveTopQuotient
 import PaperLib.GroupTheory.FiniteSimpleGroup.PrimitiveSocle
@@ -40,6 +41,8 @@ public section
 open Equiv Equiv.Perm MulAction
 
 namespace Papers.arxiv_1512_03547
+
+universe u v
 
 private lemma natCard_alternatingGroup' {k : ℕ} (hk : 2 ≤ k) :
     Nat.card (alternatingGroup (Fin k)) = k.factorial / 2 := by
@@ -151,7 +154,8 @@ private lemma exists_isCoatom_of_ne_top {G : Type*} [Group G] [Finite G]
   omega
 
 /-- Auxiliary strong-induction form of Lemma `lem:proper`. -/
-private lemma lem_proper_aux.{u, v} : ∀ (m : ℕ) {G : Type u} {Ω : Type v}
+private lemma lem_proper_aux (hOS : ONanScottHyp.{u, u}) (hSchreier : SchreierHyp.{u})
+    (hGL : AltInvolvementGLHyp) : ∀ (m : ℕ) {G : Type u} {Ω : Type v}
     [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω] [Finite Ω] [IsPretransitive G Ω]
     {k : ℕ}, Nat.card G = m → 9 ≤ k → Nat.card Ω < 2 ^ (k - 2) →
     ∀ (φ : G →* alternatingGroup (Fin k)), Function.Surjective φ →
@@ -279,7 +283,7 @@ private lemma lem_proper_aux.{u, v} : ∀ (m : ℕ) {G : Type u} {Ω : Type v}
           exact (Nat.card_congr e').symm
         omega
       have hbij : Function.Bijective ψ :=
-        lem_prim_topquotient hk (lt_of_le_of_lt hGM_le hΩcard) ψ hψ
+        lem_prim_topquotient hOS hSchreier hGL hk (lt_of_le_of_lt hGM_le hΩcard) ψ hψ
       have hker_eq : φ.ker = K := by
         refine le_antisymm (fun g hg ↦ ?_) hKle
         have h1 : ψ (QuotientGroup.mk g) = ψ 1 := by
@@ -447,18 +451,22 @@ private lemma lem_proper_aux.{u, v} : ∀ (m : ℕ) {G : Type u} {Ω : Type v}
 /-- **Lemma `lem:proper`.** Let `G` be a finite group acting faithfully and transitively on a
 finite set `Ω`, and let `φ : G →* Alt(k)` be a surjective homomorphism with `9 ≤ k` and
 `Nat.card Ω < 2 ^ (k - 2)`. Then `φ(G_x) ≠ ⊤` for every `x ∈ Ω`. -/
-theorem lem_proper {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
-    [Finite Ω] [IsPretransitive G Ω] {k : ℕ} (hk : 9 ≤ k)
+theorem lem_proper {G : Type u} {Ω : Type v} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
+    [Finite Ω] [IsPretransitive G Ω]
+    (hOS : ONanScottHyp.{u, u}) (hSchreier : SchreierHyp.{u}) (hGL : AltInvolvementGLHyp)
+    {k : ℕ} (hk : 9 ≤ k)
     (hcard : Nat.card Ω < 2 ^ (k - 2)) (φ : G →* alternatingGroup (Fin k))
     (hφ : Function.Surjective φ) (x : Ω) :
     (stabilizer G x).map φ ≠ ⊤ :=
-  lem_proper_aux (Nat.card G) rfl hk hcard φ hφ x
+  lem_proper_aux hOS hSchreier hGL (Nat.card G) rfl hk hcard φ hφ x
 
 /-- **Lemma `lem:proper1`.** Let `G` be a finite group acting faithfully on a finite set `Ω` (not
 necessarily transitively), and let `φ : G →* Alt(k)` be a surjective homomorphism with `9 ≤ k`
 and every `G`-orbit of size `< 2 ^ (k - 2)`. Then there exists `x ∈ Ω` with `φ(G_x) ≠ ⊤`. -/
-theorem lem_proper1 {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
-    [Finite Ω] {k : ℕ} (hk : 9 ≤ k)
+theorem lem_proper1 {G : Type u} {Ω : Type v} [Group G] [Finite G] [MulAction G Ω]
+    [FaithfulSMul G Ω] [Finite Ω]
+    (hOS : ONanScottHyp.{u, u}) (hSchreier : SchreierHyp.{u}) (hGL : AltInvolvementGLHyp)
+    {k : ℕ} (hk : 9 ≤ k)
     (horb : ∀ x : Ω, Nat.card (orbit G x) < 2 ^ (k - 2))
     (φ : G →* alternatingGroup (Fin k)) (hφ : Function.Surjective φ) :
     ∃ x : Ω, (stabilizer G x).map φ ≠ ⊤ := by
@@ -519,7 +527,7 @@ theorem lem_proper1 {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Faithf
   have hψx_surj : Function.Surjective ψ_x := fun y ↦ by
     obtain ⟨g, rfl⟩ := hφ y
     exact ⟨QuotientGroup.mk g, rfl⟩
-  have hne := lem_proper hk (horb x) ψ_x hψx_surj ⟨x, mem_orbit_self x⟩
+  have hne := lem_proper hOS hSchreier hGL hk (horb x) ψ_x hψx_surj ⟨x, mem_orbit_self x⟩
   refine ⟨x, fun htop ↦ hne ?_⟩
   refine le_antisymm le_top fun y _ ↦ ?_
   obtain ⟨g, hg, rfl⟩ : y ∈ (stabilizer G x).map φ := htop ▸ Subgroup.mem_top y
@@ -530,8 +538,10 @@ faithfully on a finite set `Ω`, and let `φ : G →* Sym(k)` be a giant represe
 (`IsGiantRep φ`) with `9 ≤ k` and every `G`-orbit of size `< 2 ^ (k - 2)`. Let
 `D = {x : Ω | ¬ IsAffected φ x}` be the set of unaffected elements. Then the pointwise stabilizer
 `G_(D)` still maps onto `Alt(k)`: `alternatingGroup (Fin k) ≤ (fixingSubgroup G D).map φ`. -/
-theorem thm_unaffected {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
-    [Finite Ω] {k : ℕ} (hk : 9 ≤ k)
+theorem thm_unaffected {G : Type u} {Ω : Type v} [Group G] [Finite G] [MulAction G Ω]
+    [Finite Ω]
+    (hOS : ONanScottHyp.{u, u}) (hSchreier : SchreierHyp.{u}) (hGL : AltInvolvementGLHyp)
+    {k : ℕ} (hk : 9 ≤ k)
     (horb : ∀ x : Ω, Nat.card (orbit G x) < 2 ^ (k - 2))
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) :
     alternatingGroup (Fin k) ≤ (fixingSubgroup G {x : Ω | ¬ IsAffected φ x}).map φ := by
@@ -606,7 +616,7 @@ theorem thm_unaffected {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
       have hψ_surj : Function.Surjective ψ := fun y ↦ by
         obtain ⟨g, rfl⟩ := hφ₁_surj y
         exact ⟨QuotientGroup.mk g, rfl⟩
-      obtain ⟨x, hxne⟩ := lem_proper1 hk horbD ψ hψ_surj
+      obtain ⟨x, hxne⟩ := lem_proper1 hOS hSchreier hGL hk horbD ψ hψ_surj
       apply hxne
       refine le_antisymm le_top fun σ _ ↦ ?_
       have hnotaff : alternatingGroup (Fin k) ≤ (stabilizer G x.1).map φ := by

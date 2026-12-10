@@ -10,13 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1512_03547.CFSGPrerequisites
 public import Papers.arxiv_1512_03547.LocalCertificates
 public import Papers.arxiv_1512_03547.SplitOrJohnson
 public import PaperLib.GroupTheory.FiniteSimpleGroup.FixedPointRatio.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.GroupTheory.GroupAction.Primitive
-import PaperLib.GroupTheory.Perm.CameronMaroti
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Nat.Log
@@ -64,6 +64,8 @@ public section
 open Equiv Equiv.Perm Finset MulAction
 
 namespace Papers.arxiv_1512_03547
+
+universe u v
 
 /-! ### Section 3.1: Luks's Framework (`prop:weakluks`, `prop:chainrule`, `thm:strongluks`) -/
 
@@ -229,8 +231,9 @@ degree `n = |Ω| ≥ 25` and order `|G| > n ^ (1 + log₂ n)` is a Cameron group
 2. `G` has a normal subgroup `N ⊴ G` of index `N.index ≤ s! < n` (the kernel of the top action on
    the `s` product factors), and `IsAltProductAction G Ω` holds with `N` corresponding to the base
    group intersection in `Sym(k) ≀ Sym(s)` containing `Alt(k)^s`. -/
-theorem thm_cameron_to_johnson {G Ω : Type*} [Group G] [MulAction G Ω]
+theorem thm_cameron_to_johnson {G : Type u} {Ω : Type v} [Group G] [MulAction G Ω]
     [Finite G] [Finite Ω] [FaithfulSMul G Ω] [IsPreprimitive G Ω]
+    (hCM : CameronMarotiHyp.{u, v})
     (hdeg : 25 ≤ Nat.card Ω)
     (hord : (Nat.card Ω : ℝ) ^ (1 + Real.logb 2 (Nat.card Ω : ℝ)) < (Nat.card G : ℝ)) :
     IsAltProductAction G Ω ∧
@@ -240,8 +243,7 @@ theorem thm_cameron_to_johnson {G Ω : Type*} [Group G] [MulAction G Ω]
       s.factorial < Nat.card Ω ∧
       Real.logb 2 (Nat.card Ω : ℝ) < (k : ℝ) ∧
       N.Normal ∧ N.index ≤ s.factorial ∧ N.index < Nat.card Ω := by
-  have hcam : IsAltProductAction G Ω :=
-    PaperLib.MulAction.cameronMaroti_primitive_order_bound G Ω (by omega) hord
+  have hcam : IsAltProductAction G Ω := hCM G Ω (by omega) hord
   refine ⟨hcam, ?_⟩
   obtain ⟨k, s, t, hs1, ht1, hkt, hk5, K, _, hpe⟩ := (isAltProductAction_iff G Ω).mp hcam
   obtain ⟨eG, eΩ, _⟩ := hpe

@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1512_03547.CFSGPrerequisites
 public import Papers.arxiv_1512_03547.Twins
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
-import PaperLib.GroupTheory.Perm.JordanLiebeck
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Linarith
@@ -193,13 +193,13 @@ theorem lem_intact_subscheme_of_fixer {m r t : ℕ} {G : Subgroup (Perm (Fin m))
 `Γ ⊆ Fin m` of size `m - r ≤ #Γ` such that `altOn Γ ≤ G` and
 `(altOn Γ).map (johnsonPerm t) ≤ G.map (johnsonPerm t)` on the intact Johnson subscheme
 `Γ.powersetCard t` of size `≥ (m - r).choose t`. -/
-theorem lem_intact_subscheme {m r t : ℕ} (hm : 9 ≤ m) (hrm : 2 * (r + 1) < m)
+theorem lem_intact_subscheme (hJL : JordanLiebeckHyp) {m r t : ℕ} (hm : 9 ≤ m)
+    (hrm : 2 * (r + 1) < m)
     {G : Subgroup (Perm (Fin m))} (hidx : G.index < m.choose (r + 1)) :
     ∃ Γ : Finset (Fin m),
       m - r ≤ #Γ ∧ (m - r).choose t ≤ #(Γ.powersetCard t) ∧ altOn Γ ≤ G ∧
         (altOn Γ).map (johnsonPerm t) ≤ G.map (johnsonPerm t) := by
-  obtain ⟨T, hTlt, hTfix, _⟩ := PaperLib.Equiv.Perm.jordanLiebeck_smallIndex_sym
-    (Ω := Fin m) (by simp; omega) (Nat.succ_pos r) (by simp; omega) G (by simpa using hidx)
+  obtain ⟨T, hTlt, hTfix, _⟩ := jordanLiebeck_smallIndex_sym hJL hm (Nat.succ_pos r) hrm G hidx
   exact ⟨Tᶜ, lem_intact_subscheme_of_fixer (Nat.lt_succ_iff.mp hTlt) hTfix⟩
 
 /-- **Corollary `cor:intact` (Large intact Johnson subscheme).** Let `G ≤ Sym(Fin m)` with `9 ≤ m`,
@@ -208,14 +208,15 @@ theorem lem_intact_subscheme {m r t : ℕ} (hm : 9 ≤ m) (hrm : 2 * (r + 1) < m
 `(G.index : ℝ) < (m / (r + 1)) ^ (r + 1)` via `choose_ge_div_pow`), then `G` contains `altOn Γ`
 and `G.map (johnsonPerm t)` contains `(altOn Γ).map (johnsonPerm t)` for a subset `Γ ⊆ Fin m`
 whose `t`-subsets have relative size at least `1 - ε`. -/
-theorem cor_intact {m r t : ℕ} {ε : ℝ} (hm : 9 ≤ m) (hrε : (r : ℝ) * (t : ℝ) ≤ ε * (m : ℝ))
+theorem cor_intact (hJL : JordanLiebeckHyp) {m r t : ℕ} {ε : ℝ} (hm : 9 ≤ m)
+    (hrε : (r : ℝ) * (t : ℝ) ≤ ε * (m : ℝ))
     (hrm : 2 * (r + 1) < m) (hrt : r + t ≤ m)
     {G : Subgroup (Perm (Fin m))} (hidx : G.index < m.choose (r + 1)) :
     ∃ Γ : Finset (Fin m),
       altOn Γ ≤ G ∧
       (altOn Γ).map (johnsonPerm t) ≤ G.map (johnsonPerm t) ∧
       1 - ε ≤ (#(Γ.powersetCard t) : ℝ) / (m.choose t : ℝ) := by
-  obtain ⟨Γ, _, hpow, halt, hjohnson⟩ := lem_intact_subscheme (t := t) hm hrm hidx
+  obtain ⟨Γ, _, hpow, halt, hjohnson⟩ := lem_intact_subscheme hJL (t := t) hm hrm hidx
   refine ⟨Γ, halt, hjohnson, ?_⟩
   have h1 : 1 - (r : ℝ) * (t : ℝ) / (m : ℝ) ≤ ((m - r).choose t : ℝ) / (m.choose t : ℝ) :=
     choose_sub_ge_one_sub_mul (by omega) hrt

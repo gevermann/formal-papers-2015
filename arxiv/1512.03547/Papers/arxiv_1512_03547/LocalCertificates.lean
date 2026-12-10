@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1512_03547.CFSGPrerequisites
 public import Papers.arxiv_1512_03547.TopAction
 public import Papers.arxiv_1512_03547.Digraph
 public import Papers.arxiv_1512_03547.DesignLemma
@@ -47,6 +48,8 @@ public section
 open Equiv Equiv.Perm Finset MulAction
 
 namespace Papers.arxiv_1512_03547
+
+universe u v
 
 /-! ### Setwise Stabilizer, Restriction to a Test Set, and Fullness Certificates -/
 
@@ -169,8 +172,10 @@ test set of size `k ≥ 9` with `|Ω| < 2 ^ (k - 2)`. Then either:
   that **fixes every `K`-unaffected point of `Ω` pointwise** (via `thm_unaffected`), or
 - (b) `A` is not full and admits a non-fullness certificate `M ≤ Perm A` with `Alt(A) ≰ M` and
   `Aut_G(x)_A^A ≤ M`. -/
-theorem thm_local_certificates {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    [DecidableEq Γ] (φ : G →* Perm Γ) (x : Ω → Alph) (A : Finset Γ) {k : ℕ}
+theorem thm_local_certificates {G : Type u} {Ω : Type v} {Γ Alph : Type*} [Group G] [Finite G]
+    [MulAction G Ω] [Finite Ω] [DecidableEq Γ]
+    (hOS : ONanScottHyp.{u, u}) (hSchreier : SchreierHyp.{u}) (hGL : AltInvolvementGLHyp)
+    (φ : G →* Perm Γ) (x : Ω → Alph) (A : Finset Γ) {k : ℕ}
     (hA : #A = k) (hk : 9 ≤ k) (hΩ : Nat.card Ω < 2 ^ (k - 2)) :
     (IsFullSet φ x A ∧ ∃ K : Subgroup G, FullnessCert φ x A K ∧
       ∀ g ∈ K, ∀ ω : Ω,
@@ -231,7 +236,7 @@ theorem thm_local_certificates {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulA
           intro ω
           exact lt_of_le_of_lt (Nat.card_le_card_of_injective (α := orbit H ω) (β := Ω)
             Subtype.val Subtype.val_injective) hΩ
-        have hunaff := thm_unaffected hk horb_lt ψH hψH_giant
+        have hunaff := thm_unaffected hOS hSchreier hGL hk horb_lt ψH hψH_giant
         let D : Set Ω := {ω : Ω | ¬ IsAffected ψH ω}
         let K_H : Subgroup H := fixingSubgroup H D
         let K : Subgroup G := (K_H.map H.subtype).map (setStab φ A).subtype
@@ -382,8 +387,10 @@ noncomputable def sideburn {G Γ : Type*} [Group G] [Fintype Γ] [DecidableEq Γ
 `|Γ| < 2 ^ (k - 2)` and fullness certificate `K ≤ Aut_G(x) ⊓ G_A`. Then `K.map φ` contains a
 non-identity permutation `σ ≠ 1` whose support is contained in `sideburn φ A K hK`, so the minimal
 degree of `K^Γ` is at most `|sideburn φ A K hK|`. -/
-theorem prop_mindeg5 {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulAction G Ω] [Fintype Γ]
-    [DecidableEq Γ] (φ : G →* Perm Γ) (x : Ω → Alph) (A : Finset Γ) {k : ℕ}
+theorem prop_mindeg5 {G : Type u} {Ω : Type v} {Γ Alph : Type*} [Group G] [Finite G]
+    [MulAction G Ω] [Fintype Γ] [DecidableEq Γ]
+    (hOS : ONanScottHyp.{u, u}) (hSchreier : SchreierHyp.{u}) (hGL : AltInvolvementGLHyp)
+    (φ : G →* Perm Γ) (x : Ω → Alph) (A : Finset Γ) {k : ℕ}
     (hA : #A = k) (hk : 9 ≤ k) (hΓ : Nat.card Γ < 2 ^ (k - 2))
     (K : Subgroup G) (hK : FullnessCert φ x A K) :
     ∃ σ ∈ K.map φ, σ ≠ 1 ∧ ∀ γ : Γ, σ γ ≠ γ → γ ∈ sideburn φ A K hK.le_setStab := by
@@ -404,7 +411,7 @@ theorem prop_mindeg5 {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulAction G Ω
     intro γ
     exact lt_of_le_of_lt (Nat.card_le_card_of_injective (α := orbit K γ) (β := Γ)
       Subtype.val Subtype.val_injective) hΓ
-  have hunaff := thm_unaffected hk horb_lt ψK hψK_giant
+  have hunaff := thm_unaffected hOS hSchreier hGL hk horb_lt ψK hψK_giant
   -- Pick a non-identity element `τ ∈ alternatingGroup (Fin k)`.
   let τ : Perm (Fin k) :=
     Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩ * Equiv.swap ⟨1, by omega⟩ ⟨2, by omega⟩

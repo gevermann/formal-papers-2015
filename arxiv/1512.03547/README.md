@@ -68,15 +68,18 @@ core group-theoretic, divide-and-conquer, and quasipolynomial-recurrence results
 ## Scope
 
 This formalization covers the mathematical core of `arXiv:1512.03547v2` across §§1.1, 2.4–2.6, 3,
-5–10, and the logical reductions of §12, building on `PaperLib`'s published finite-group
-prerequisites (O'Nan–Scott classification, Schreier's conjecture, Wagner/Feit–Tits/Kleidman–Liebeck
-linear involvement bound, Jordan–Liebeck small-index classification, and Cameron–Maróti primitive
-group order bound). Algorithmic runtime/complexity analyses (Turing-machine models, Weisfeiler–Leman
-and Schreier–Sims / FHL subroutines, recursive call counts in §§3, 9–10, `Procedure Align` in §11,
-the full proof of `thm:bipartite`, and the end-to-end runtime analysis of §12) are not formalized;
-`thm:design` is proved over an abstract `Aut`-invariant `KDimWLSystem` interface, while
-`thm_UPCC_of_bipartite` and `thm_extended_design` formalize the structural reductions from
-`thm:bipartite` to `thm:UPCC` and from `thm:UPCC` to `thm:extended-design`, respectively.
+5–10, and the logical reductions of §12. The five published CFSG / primitive permutation group
+theorems cited by Babai (Liebeck–Praeger–Saxl O'Nan–Scott classification, Schreier's conjecture,
+Wagner/Feit–Tits/Kleidman–Liebeck linear involvement bound, Jordan–Liebeck small-index
+classification, and Cameron–Maróti primitive group order bound) are parameterized as explicit
+`: Prop` hypotheses in `Papers/arxiv_1512_03547/CFSGPrerequisites.lean`, so the entire package is
+self-contained against upstream `PaperLib`. Algorithmic runtime/complexity analyses (Turing-machine
+models, Weisfeiler–Leman and Schreier–Sims / FHL subroutines, recursive call counts in §§3, 9–10,
+`Procedure Align` in §11, the full proof of `thm:bipartite`, and the end-to-end runtime analysis of
+§12) are not formalized; `thm:design` is proved over an abstract `Aut`-invariant `KDimWLSystem`
+interface, while `thm_UPCC_of_bipartite` and `thm_extended_design` formalize the structural
+reductions from `thm:bipartite` to `thm:UPCC` and from `thm:UPCC` to `thm:extended-design`,
+respectively.
 
 The formalized mathematical statements are faithful to the paper except for the repairs listed
 under Formalization Notes. Two conventions apply:

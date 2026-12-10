@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1512_03547.CFSGPrerequisites
 public import Papers.arxiv_1512_03547.Unaffected
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Linarith
@@ -39,6 +40,8 @@ public section
 open Equiv Equiv.Perm MulAction
 
 namespace Papers.arxiv_1512_03547
+
+universe u v
 
 /-! ### String Isomorphism and Automorphism Groups -/
 
@@ -179,8 +182,10 @@ Let `G` be a finite group acting faithfully and transitively on a finite set `Ω
    `φ '' StringIso G x y` contains a giant coset `τ · Alt(m)` (for some `τ ∈ φ.range`)
    if and only if there exists `g₀ : G` such that every `s ∈ insert 1 S` lifts to an
    isomorphism in `φ⁻¹(φ g₀ * s) ∩ StringIso G x y`. -/
-theorem cor_topaction {G Ω A : Type*} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
-    [Finite Ω] [IsPretransitive G Ω] {m : ℕ} (hm : 9 ≤ m)
+theorem cor_topaction {G : Type u} {Ω : Type v} {A : Type*} [Group G] [Finite G] [MulAction G Ω]
+    [FaithfulSMul G Ω] [Finite Ω] [IsPretransitive G Ω]
+    (hOS : ONanScottHyp.{u, u}) (hSchreier : SchreierHyp.{u}) (hGL : AltInvolvementGLHyp)
+    {m : ℕ} (hm : 9 ≤ m)
     (hcard : Nat.card Ω < 2 ^ (m - 2)) (φ : G →* Perm (Fin m)) (hgiant : IsGiantRep φ)
     (x y : Ω → A) (S : Set (Perm (Fin m))) (hS : Subgroup.closure S = alternatingGroup (Fin m)) :
     (∀ a : Ω, IsAffected φ a) ∧
@@ -207,7 +212,7 @@ theorem cor_topaction {G Ω A : Type*} [Group G] [Finite G] [MulAction G Ω] [Fa
     have horb₁ : ∀ y : Ω, Nat.card (orbit G₁ y) < 2 ^ (m - 2) := fun y ↦
       lt_of_le_of_lt (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective) hcard
     have : FaithfulSMul G₁ Ω := ⟨fun h ↦ Subtype.ext (eq_of_smul_eq_smul h)⟩
-    obtain ⟨y, hy⟩ := lem_proper1 hm horb₁ φ₁ hφ₁_surj
+    obtain ⟨y, hy⟩ := lem_proper1 hOS hSchreier hGL hm horb₁ φ₁ hφ₁_surj
     apply hy
     -- By transitivity of `G`, `y = g • x` for some `g ∈ G`, so `y` is also unaffected!
     obtain ⟨g, rfl⟩ := exists_smul_eq G x y

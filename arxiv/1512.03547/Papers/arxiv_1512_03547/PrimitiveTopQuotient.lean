@@ -10,13 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1512_03547.CFSGPrerequisites
 public import Papers.arxiv_1512_03547.Quotients
 public import PaperLib.GroupTheory.FiniteSimpleGroup.Basic
 public import Mathlib.GroupTheory.GroupAction.Primitive
-import PaperLib.GroupTheory.FiniteSimpleGroup.AltInvolvementGL
 import PaperLib.GroupTheory.FiniteSimpleGroup.Classification
-import PaperLib.GroupTheory.FiniteSimpleGroup.ONanScott.Theorem
-import PaperLib.GroupTheory.FiniteSimpleGroup.Schreier
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.Solvable
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
@@ -42,6 +40,8 @@ public section
 open Equiv Equiv.Perm MulAction
 
 namespace Papers.arxiv_1512_03547
+
+universe u v
 
 /-! ### Helper arithmetic and finite-group lemmas -/
 
@@ -456,12 +456,13 @@ private lemma mulAutToPermCoord_spec {s : ℕ} {T : Type*}
 /-- **Corollary `cor:onan` (O'Nan–Scott–Aschbacher).** Let `G` be a finite group acting faithfully
 and primitively on a finite nontrivial set `Ω`. If `Subgroup.socle G` is isomorphic to a direct
 power `Fin s → T` of a finite nonabelian simple group `T`, then `5 ^ s ≤ Nat.card Ω`. -/
-theorem cor_onan {G Ω T : Type*} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
-    [Finite Ω] [Nontrivial Ω] [IsPreprimitive G Ω]
+theorem cor_onan {G : Type u} {Ω : Type v} {T : Type*} [Group G] [Finite G] [MulAction G Ω]
+    [FaithfulSMul G Ω] [Finite Ω] [Nontrivial Ω] [IsPreprimitive G Ω]
     [Group T] [Group.IsNonabelianSimple T]
+    (hOS : ONanScottHyp.{u, v})
     {s : ℕ} (e : Subgroup.socle G ≃* (Fin s → T)) :
     5 ^ s ≤ Nat.card Ω := by
-  obtain ⟨t, ht, _⟩ := PaperLib.MulAction.existsUnique_isOfONanScottType G Ω
+  obtain ⟨t, ht, _⟩ := hOS G Ω
   cases t with
   | holomorphAffine =>
     rw [MulAction.isOfONanScottType_holomorphAffine_iff] at ht
@@ -647,8 +648,9 @@ private def conjSocleAut {G T : Type*} [Group G] [Group T] {s : ℕ}
 
 /-- For `G` acting faithfully and primitively with nonabelian socle `Soc(G) ≃* (Fin s → T)`,
 the quotient `G ⧸ Soc(G)` cannot surject onto `Alt(k)` when `s < k` and `5 ≤ k`. -/
-private lemma socle_not_le_ker_of_nonabelian {G T : Type*} [Group G]
+private lemma socle_not_le_ker_of_nonabelian {G : Type*} {T : Type u} [Group G]
     [Group T] [Finite T] [Group.IsNonabelianSimple T] {s k : ℕ}
+    (hSchreier : SchreierHyp.{u})
     (e : Subgroup.socle G ≃* (Fin s → T)) (hk : 5 ≤ k) (hsk : s < k)
     (φ : G →* alternatingGroup (Fin k)) (hφ : Function.Surjective φ)
     (hcent : Subgroup.centralizer (Subgroup.socle G : Set G) = ⊥) :
@@ -824,7 +826,7 @@ private lemma socle_not_le_ker_of_nonabelian {G T : Type*} [Group G]
       rw [hmk]
       rfl
     have : Group.IsSolvable (MulAut.OutAut T) :=
-      PaperLib.GroupTheory.schreier_conjecture T
+      hSchreier T
     have : Group.IsSolvable (Fin s → MulAut.OutAut T) := by
       obtain ⟨n, hn⟩ := ‹Group.IsSolvable (MulAut.OutAut T)›
       have hproj : ∀ m (f : Fin s → MulAut.OutAut T),
@@ -858,8 +860,10 @@ private lemma socle_not_le_ker_of_nonabelian {G T : Type*} [Group G]
 on a finite set `Ω`, and let `φ : G →* Alt(k)` be a surjective homomorphism with `9 ≤ k` and
 `Nat.card Ω < 2 ^ (k - 2)` (i.e. `k > max(8, 2 + log₂ |Ω|)`). Then `φ` is bijective (so
 `G ≃* Alt(k)`). -/
-theorem lem_prim_topquotient {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
-    [Finite Ω] [IsPreprimitive G Ω] {k : ℕ} (hk : 9 ≤ k)
+theorem lem_prim_topquotient {G : Type u} {Ω : Type v} [Group G] [Finite G] [MulAction G Ω]
+    [FaithfulSMul G Ω] [Finite Ω] [IsPreprimitive G Ω]
+    (hOS : ONanScottHyp.{u, v}) (hSchreier : SchreierHyp.{u}) (hGL : AltInvolvementGLHyp)
+    {k : ℕ} (hk : 9 ≤ k)
     (hcard : Nat.card Ω < 2 ^ (k - 2)) (φ : G →* alternatingGroup (Fin k))
     (hφ : Function.Surjective φ) : Function.Bijective φ := by
   have : Nontrivial Ω := by
@@ -873,7 +877,7 @@ theorem lem_prim_topquotient {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω
     not_isSolvable_alternatingGroup (by omega)
   have : IsSimpleGroup (alternatingGroup (Fin k)) :=
     alternatingGroup.isSimpleGroup (by simp; omega)
-  obtain ⟨t, ht, _⟩ := PaperLib.MulAction.existsUnique_isOfONanScottType G Ω
+  obtain ⟨t, ht, _⟩ := hOS G Ω
   by_cases hHA : t = .holomorphAffine
   · subst hHA
     rw [MulAction.isOfONanScottType_holomorphAffine_iff] at ht
@@ -925,7 +929,7 @@ theorem lem_prim_topquotient {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω
         rfl
       rw [hmk]
       rfl
-    have hks : k ≤ s + 2 := PaperLib.GroupTheory.alt_involvement_gl_dim_bound hp hk G₀ ψ hψ
+    have hks : k ≤ s + 2 := hGL hp hk G₀ ψ hψ
     have hpow : 2 ^ (k - 2) ≤ p ^ s := by
       calc 2 ^ (k - 2) ≤ 2 ^ s := Nat.pow_le_pow_right (by decide) (by omega)
         _ ≤ p ^ s := Nat.pow_le_pow_left hp.two_le s
@@ -1006,7 +1010,7 @@ theorem lem_prim_topquotient {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω
         ext i
         exact hTcomm.1.comm (e a i) (e b i)
       exact inferInstance
-    have h5s : 5 ^ s ≤ Nat.card Ω := cor_onan e
+    have h5s : 5 ^ s ≤ Nat.card Ω := cor_onan hOS e
     have hsk : s < k := by
       by_contra hge
       push Not at hge
@@ -1017,7 +1021,7 @@ theorem lem_prim_topquotient {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω
           _ ≤ 5 ^ s := Nat.pow_le_pow_right (by decide) hge
       omega
     have hnotle : ¬ Subgroup.socle G ≤ φ.ker :=
-      socle_not_le_ker_of_nonabelian e (by omega) hsk φ hφ hnonab_branch.2.2.2.2
+      socle_not_le_ker_of_nonabelian hSchreier e (by omega) hsk φ hφ hnonab_branch.2.2.2.2
     refine ⟨(MonoidHom.ker_eq_bot_iff φ).mp ?_, hφ⟩
     by_contra hker_ne
     have hexM : ∃ M : Subgroup G, PaperLib.Subgroup.IsMinimalNormal M ∧ M ≤ φ.ker := by
