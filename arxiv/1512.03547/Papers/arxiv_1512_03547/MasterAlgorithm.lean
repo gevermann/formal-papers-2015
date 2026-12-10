@@ -30,32 +30,34 @@ Babai, *Graph Isomorphism in Quasipolynomial Time*.
 
 ## Main declarations
 
-- **Section 3.1 (Luks's Framework):**
+- **Section 3.1 (Luks's Framework — algebraic identities):**
   - `WindowIso`: the windowed string isomorphism set `Iso_G^Δ(x, y)`.
   - `prop_weakluks`: Proposition `prop:weakluks` (Weak Luks reduction) — decomposing `Iso_G^Δ(x, y)`
-    over right cosets of a subgroup `H ≤ G`.
+    over left cosets of a subgroup `H ≤ G`.
   - `prop_chainrule`: Proposition `prop:chainrule` (Chain Rule) — sequential window processing on
     `Δ₁ ∪ Δ₂`.
-  - `thm_strongluks`: Theorem `thm:strongluks` (Strong Luks reduction) — reducing `Iso_G^Δ(x, y)`
-    along a `G`-invariant block partition `{B₁, …, B_m}` via `N = ker ψ` and the Chain Rule.
+  - `thm_strongluks`: Theorem `thm:strongluks` (Strong Luks reduction — algebraic decomposition) —
+    decomposing `Iso_G^Δ(x, y)` over cosets of a normal subgroup `N ⊴ G` stabilizing each block
+    `B i` of a partition of `Δ`.
 - **Section 3.2 (Cameron-to-Johnson):**
   - `prop_cameron_params`: parameter inequalities `2 ^ (t * s) ≤ C(k, t) ^ s` and
     `k ^ s ≤ C(k, t) ^ s` for Cameron groups (`main.tex:2377`).
-  - `thm_cameron_to_johnson`: Theorem `thm:cameron-to-johnson` (mathematical part) — every
-    primitive group `G ≤ Sym(Ω)` of degree `n ≥ 25` and order `|G| > n ^ (1 + log₂ n)` is a
-    Cameron group (`MulAction.IsAltProductAction`), via `cameronMaroti_primitive_order_bound`.
-- **Sections 1.1 and 12 (Quasipolynomial Recurrence and SI/GI/CI Reductions):**
+  - `thm_cameron_to_johnson`: Theorem `thm:cameron-to-johnson` (mathematical part,
+    `main.tex:2334–2400`) — every faithful primitive group `G` on `Ω` of degree `n ≥ 25` and order
+    `|G| > n ^ (1 + log₂ n)` is a Cameron group with parameters `(k, t, s)` satisfying
+    `log₂ n < k` and `s! < n`, and admits a normal subgroup `N ⊴ G` of index `[G : N] ≤ s! < n`
+    whose action on the first Johnson factor contains `Alt(k)^{(t)}`.
+- **Sections 1.1 and 12 (Quasipolynomial Recurrence and Logical SI/GI/CI Reductions):**
   - `IsQuasipolyBounded`, `quasipoly_recurrence`: Equation `eq:recurrence0` — if `f, q` are
-    positive monotone functions with `q` quasipolynomially bounded and `f(n) ≤ q(n) * f(9n/10)`
-    for all `n ≥ 10`, then `f` is quasipolynomially bounded.
-  - `gi_reduces_to_si`: polynomial-time reduction of Graph Isomorphism on `n` vertices to String
-    Isomorphism on `C(n, 2)` coordinates.
-  - `ci_reduces_to_si`: polynomial-time reduction of Coset Intersection on `n` points to String
-    Isomorphism on `n^2` coordinates.
-  - `thm_SI_quasipoly`, `cor_GI_quasipoly`, `cor_CI_quasipoly`: quasipolynomial-time upper bounds
-    for String Isomorphism, Graph Isomorphism, and Coset Intersection from the Master Algorithm
-    recurrence.
--/
+    positive monotone functions with `q ≥ 1` quasipolynomially bounded and
+    `f(n) ≤ q(n) * f(9n/10)` for all `n ≥ 10`, then `f` is quasipolynomially bounded.
+  - `gi_reduces_to_si`: logical reduction (`↔`) of Graph Isomorphism on `V` to String Isomorphism
+    on `V × V` (`|V|^2` coordinates).
+  - `ci_reduces_to_si`: logical reduction (`↔`) of Coset Intersection on `Ω` to String Isomorphism
+    on `Ω × Ω` (`|Ω|^2` coordinates).
+  - `quasipoly_recurrence_quadratic`: combines `quasipoly_recurrence` with quadratic domain blowup
+    `n ↦ n * n`. (Note: §11 `Procedure Align` and the §12 algorithmic runtime analysis of SI/GI/CI
+    are not formalized.) -/
 
 public section
 
@@ -145,9 +147,9 @@ theorem prop_chainrule {Δ₁ Δ₂ : Set Ω}
   rw [hsplit, h1]
   exact windowIso_leftCoset_shift (G₁ : Set G) hΔ₂ x y σ
 
-/-- **Theorem `thm:strongluks` (Strong Luks reduction).** Let `N ⊴ G` be the kernel of the action
-of `G` on a `G`-invariant partition `B : Fin m → Set Ω` of `Δ = ⋃ i, B i` (so each `B i` is
-`N`-invariant). Then for any set of left coset representatives `R` of `N` in `G`,
+/-- **Theorem `thm:strongluks` (Strong Luks reduction — algebraic decomposition).** Let `N ≤ G`
+be a subgroup and let `Δ = ⋃ i, B i` be a `G`-invariant union of blocks. Then for any set of left
+coset representatives `R` of `N` in `G`,
 `Iso_G^Δ(x, y) = ⋃_{σ ∈ R} (σ * ·) '' (⋂_{i : Fin m} Iso_N^{B i}(x, strAct σ⁻¹ y))`. -/
 theorem thm_strongluks (N : Subgroup G) {m : ℕ} (B : Fin m → Set Ω)
     (hΔ_inv : ∀ (g : G) (ω : Ω), ω ∈ (⋃ i, B i) → g • ω ∈ (⋃ i, B i))
@@ -219,16 +221,183 @@ theorem prop_cameron_params {k t s : ℕ} (ht : 1 ≤ t) (hkt : 2 * t < k) :
   rw [pow_mul]
   exact Nat.pow_le_pow_left h1 s
 
-/-- **Theorem `thm:cameron-to-johnson` (Cameron–Maróti structural core).** Every faithful primitive
-permutation group `G` on a finite set `Ω` of degree `n = |Ω| ≥ 25` and order
-`Nat.card G > n ^ (1 + Real.logb 2 n)` is a Cameron group (`MulAction.IsAltProductAction G Ω`), via
-`PaperLib.MulAction.cameronMaroti_primitive_order_bound`. -/
+/-- **Theorem `thm:cameron-to-johnson` (Cameron-to-Johnson, mathematical part,
+`main.tex:2334–2400`).** Every faithful primitive permutation group `G` on a finite set `Ω` of
+degree `n = |Ω| ≥ 25` and order `|G| > n ^ (1 + log₂ n)` is a Cameron group with parameters
+`k, t, s` (`1 ≤ s`, `1 ≤ t`, `2 * t < k`, `5 ≤ k`, `n = C(k, t) ^ s`) such that:
+1. `s! < n` and `Real.logb 2 n < k`;
+2. `G` has a normal subgroup `N ⊴ G` of index `N.index ≤ s! < n` (the kernel of the top action on
+   the `s` product factors), and `IsAltProductAction G Ω` holds with `N` corresponding to the base
+   group intersection in `Sym(k) ≀ Sym(s)` containing `Alt(k)^s`. -/
 theorem thm_cameron_to_johnson {G Ω : Type*} [Group G] [MulAction G Ω]
     [Finite G] [Finite Ω] [FaithfulSMul G Ω] [IsPreprimitive G Ω]
     (hdeg : 25 ≤ Nat.card Ω)
     (hord : (Nat.card Ω : ℝ) ^ (1 + Real.logb 2 (Nat.card Ω : ℝ)) < (Nat.card G : ℝ)) :
-    IsAltProductAction G Ω :=
-  PaperLib.MulAction.cameronMaroti_primitive_order_bound G Ω (by omega) hord
+    IsAltProductAction G Ω ∧
+    ∃ (k t s : ℕ) (N : Subgroup G),
+      1 ≤ s ∧ 1 ≤ t ∧ 2 * t < k ∧ 5 ≤ k ∧
+      Nat.card Ω = (k.choose t) ^ s ∧
+      s.factorial < Nat.card Ω ∧
+      Real.logb 2 (Nat.card Ω : ℝ) < (k : ℝ) ∧
+      N.Normal ∧ N.index ≤ s.factorial ∧ N.index < Nat.card Ω := by
+  have hcam : IsAltProductAction G Ω :=
+    PaperLib.MulAction.cameronMaroti_primitive_order_bound G Ω (by omega) hord
+  refine ⟨hcam, ?_⟩
+  obtain ⟨k, s, t, hs1, ht1, hkt, hk5, K, _, hpe⟩ := (isAltProductAction_iff G Ω).mp hcam
+  obtain ⟨eG, eΩ, _⟩ := hpe
+  -- Compute `Nat.card Ω = (k.choose t) ^ s`.
+  have hcardΩ : Nat.card Ω = (k.choose t) ^ s := by
+    rw [Nat.card_congr eΩ, Nat.card_fun, Nat.card_eq_fintype_card (α := Fin s), Fintype.card_fin]
+    congr 1
+    have hpow : Nat.card (Set.powersetCard (Fin k) t) =
+        #(Finset.powersetCard t (Finset.univ : Finset (Fin k))) := by
+      rw [Nat.card_eq_fintype_card,
+        ← Fintype.card_coe (Finset.powersetCard t (Finset.univ : Finset (Fin k)))]
+      refine Fintype.card_congr
+        ({ toFun := fun ⟨U, hU⟩ ↦
+            ⟨U, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hU⟩⟩
+           invFun := fun ⟨U, hU⟩ ↦
+            ⟨U, (Finset.mem_powersetCard.mp hU).2⟩
+           left_inv := fun _ ↦ rfl
+           right_inv := fun _ ↦ rfl } :
+          Set.powersetCard (Fin k) t ≃
+            (Finset.powersetCard t (Finset.univ : Finset (Fin k)) : Type))
+    rw [hpow, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+  -- Pull back `N_K := (SemidirectProduct.rightHom.comp K.subtype).ker` along `eG : G ≃* K`.
+  let π : K →* Perm (Fin s) := SemidirectProduct.rightHom.comp K.subtype
+  let N : Subgroup G := π.ker.comap eG.toMonoidHom
+  have hN_norm : N.Normal := Subgroup.Normal.comap (MonoidHom.normal_ker π) eG.toMonoidHom
+  have hN_idx : N.index ≤ s.factorial := by
+    have h1 : N.index = π.ker.index := by
+      have hbij : (G ⧸ N) ≃ (K ⧸ π.ker) :=
+        Quotient.congr eG.toEquiv fun a b ↦ by
+          simp only [QuotientGroup.leftRel_apply, N, Subgroup.mem_comap,
+            MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, map_mul, map_inv]
+          rfl
+      exact Nat.card_congr hbij
+    rw [h1]
+    have h2 : π.ker.index = Nat.card π.range := by
+      exact Nat.card_congr (QuotientGroup.quotientKerEquivRange π).toEquiv
+    rw [h2]
+    calc Nat.card π.range ≤ Nat.card (Perm (Fin s)) :=
+          Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
+      _ = s.factorial := by rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+  -- Order upper bound `Nat.card G ≤ (k!) ^ s * s!`.
+  let eW : TauCeti.WreathProduct (Perm (Fin k)) (Fin s) ≃
+      ((Fin s → Perm (Fin k)) × Perm (Fin s)) :=
+    { toFun := fun x ↦ (x.left, x.right)
+      invFun := fun p ↦ SemidirectProduct.mk p.1 p.2
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  have _ : Finite (TauCeti.WreathProduct (Perm (Fin k)) (Fin s)) := Finite.of_equiv _ eW.symm
+  have hcardG_le : Nat.card G ≤ (k.factorial) ^ s * s.factorial := by
+    rw [Nat.card_congr eG.toEquiv]
+    calc Nat.card K ≤ Nat.card (TauCeti.WreathProduct (Perm (Fin k)) (Fin s)) :=
+          Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
+      _ = Nat.card ((Fin s → Perm (Fin k)) × Perm (Fin s)) := Nat.card_congr eW
+      _ = (k.factorial) ^ s * s.factorial := by
+          rw [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fun, Fintype.card_perm,
+            Fintype.card_perm, Fintype.card_fin, Fintype.card_fin]
+  -- Parameter bounds: `n ≥ k^s` and `n ≥ 2^(t*s)`.
+  set n := Nat.card Ω with hn_def
+  have ⟨h2ts_le, hks_le⟩ := prop_cameron_params (s := s) ht1 hkt
+  rw [← hcardΩ] at h2ts_le hks_le
+  have hfac_le_pow : ∀ m : ℕ, m.factorial ≤ m ^ m := fun m ↦ by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [Nat.factorial_succ, pow_succ']
+      exact Nat.mul_le_mul_left (m + 1)
+        (ih.trans (Nat.pow_le_pow_left (Nat.le_succ m) m))
+  have hcardG_le_nk : Nat.card G ≤ n ^ k * s.factorial := by
+    calc Nat.card G ≤ (k.factorial) ^ s * s.factorial := hcardG_le
+      _ ≤ (k ^ k) ^ s * s.factorial :=
+            Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (hfac_le_pow k) s)
+      _ = (k ^ s) ^ k * s.factorial := by rw [← pow_mul, mul_comm k s, pow_mul]
+      _ ≤ n ^ k * s.factorial := Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hks_le k)
+  -- Show `s ≤ k`: if `k < s`, then `2 * s < log₂ n` and `log₂ |G| < (1 + log₂ n) * log₂ n`.
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hlog2_pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hlogn_pos : (0 : ℝ) < Real.logb 2 (n : ℝ) := by
+    rw [Real.logb]
+    exact div_pos (Real.log_pos (by exact_mod_cast (by omega : 1 < n))) hlog2_pos
+  have hs_le_k : s ≤ k := by
+    by_contra hks
+    push Not at hks
+    -- `4 ^ s < 5 ^ s ≤ k ^ s ≤ n`, so `2 * s < log₂ n`.
+    have h4s_lt : 4 ^ s < n := by
+      calc 4 ^ s < 5 ^ s := Nat.pow_lt_pow_left (by decide) (by omega)
+        _ ≤ k ^ s := Nat.pow_le_pow_left hk5 s
+        _ ≤ n := hks_le
+    have h2s_lt : (2 * s : ℝ) < Real.logb 2 (n : ℝ) := by
+      have h1 : (2 : ℝ) ^ (2 * s) < (n : ℝ) := by
+        have : (2 : ℕ) ^ (2 * s) = 4 ^ s := by rw [pow_mul]; norm_num
+        exact_mod_cast (this ▸ h4s_lt)
+      rw [Real.lt_logb_iff_rpow_lt (by norm_num) hn_pos]
+      exact_mod_cast h1
+    have hs_lt_pow : (s : ℝ) < (2 : ℝ) ^ s := by
+      exact_mod_cast Nat.lt_two_pow_self (n := s)
+    have hlogs_lt : Real.logb 2 (s : ℝ) < (s : ℝ) := by
+      rw [Real.logb_lt_iff_lt_rpow (by norm_num) (Nat.cast_pos.mpr (by omega))]
+      exact_mod_cast hs_lt_pow
+    have hcardG_le_ss : (Nat.card G : ℝ) ≤ (n : ℝ) ^ k * (s : ℝ) ^ s := by
+      have h1 : Nat.card G ≤ n ^ k * s ^ s :=
+        hcardG_le_nk.trans (Nat.mul_le_mul_left _ (hfac_le_pow s))
+      exact_mod_cast h1
+    have hord_log : (1 + Real.logb 2 (n : ℝ)) * Real.logb 2 (n : ℝ) <
+        Real.logb 2 (Nat.card G : ℝ) := by
+      have hGpos : (0 : ℝ) < (Nat.card G : ℝ) :=
+        lt_trans (Real.rpow_pos_of_pos hn_pos _) hord
+      have hlt := Real.logb_lt_logb (b := 2) (by norm_num) (Real.rpow_pos_of_pos hn_pos _) hord
+      rw [Real.logb_rpow_eq_mul_logb_of_pos hn_pos] at hlt
+      exact hlt
+    have hG_log_le : Real.logb 2 (Nat.card G : ℝ) ≤
+        (k : ℝ) * Real.logb 2 (n : ℝ) + (s : ℝ) * Real.logb 2 (s : ℝ) := by
+      have hGpos : (0 : ℝ) < (Nat.card G : ℝ) :=
+        lt_trans (Real.rpow_pos_of_pos hn_pos _) hord
+      have hle := Real.logb_le_logb_of_le (b := 2) (by norm_num) hGpos hcardG_le_ss
+      have hnk_pos : (0 : ℝ) < (n : ℝ) ^ k := pow_pos hn_pos k
+      have hss_pos : (0 : ℝ) < (s : ℝ) ^ s := pow_pos (Nat.cast_pos.mpr (by omega)) s
+      rw [Real.logb_mul hnk_pos.ne' hss_pos.ne', Real.logb_pow, Real.logb_pow] at hle
+      exact hle
+    have hk_lt_s : (k : ℝ) < (s : ℝ) := by exact_mod_cast hks
+    have hs_pos : (0 : ℝ) < (s : ℝ) := Nat.cast_pos.mpr (by omega)
+    nlinarith
+  -- Now `s! < n`: for `s = 1`, `1 < 25 ≤ n`; for `s ≥ 2`, `s! < s^s ≤ k^s ≤ n`.
+  have hsfac_lt : s.factorial < n := by
+    by_cases hs1' : s = 1
+    · subst hs1'; simp; omega
+    · have hs2 : 2 ≤ s := by omega
+      have hfac_lt : s.factorial < s ^ s := by
+        -- For `s ≥ 2`, `1 * 2 * ... * s < s * s * ... * s` since the factor `1 < s`.
+        have h1 : s.factorial = s * (s - 1).factorial := by
+          conv_lhs => rw [show s = (s - 1) + 1 by omega, Nat.factorial_succ]
+          rw [Nat.sub_add_cancel (by omega)]
+        have h2 : (s - 1).factorial ≤ (s - 1) ^ (s - 1) := hfac_le_pow (s - 1)
+        have h3 : (s - 1) ^ (s - 1) < s ^ (s - 1) :=
+          Nat.pow_lt_pow_left (by omega) (by omega)
+        have h4 : s * (s - 1).factorial < s * s ^ (s - 1) :=
+          Nat.mul_lt_mul_of_pos_left (lt_of_le_of_lt h2 h3) (by omega)
+        rw [← h1, ← pow_succ', Nat.sub_add_cancel (by omega)] at h4
+        exact h4
+      exact lt_of_lt_of_le hfac_lt ((Nat.pow_le_pow_left hs_le_k s).trans hks_le)
+  -- Finally `n ^ (1 + log₂ n) < |G| ≤ n^k * s! < n^(k + 1)`, so `log₂ n < k`!
+  have hlogn_lt_k : Real.logb 2 (n : ℝ) < (k : ℝ) := by
+    have hcardG_lt : (Nat.card G : ℝ) < (n : ℝ) ^ (k + 1) := by
+      have h1 : Nat.card G < n ^ (k + 1) := by
+        rw [pow_succ]
+        exact lt_of_le_of_lt hcardG_le_nk
+          (Nat.mul_lt_mul_of_pos_left hsfac_lt (Nat.pow_pos (by omega)))
+      exact_mod_cast h1
+    have hlt_pow : (n : ℝ) ^ (1 + Real.logb 2 (n : ℝ)) < (n : ℝ) ^ ((k + 1 : ℕ) : ℝ) := by
+      rw [Real.rpow_natCast]
+      exact lt_trans hord hcardG_lt
+    have hlt_exp : 1 + Real.logb 2 (n : ℝ) < ((k + 1 : ℕ) : ℝ) :=
+      (Real.rpow_lt_rpow_left_iff (by exact_mod_cast (by omega : 1 < n))).mp hlt_pow
+    push_cast at hlt_exp
+    linarith
+  exact ⟨k, t, s, N, hs1, ht1, hkt, hk5, hcardΩ, hsfac_lt, hlogn_lt_k,
+    hN_norm, hN_idx, lt_of_le_of_lt hN_idx hsfac_lt⟩
 
 /-! ### Section 1.1.2: Quasipolynomial Recurrence (`eq:recurrence0`) -/
 
@@ -463,24 +632,21 @@ theorem ci_reduces_to_si {Ω : Type*} [DecidableEq Ω]
     simp only [decide_true, decide_eq_true_eq] at h
     exact h
 
-/-- **Main Quasipolynomial-Time Theorems (SI, GI, CI — Theorems 1.1.1 and Corollary 1.1.2).**
-If the worst-case cost `T_SI(n)` of Babai's Master Algorithm for String Isomorphism on domains of
-size `n` satisfies the Master Algorithm recurrence `T_SI(n) ≤ q(n) * T_SI(9n / 10)` (`n ≥ 10`) for
-a quasipolynomially bounded branching factor `q(n)`, then:
-1. `T_SI(n)` is quasipolynomially bounded (`IsQuasipolyBounded T_SI`);
-2. `T_GI(n) := T_SI(n * n)` (via `gi_reduces_to_si`) is quasipolynomially bounded;
-3. `T_CI(n) := T_SI(n * n)` (via `ci_reduces_to_si`) is quasipolynomially bounded. -/
-theorem thm_SI_GI_CI_quasipoly {T_SI q : ℕ → ℝ}
-    (hT_pos : ∀ n : ℕ, 0 < T_SI n)
-    (hT_mono : Monotone T_SI)
+/-- **Quadratic-blowup corollary of `quasipoly_recurrence`.** If `f : ℕ → ℝ` satisfies the
+recurrence `f(n) ≤ q(n) * f(9n / 10)` (`n ≥ 10`) with a quasipolynomially bounded branching factor
+`q ≥ 1`, then both `f(n)` and `f(n * n)` (corresponding to quadratic domain blowups as in
+`gi_reduces_to_si` and `ci_reduces_to_si`) are quasipolynomially bounded. -/
+theorem quasipoly_recurrence_quadratic {f q : ℕ → ℝ}
+    (hf_pos : ∀ n : ℕ, 0 < f n)
+    (hf_mono : Monotone f)
     (hq_mono : Monotone q)
     (hq_ge1 : ∀ n : ℕ, 2 ≤ n → 1 ≤ q n)
     (hq_qp : IsQuasipolyBounded q)
-    (hrec : ∀ n : ℕ, 10 ≤ n → T_SI n ≤ q n * T_SI (9 * n / 10)) :
-    IsQuasipolyBounded T_SI ∧ IsQuasipolyBounded (fun n ↦ T_SI (n * n)) := by
-  have hSI := quasipoly_recurrence hT_pos hT_mono hq_mono hq_ge1 hq_qp hrec
-  refine ⟨hSI, ?_⟩
-  obtain ⟨C, c, hC_pos, hc_pos, hbound⟩ := hSI
+    (hrec : ∀ n : ℕ, 10 ≤ n → f n ≤ q n * f (9 * n / 10)) :
+    IsQuasipolyBounded f ∧ IsQuasipolyBounded (fun n ↦ f (n * n)) := by
+  have hf := quasipoly_recurrence hf_pos hf_mono hq_mono hq_ge1 hq_qp hrec
+  refine ⟨hf, ?_⟩
+  obtain ⟨C, c, hC_pos, hc_pos, hbound⟩ := hf
   refine ⟨C * (2 : ℝ) ^ c, c, by positivity, hc_pos, fun n hn2 ↦ ?_⟩
   have hn2_sq : 2 ≤ n * n := by nlinarith
   have h1 := hbound (n * n) hn2_sq

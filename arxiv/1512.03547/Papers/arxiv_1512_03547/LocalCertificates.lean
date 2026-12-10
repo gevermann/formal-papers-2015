@@ -162,16 +162,22 @@ private theorem alt_le_map_equiv_iff {H A : Type*} [Group H] [Fintype A] [Decida
     apply (permCongrMulEquiv e).injective
     simpa [σ'] using hg
 
-/-- **Theorem `thm:local-certificates` (Local certificates).** Let `G` act on a finite set `Ω`,
-let `φ : G →* Perm Γ`, let `x : Ω → Alph` be a string, and let `A ⊆ Γ` be a test set of size
-`k ≥ 9` with `|Ω| < 2 ^ (k - 2)`. Then either:
-- (a) `A` is full and admits a fullness certificate `K ≤ Aut_G(x) ⊓ G_A` with `Alt(A) ≤ K^A`, or
+/-- **Theorem `thm:local-certificates` (Local certificates with beard support).** Let `G` act on
+a finite set `Ω`, let `φ : G →* Perm Γ`, let `x : Ω → Alph` be a string, and let `A ⊆ Γ` be a
+test set of size `k ≥ 9` with `|Ω| < 2 ^ (k - 2)`. Then either:
+- (a) `A` is full and admits a fullness certificate `K ≤ Aut_G(x) ⊓ G_A` with `Alt(A) ≤ K^A`
+  that **fixes every `K`-unaffected point of `Ω` pointwise** (via `thm_unaffected`), or
 - (b) `A` is not full and admits a non-fullness certificate `M ≤ Perm A` with `Alt(A) ≰ M` and
   `Aut_G(x)_A^A ≤ M`. -/
 theorem thm_local_certificates {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     [DecidableEq Γ] (φ : G →* Perm Γ) (x : Ω → Alph) (A : Finset Γ) {k : ℕ}
     (hA : #A = k) (hk : 9 ≤ k) (hΩ : Nat.card Ω < 2 ^ (k - 2)) :
-    (IsFullSet φ x A ∧ ∃ K : Subgroup G, FullnessCert φ x A K) ∨
+    (IsFullSet φ x A ∧ ∃ K : Subgroup G, FullnessCert φ x A K ∧
+      ∀ g ∈ K, ∀ ω : Ω,
+        alternatingGroup A ≤
+          (K.comap (setStab φ A).subtype ⊓ stabilizer (setStab φ A) ω).map
+            (restrictToSubset φ A) →
+        g • ω = ω) ∨
     (¬ IsFullSet φ x A ∧ ∃ M : Subgroup (Perm A), NonFullnessCert φ x A M) := by
   classical
   have _ : Fintype Ω := Fintype.ofFinite Ω
@@ -187,12 +193,17 @@ theorem thm_local_certificates {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulA
       autSetStab φ x A ≤ H →
       (∀ g ∈ H, ∀ ω : Ω, ω ∈ W ↔ g.1 • ω ∈ W) →
       (∀ g ∈ H, ∀ ω ∈ W, x (g.1⁻¹ • ω) = x ω) →
-      (∃ K : Subgroup G, FullnessCert φ x A K) ∨
+      (∃ K : Subgroup G, FullnessCert φ x A K ∧
+        ∀ g ∈ K, ∀ ω : Ω,
+          alternatingGroup A ≤
+            (K.comap (setStab φ A).subtype ⊓ stabilizer (setStab φ A) ω).map
+              (restrictToSubset φ A) →
+          g • ω = ω) ∨
       (∃ M : Subgroup (Perm A), NonFullnessCert φ x A M) by
     rcases hbeard (Fintype.card Ω) ∅ ⊤ (by simp) le_top
       (fun _ _ _ ↦ by simp) (fun _ _ _ h ↦ (notMem_empty _ h).elim) with
-      ⟨K, hK⟩ | ⟨M, hM⟩
-    · exact Or.inl ⟨isFullSet_of_fullnessCert hK, K, hK⟩
+      ⟨K, hK, hKfix⟩ | ⟨M, hM⟩
+    · exact Or.inl ⟨isFullSet_of_fullnessCert hK, K, hK, hKfix⟩
     · exact Or.inr ⟨not_isFullSet_of_nonFullnessCert hM, M, hM⟩
   intro n
   induction n using Nat.strong_induction_on with
@@ -224,7 +235,7 @@ theorem thm_local_certificates {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulA
         let D : Set Ω := {ω : Ω | ¬ IsAffected ψH ω}
         let K_H : Subgroup H := fixingSubgroup H D
         let K : Subgroup G := (K_H.map H.subtype).map (setStab φ A).subtype
-        refine ⟨K, ?_, ?_, ?_⟩
+        refine ⟨K, ⟨?_, ?_, ?_⟩, ?_⟩
         · -- `K ≤ StringAut x`: every `g ∈ K` fixes `D ⊇ Wᶜ` pointwise and preserves `x` on `W`.
           intro g hg
           rcases Subgroup.mem_map.mp hg with ⟨g₁, hg₁, rfl⟩
@@ -259,6 +270,30 @@ theorem thm_local_certificates {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulA
           refine ⟨g.1.1, ?_, hg⟩
           change g.1.1.1 ∈ K
           exact Subgroup.mem_map.mpr ⟨g.1.1, Subgroup.mem_map.mpr ⟨g.1, g.2, rfl⟩, rfl⟩
+        · -- Every `g ∈ K` fixes every `K`-unaffected point `ω : Ω` pointwise.
+          intro g hg ω hω_unaff
+          rcases Subgroup.mem_map.mp hg with ⟨g₁, hg₁, rfl⟩
+          rcases Subgroup.mem_map.mp hg₁ with ⟨g₂, hg₂, rfl⟩
+          have hωD : ω ∈ D := by
+            change ¬ IsAffected ψH ω
+            rw [isAffected_iff, not_not]
+            intro τ hτ
+            have hτA : (permCongrMulEquiv eA).symm τ ∈ alternatingGroup A := by
+              rw [mem_alternatingGroup] at hτ ⊢
+              simpa [permCongrMulEquiv] using hτ
+            obtain ⟨a, ⟨haK, ha_stab⟩, ha_eq⟩ := Subgroup.mem_map.mp (hω_unaff hτA)
+            rcases Subgroup.mem_map.mp haK with ⟨a₁, ha₁, ha₁_eq⟩
+            rcases Subgroup.mem_map.mp ha₁ with ⟨a₂, -, ha₂_eq⟩
+            have ha_val : a = a₂.1 :=
+              Subtype.ext (ha₁_eq.symm.trans (congrArg Subtype.val ha₂_eq.symm))
+            refine ⟨a₂, ?_, ?_⟩
+            · change a₂.1.1 • ω = ω
+              have hfix : a.1 • ω = ω := ha_stab
+              rwa [ha_val] at hfix
+            · change (permCongrMulEquiv eA) (restrictToSubset φ A a₂.1) = τ
+              rw [← ha_val, ha_eq]
+              simp
+          exact (mem_fixingSubgroup_iff H).mp hg₂ ω hωD
       · -- Beard grows: `W' = W ∪ Aff` has `#(W'ᶜ) < #(Wᶜ) = n`.
         let W' : Finset Ω := W ∪ Aff
         have hW'_lt : #(W'ᶜ) < n := by
@@ -429,21 +464,27 @@ theorem prop_mindeg5 {G Ω Γ Alph : Type*} [Group G] [Finite G] [MulAction G Ω
 5. **Case 2c (Large fixed-point set)**: the fixed-point set `D = {γ | ∀ σ ∈ F_Γ, σ γ = γ}` has
    `5 * |D| ≥ 4 * |Γ|` and contains no full `k`-subset (feeding directly into `prop_localguide`). -/
 def AggregateOutcome {G Ω Γ Alph : Type*} [Group G] [MulAction G Ω] [Fintype Γ] [DecidableEq Γ]
-    (φ : G →* Perm Γ) (x : Ω → Alph) (k : ℕ) (F_Γ : Subgroup (Perm Γ)) : Prop :=
-  -- Case 1: large sideburn
+    (φ : G →* Perm Γ) (x : Ω → Alph) (k : ℕ) (F : Subgroup G) : Prop :=
+  let F_Γ : Subgroup (Perm Γ) := F.map φ
+  -- Case 1: large sideburn from a certificate `K ≤ F`
   (∃ (A : Finset Γ) (K : Subgroup G) (hK : FullnessCert φ x A K),
-      #A = k ∧ Fintype.card Γ ≤ 5 * #(sideburn φ A K hK.le_setStab)) ∨
-  -- Case 2a: colored `4/5`-partition of `Γ`
+      K ≤ F ∧ #A = k ∧ Fintype.card Γ ≤ 5 * #(sideburn φ A K hK.le_setStab)) ∨
+  -- Case 2a: `F_Γ`-invariant colored `4/5`-partition of `Γ`
   (∃ (C : Type) (_ : DecidableEq C) (P : ColoredPartition Γ C) (_ : DecidableRel P.equiv.r),
-      P.IsAlphaPartition (4 / 5 : ℝ)) ∨
-  -- Case 2b1: dominant orbit `C` (`|C| > 4m/5`) on which `F_Γ` is 2-transitive
+      P.IsInvariantUnder F_Γ ∧ P.IsAlphaPartition (4 / 5 : ℝ)) ∨
+  -- Case 2b1: dominant `F_Γ`-orbit `C` (`|C| > 4m/5`) on which `F_Γ` is 2-transitive
   (∃ C : Finset Γ, 4 * Fintype.card Γ < 5 * #C ∧
+      (∀ σ ∈ F_Γ, ∀ γ : Γ, σ γ ∈ C ↔ γ ∈ C) ∧
       (∀ γ₁ ∈ C, ∀ γ₂ ∈ C, ∃ σ ∈ F_Γ, σ γ₁ = γ₂) ∧
       (∀ a₁ ∈ C, ∀ b₁ ∈ C, a₁ ≠ b₁ → ∀ a₂ ∈ C, ∀ b₂ ∈ C, a₂ ≠ b₂ →
         ∃ σ ∈ F_Γ, σ a₁ = a₂ ∧ σ b₁ = b₂)) ∨
-  -- Case 2b2: dominant orbit `C` (`|C| > 4m/5`) with a nontrivial biregular digraph of defect ≥ 1/2
-  (∃ (C : Finset Γ) (R : C → C → Prop), 4 * Fintype.card Γ < 5 * #C ∧
+  -- Case 2b2: dominant `F_Γ`-orbit `C` (`|C| > 4m/5`) with an `F_Γ`-invariant nontrivial
+  -- biregular orbital digraph of relative symmetry defect `≥ 1/2`
+  (∃ (C : Finset Γ) (hC_inv : ∀ σ ∈ F_Γ, ∀ γ : Γ, σ γ ∈ C ↔ γ ∈ C) (R : C → C → Prop),
+      4 * Fintype.card Γ < 5 * #C ∧
       (∀ u : C, ¬ R u u) ∧
+      (∀ σ (hσ : σ ∈ F_Γ) (u v : C),
+        R ⟨σ u.1, (hC_inv σ hσ u.1).mpr u.2⟩ ⟨σ v.1, (hC_inv σ hσ v.1).mpr v.2⟩ ↔ R u v) ∧
       (∀ T : Finset C, IsDefectSet (digraphAut R) T → Fintype.card C ≤ 2 * #T)) ∨
   -- Case 2c: fixed-point set `D` of size `≥ 4m/5` with no full `k`-subset
   (∃ D : Finset Γ, 4 * Fintype.card Γ ≤ 5 * #D ∧
@@ -452,19 +493,19 @@ def AggregateOutcome {G Ω Γ Alph : Type*} [Group G] [MulAction G Ω] [Fintype 
 
 /-- **Theorem `thm:aggregate` (`AggregateCertificates`).** Let `φ : G →* Perm Γ`, `x : Ω → Σ`,
 `9 ≤ k`, `8 ≤ |Γ|`, and let `F ≤ G` be a subgroup containing a fullness certificate `K(A)` for
-every full `k`-subset `A ⊆ Γ` (as provided by `thm_local_certificates`). Then `F_Γ = F.map φ`
-satisfies the 5-way structural dichotomy `AggregateOutcome φ x k F_Γ`. -/
+every full `k`-subset `A ⊆ Γ` (as provided by `thm_local_certificates`). Then `F` satisfies the
+`F_Γ`-invariant 5-way structural dichotomy `AggregateOutcome φ x k F`. -/
 theorem thm_aggregate {G Ω Γ Alph : Type*} [Group G] [MulAction G Ω] [Fintype Γ] [DecidableEq Γ]
     (φ : G →* Perm Γ) (x : Ω → Alph) {k : ℕ} (hk : 9 ≤ k) (hΓ8 : 8 ≤ Fintype.card Γ)
     (F : Subgroup G)
     (hF_certs : ∀ A : Finset Γ, #A = k → IsFullSet φ x A →
       ∃ K : Subgroup G, FullnessCert φ x A K ∧ K ≤ F) :
-    AggregateOutcome φ x k (F.map φ) := by
+    AggregateOutcome φ x k F := by
   classical
   set F_Γ : Subgroup (Perm Γ) := F.map φ with hF_Γ_def
-  -- Case 1: check if any full `k`-subset has a large sideburn (`|sideburn| ≥ m / 5`).
+  -- Case 1: check if any full `k`-subset has a large sideburn (`|sideburn| ≥ m / 5`) from `K ≤ F`.
   by_cases hcase1 : ∃ (A : Finset Γ) (K : Subgroup G) (hK : FullnessCert φ x A K),
-      #A = k ∧ Fintype.card Γ ≤ 5 * #(sideburn φ A K hK.le_setStab)
+      K ≤ F ∧ #A = k ∧ Fintype.card Γ ≤ 5 * #(sideburn φ A K hK.le_setStab)
   · exact Or.inl hcase1
   -- Case 2: examine the orbits of `F_Γ` on `Γ`.
   let orb : Γ → Finset Γ := fun γ ↦ univ.filter fun δ : Γ ↦ ∃ σ ∈ F_Γ, σ γ = δ
@@ -523,11 +564,22 @@ theorem thm_aggregate {G Ω Γ Alph : Type*} [Group G] [MulAction G Ω] [Fintype
       obtain ⟨σ₁, hσ₁, rfl⟩ := (mem_filter.mp hγ₁).2
       obtain ⟨σ₂, hσ₂, rfl⟩ := (mem_filter.mp hγ₂).2
       exact ⟨σ₂ * σ₁⁻¹, F_Γ.mul_mem hσ₂ (F_Γ.inv_mem hσ₁), by simp⟩
+    have hC_inv_iff : ∀ σ ∈ F_Γ, ∀ γ : Γ, σ γ ∈ C ↔ γ ∈ C := by
+      intro σ hσ γ
+      constructor
+      · intro hγ
+        obtain ⟨τ, hτ, hτ_eq⟩ := (mem_filter.mp hγ).2
+        refine mem_filter.mpr ⟨mem_univ _, σ⁻¹ * τ, F_Γ.mul_mem (F_Γ.inv_mem hσ) hτ, ?_⟩
+        change σ⁻¹ (τ γ₀) = γ
+        rw [hτ_eq]; simp
+      · intro hγ
+        obtain ⟨τ, hτ, rfl⟩ := (mem_filter.mp hγ).2
+        exact mem_filter.mpr ⟨mem_univ _, σ * τ, F_Γ.mul_mem hσ hτ, rfl⟩
     by_cases h2trans : ∀ a₁ ∈ C, ∀ b₁ ∈ C, a₁ ≠ b₁ → ∀ a₂ ∈ C, ∀ b₂ ∈ C, a₂ ≠ b₂ →
         ∃ σ ∈ F_Γ, σ a₁ = a₂ ∧ σ b₁ = b₂
     · -- Case 2b1: `F_Γ` is 2-transitive on `C`!
       right; right; left
-      exact ⟨C, hC_big, hC_trans, h2trans⟩
+      exact ⟨C, hC_big, hC_inv_iff, hC_trans, h2trans⟩
     · -- Case 2b2: `F_Γ` is transitive on `C` but NOT 2-transitive!
       -- Pick `(a₁, b₁)` and `(a₂, b₂)` in distinct off-diagonal orbitals on `C`.
       right; right; right; left
@@ -624,7 +676,7 @@ theorem thm_aggregate {G Ω Γ Alph : Type*} [Group G] [MulAction G Ω] [Fintype
         have hR1 : R u₁ v₁ := ⟨1, F_Γ.one_mem, rfl, rfl⟩
         have hR2 : ¬ R u₂ v₂ := fun ⟨τ, hτ, h1, h2⟩ ↦ hno_orb τ hτ h1 h2
         exact hR2 (hiff.mpr hR1)
-      refine ⟨C, R, hC_big, hirrefl, fun T hT ↦ ?_⟩
+      refine ⟨C, hC_inv_iff, R, hC_big, hirrefl, hR_aut, fun T hT ↦ ?_⟩
       exact cor_reg_defect (E := R) hirrefl
         ((isBiregular_iff (E := R)).mpr
           ⟨#(univ.filter fun v : C ↦ R ⟨a₁, ha₁⟩ v),
@@ -664,7 +716,31 @@ theorem thm_aggregate {G Ω Γ Alph : Type*} [Group G] [MulAction G Ω] [Fintype
           by_cases h1 : γ₁ ∈ D
           · simp only [h1, ↓reduceIte] at h; simp [h1, h]
           · simp only [h1, ↓reduceIte] at h; simp [h1, h.1] }
-    refine ⟨Bool, inferInstance, P, inferInstance,
+    have hP_inv : P.IsInvariantUnder F_Γ := by
+      rw [ColoredPartition.isInvariantUnder_iff]
+      intro σ hσ
+      have hD_inv : ∀ γ : Γ, σ γ ∈ D ↔ γ ∈ D := fun γ ↦ by
+        simp only [D, mem_filter, mem_univ, true_and]
+        constructor
+        · intro h τ hτ
+          simpa using h (σ * τ * σ⁻¹) (F_Γ.mul_mem (F_Γ.mul_mem hσ hτ) (F_Γ.inv_mem hσ))
+        · intro h τ hτ
+          have h1 : σ γ = γ := h σ hσ
+          rw [h1]
+          exact h τ hτ
+      refine ⟨fun γ ↦ by simp [P, hD_inv], fun γ₁ γ₂ ↦ ?_⟩
+      change rel γ₁ γ₂ ↔ rel (σ γ₁) (σ γ₂)
+      simp only [rel, hD_inv]
+      by_cases h1 : γ₁ ∈ D
+      · simp only [h1, ↓reduceIte]
+      · simp only [h1, ↓reduceIte]
+        constructor
+        · rintro ⟨h2, τ, hτ, rfl⟩
+          exact ⟨h2, σ * τ * σ⁻¹, F_Γ.mul_mem (F_Γ.mul_mem hσ hτ) (F_Γ.inv_mem hσ), by simp⟩
+        · rintro ⟨h2, τ, hτ, hτ_eq⟩
+          refine ⟨h2, σ⁻¹ * τ * σ, F_Γ.mul_mem (F_Γ.mul_mem (F_Γ.inv_mem hσ) hτ) hσ, ?_⟩
+          simp [hτ_eq]
+    refine ⟨Bool, inferInstance, P, inferInstance, hP_inv,
       (ColoredPartition.isAlphaPartition_iff P (4 / 5 : ℝ)).mpr
         ⟨(ColoredPartition.isAdmissible_iff P).mpr ?_, ?_⟩⟩
     · intro γ hγ_col

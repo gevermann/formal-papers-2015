@@ -31,9 +31,8 @@ Sections 7.3–7.10 (`main.tex:3523–4662`) of Babai, *Graph Isomorphism in Qua
 - `lem_UPCC_to_bipartite`: Lemma `lem:UPCC-to-bipartite` — reducing a UPCC `X` to either a colored
   `β`-partition or a nontrivial semiregular bipartite graph on `(C₂, Cᵢ)` with `|C₂| > β n`,
   `|Cᵢ| < |C₂| / 2`, and relative symmetry defect `≥ 1/2`.
-- `lem_contracting` and `lem_imprimitive`: Lemmas `lem:contracting` and `lem:imprimitive` —
-  handling the imprimitive case of Bipartite Split-or-Johnson via block contraction and
-  `prop_semiregular_defect`.
+- `lem_contracting`: Lemma `lem:contracting` — handling the imprimitive case of Bipartite
+  Split-or-Johnson via block contraction and `prop_semiregular_defect`.
 - `obs_trace` and `cor_johnson_individualize`: Observation `obs:trace` and Corollary
   `cor:johnson-individualize` — a uniform hypergraph with defect set `S` is determined by its trace
   on `S`, so individualizing `S(v)` separates `v` from every non-twin.
@@ -51,36 +50,74 @@ namespace Papers.arxiv_1512_03547
 
 /-! ### Johnson Scheme Embeddings and Split-or-Johnson Outcome -/
 
-/-- A nontrivial Johnson scheme `J(m, t)` (`2 ≤ t`, `2 * t < m`) embedded on a subset `W ⊆ Ω`,
-witnessed by a bijection between `W` and the `t`-subsets of `Fin m`. -/
-def IsJohnsonSchemeOn {Ω : Type*} (W : Finset Ω) (m t : ℕ) : Prop :=
-  2 ≤ t ∧ 2 * t < m ∧ Nonempty ({x // x ∈ W} ≃ Finset.powersetCard t (univ : Finset (Fin m)))
+/-- Restriction of a `W`-invariant permutation group `G ≤ Perm Ω` to `Perm {x // x ∈ W}`. -/
+def restrictPermSubgroup {Ω : Type*} (G : Subgroup (Perm Ω)) (W : Finset Ω)
+    (_hW : ∀ g ∈ G, ∀ x : Ω, g x ∈ W ↔ x ∈ W) : Subgroup (Perm {x // x ∈ W}) where
+  carrier := {σ : Perm {x // x ∈ W} | ∃ g ∈ G, ∀ x : {x // x ∈ W}, (σ x).1 = g x.1}
+  one_mem' := ⟨1, G.one_mem, fun _ ↦ rfl⟩
+  mul_mem' := by
+    rintro σ τ ⟨g, hg, hσ⟩ ⟨h, hh, hτ⟩
+    exact ⟨g * h, G.mul_mem hg hh, fun x ↦ by
+      simp only [Perm.mul_apply, hσ, hτ]⟩
+  inv_mem' := by
+    rintro σ ⟨g, hg, hσ⟩
+    refine ⟨g⁻¹, G.inv_mem hg, fun x ↦ ?_⟩
+    have h1 := hσ (σ⁻¹ x)
+    have h2 : σ (σ⁻¹ x) = x := σ.apply_symm_apply x
+    rw [h2] at h1
+    exact (Perm.inv_eq_iff_eq.mpr h1).symm
 
-theorem isJohnsonSchemeOn_iff {Ω : Type*} {W : Finset Ω} {m t : ℕ} :
-    IsJohnsonSchemeOn W m t ↔
+theorem mem_restrictPermSubgroup {Ω : Type*} {G : Subgroup (Perm Ω)} {W : Finset Ω}
+    {hW : ∀ g ∈ G, ∀ x : Ω, g x ∈ W ↔ x ∈ W} {σ : Perm {x // x ∈ W}} :
+    σ ∈ restrictPermSubgroup G W hW ↔ ∃ g ∈ G, ∀ x : {x // x ∈ W}, (σ x).1 = g x.1 :=
+  Iff.rfl
+
+/-- A nontrivial Johnson scheme `J(m, t)` (`2 ≤ t`, `2 * t < m`) embedded on a `G`-invariant
+subset `W ⊆ Ω`: witnessed by a bijection `e : W ≃ powersetCard t (Fin m)` whose induced Johnson
+adjacency (`|(e x) ∩ (e y)| = t - 1`) is preserved by every `g ∈ G`. -/
+def IsJohnsonSchemeOn {Ω : Type*} (G : Subgroup (Perm Ω)) (W : Finset Ω) (m t : ℕ) : Prop :=
+  2 ≤ t ∧ 2 * t < m ∧
+    ∃ hW : ∀ g ∈ G, ∀ x : Ω, g x ∈ W ↔ x ∈ W,
+    ∃ e : {x // x ∈ W} ≃ Finset.powersetCard t (univ : Finset (Fin m)),
+      ∀ g (hg : g ∈ G) (x y : {x // x ∈ W}),
+        #((e ⟨g x.1, (hW g hg x.1).mpr x.2⟩).1 ∩ (e ⟨g y.1, (hW g hg y.1).mpr y.2⟩).1) = t - 1 ↔
+        #((e x).1 ∩ (e y).1) = t - 1
+
+theorem isJohnsonSchemeOn_iff {Ω : Type*} {G : Subgroup (Perm Ω)} {W : Finset Ω} {m t : ℕ} :
+    IsJohnsonSchemeOn G W m t ↔
       2 ≤ t ∧ 2 * t < m ∧
-        Nonempty ({x // x ∈ W} ≃ Finset.powersetCard t (univ : Finset (Fin m))) := Iff.rfl
+        ∃ hW : ∀ g ∈ G, ∀ x : Ω, g x ∈ W ↔ x ∈ W,
+        ∃ e : {x // x ∈ W} ≃ Finset.powersetCard t (univ : Finset (Fin m)),
+          ∀ g (hg : g ∈ G) (x y : {x // x ∈ W}),
+            #((e ⟨g x.1, (hW g hg x.1).mpr x.2⟩).1 ∩
+                (e ⟨g y.1, (hW g hg y.1).mpr y.2⟩).1) = t - 1 ↔
+            #((e x).1 ∩ (e y).1) = t - 1 := Iff.rfl
 
-/-- The Split-or-Johnson dichotomy on a finite set `Ω` with threshold `α`: either (a) a colored
-`α`-partition of `Ω`, or (b) a nontrivial Johnson scheme embedded on a subset `W ⊆ Ω` of size
-`|W| ≥ α |Ω|`. -/
-def SplitOrJohnsonOutcome (Ω : Type*) [Fintype Ω] (α : ℝ) : Prop :=
+/-- The Split-or-Johnson dichotomy on a finite set `Ω` with symmetry group `G ≤ Perm Ω` and
+threshold `α`: either (a) a `G`-invariant colored `α`-partition of `Ω`, or (b) a `G`-invariant
+nontrivial Johnson scheme embedded on a subset `W ⊆ Ω` of size `|W| ≥ α |Ω|`. -/
+def SplitOrJohnsonOutcome {Ω : Type*} [Fintype Ω] (G : Subgroup (Perm Ω)) (α : ℝ) : Prop :=
   (∃ (C : Type) (_ : DecidableEq C) (P : ColoredPartition Ω C) (_ : DecidableRel P.equiv.r),
-      P.IsAlphaPartition α) ∨
-  (∃ (W : Finset Ω) (m t : ℕ), α * (Fintype.card Ω : ℝ) ≤ #W ∧ IsJohnsonSchemeOn W m t)
+      P.IsInvariantUnder G ∧ P.IsAlphaPartition α) ∨
+  (∃ (W : Finset Ω) (m t : ℕ), α * (Fintype.card Ω : ℝ) ≤ #W ∧ IsJohnsonSchemeOn G W m t)
 
-/-- Extending a colored `α`-partition on a subset `W ⊆ Ω` (`|W| > α₀ |Ω|`, `α = α₀ |Ω| / |W|`)
-to a colored `α₀`-partition on all of `Ω` by placing `Ω \ W` in a separate color class. -/
+/-- Extending a `G_W`-invariant colored `α`-partition on a `G`-invariant subset `W ⊆ Ω`
+(`|W| ≥ α₀ |Ω|`, `α |W| ≤ α₀ |Ω|`) to a `G`-invariant colored `α₀`-partition on all of `Ω` by
+placing `Ω \ W` in a separate color class. -/
 theorem lift_alphaPartition_of_subset {Ω : Type*} [Fintype Ω]
-    {W : Finset Ω} {α₀ α : ℝ} (hα₀ : (1 / 2 : ℝ) ≤ α₀)
+    {G : Subgroup (Perm Ω)} {W : Finset Ω}
+    (hW_inv : ∀ g ∈ G, ∀ x : Ω, g x ∈ W ↔ x ∈ W)
+    {α₀ α : ℝ} (hα₀ : (1 / 2 : ℝ) ≤ α₀)
     (hW : α₀ * (Fintype.card Ω : ℝ) ≤ #W)
     (hrel : α * (#W : ℝ) ≤ α₀ * (Fintype.card Ω : ℝ))
     {C : Type} [DecidableEq C] (P : ColoredPartition {x // x ∈ W} C) [DecidableRel P.equiv.r]
+    (hP_inv : P.IsInvariantUnder (restrictPermSubgroup G W hW_inv))
     (hP : P.IsAlphaPartition α) :
     ∃ (C' : Type) (_ : DecidableEq C') (P' : ColoredPartition Ω C') (_ : DecidableRel P'.equiv.r),
-      P'.IsAlphaPartition α₀ := by
+      P'.IsInvariantUnder G ∧ P'.IsAlphaPartition α₀ := by
   classical
   rw [ColoredPartition.isAlphaPartition_iff, ColoredPartition.isAdmissible_iff] at hP
+  rw [ColoredPartition.isInvariantUnder_iff] at hP_inv
   let rel : Ω → Ω → Prop := fun x y ↦
     if hx : x ∈ W then
       if hy : y ∈ W then P.equiv.r ⟨x, hx⟩ ⟨y, hy⟩ else False
@@ -116,7 +153,37 @@ theorem lift_alphaPartition_of_subset {Ω : Type*} [Fintype Ω]
             exact congrArg some (P.color_eq_of_rel h)
           · simp only [hx, hy, ↓reduceDIte] at h
         · simp only [hx, ↓reduceDIte] at h; simp only [hx, h, ↓reduceDIte] }
-  refine ⟨Option C, inferInstance, P', inferInstance,
+  have hP'_inv : P'.IsInvariantUnder G := by
+    rw [ColoredPartition.isInvariantUnder_iff]
+    intro g hg
+    let σ : Perm {x // x ∈ W} :=
+      { toFun := fun x ↦ ⟨g x.1, (hW_inv g hg x.1).mpr x.2⟩
+        invFun := fun x ↦ ⟨g⁻¹ x.1, (hW_inv g⁻¹ (G.inv_mem hg) x.1).mpr x.2⟩
+        left_inv := fun x ↦ Subtype.ext (g.symm_apply_apply x.1)
+        right_inv := fun x ↦ Subtype.ext (g.apply_symm_apply x.1) }
+    have hσ : σ ∈ restrictPermSubgroup G W hW_inv := ⟨g, hg, fun _ ↦ rfl⟩
+    obtain ⟨hcol, hrel_inv⟩ := hP_inv σ hσ
+    refine ⟨fun x ↦ ?_, fun x y ↦ ?_⟩
+    · dsimp only [P']
+      by_cases hx : x ∈ W
+      · have hgx : g x ∈ W := (hW_inv g hg x).mpr hx
+        simp only [hx, hgx, ↓reduceDIte]
+        exact congrArg some (hcol ⟨x, hx⟩)
+      · have hgx : g x ∉ W := fun h ↦ hx ((hW_inv g hg x).mp h)
+        simp only [hx, hgx, ↓reduceDIte]
+    · change rel x y ↔ rel (g x) (g y)
+      simp only [rel]
+      by_cases hx : x ∈ W
+      · have hgx : g x ∈ W := (hW_inv g hg x).mpr hx
+        by_cases hy : y ∈ W
+        · have hgy : g y ∈ W := (hW_inv g hg y).mpr hy
+          simp only [hx, hy, hgx, hgy, ↓reduceDIte]
+          exact hrel_inv ⟨x, hx⟩ ⟨y, hy⟩
+        · have hgy : g y ∉ W := fun h ↦ hy ((hW_inv g hg y).mp h)
+          simp only [hx, hy, hgx, hgy, ↓reduceDIte]
+      · have hgx : g x ∉ W := fun h ↦ hx ((hW_inv g hg x).mp h)
+        simp only [hx, hgx, ↓reduceDIte, hW_inv g hg]
+  refine ⟨Option C, inferInstance, P', inferInstance, hP'_inv,
     (ColoredPartition.isAlphaPartition_iff P' α₀).mpr
       ⟨(ColoredPartition.isAdmissible_iff P').mpr ?_, ?_⟩⟩
   · intro x hx
@@ -244,17 +311,19 @@ theorem lem_reduce_part2_by_color {V₁ V₂ : Type*} [Fintype V₁]
 /-! ### Section 7.4: Lemma `lem:UPCC-to-bipartite` -/
 
 /-- **Lemma `lem:UPCC-to-bipartite`.** Let `X` be a uniprimitive coherent configuration (UPCC) on
-a finite vertex set `V` and let `2/3 ≤ β < 1`. Fixing any `x ∈ V` and partitioning `V` into its
-out-neighborhoods `C_i = {y | X.color x y = i}`, either:
-1. every `C_i` has size `≤ β |V|`, yielding a colored `β`-partition of `V`; or
+a finite vertex set `V` and let `2/3 ≤ β < 1`. Fixing any `x₀ ∈ V` and partitioning `V` into its
+out-neighborhoods `C_i = {y | X.color x₀ y = i}`, either:
+1. every `C_i` has size `≤ β |V|`, yielding a colored `β`-partition of `V` invariant under
+   `X.ccAut ⊓ fixingSubgroup (Perm V) {x₀}`; or
 2. some off-diagonal color `c₂` has `|C_{c₂}| > β |V|`, and for some third color `cᵢ ≠ c₂`
-   (`cᵢ ≠ X.vcolor x`) and some off-diagonal color `cⱼ ≠ c₂`, the induced bipartite graph
+   (`cᵢ ≠ X.vcolor x₀`) and some color `cⱼ`, the induced bipartite graph
    `E(u, v) ↔ X.color u v = cⱼ` on `(C_{c₂}, C_{cᵢ})` is nontrivial and semiregular with
    `|C_{cᵢ}| < |C_{c₂}| / 2` and relative symmetry defect `≥ 1/2` in `C_{c₂}`. -/
 theorem lem_UPCC_to_bipartite {V ι : Type*} [Fintype V] [DecidableEq V] [DecidableEq ι]
     (X : ClassicalCC V ι) (hupcc : X.IsUniprimitive) {β : ℝ} (hβ : (2 / 3 : ℝ) ≤ β)
     (x₀ : V) :
     (∃ (C : Type) (_ : DecidableEq C) (P : ColoredPartition V C) (_ : DecidableRel P.equiv.r),
+      P.IsInvariantUnder (X.ccAut ⊓ fixingSubgroup (Perm V) ({x₀} : Set V)) ∧
       P.IsAlphaPartition β) ∨
     ∃ (c₂ cᵢ cⱼ : ι),
       c₂ ≠ X.vcolor x₀ ∧ cᵢ ≠ X.vcolor x₀ ∧ cᵢ ≠ c₂ ∧
@@ -294,7 +363,17 @@ theorem lem_UPCC_to_bipartite {V ι : Type*} [Fintype V] [DecidableEq V] [Decida
         simp only [C, mem_filter, mem_univ, true_and] at hmy hmz
         exact hmy.symm.trans hmz
       · intro h; simp only [rep, h]
-    refine ⟨Fin (Fintype.card V), inferInstance, P, inferInstance,
+    have hP_inv : P.IsInvariantUnder (X.ccAut ⊓ fixingSubgroup (Perm V) ({x₀} : Set V)) := by
+      rw [ColoredPartition.isInvariantUnder_iff]
+      intro g ⟨hg_cc, hg_fix⟩
+      have hgx₀ : g x₀ = x₀ := hg_fix ⟨x₀, Set.mem_singleton x₀⟩
+      have hcol : ∀ y : V, X.color x₀ (g y) = X.color x₀ y := fun y ↦ by
+        calc X.color x₀ (g y) = X.color (g x₀) (g y) := by rw [hgx₀]
+          _ = X.color x₀ y := (X.mem_ccAut.mp hg_cc) x₀ y
+      exact ⟨fun y ↦ by simp only [P, rep, hcol],
+        fun y z ↦ by change X.color x₀ y = X.color x₀ z ↔ X.color x₀ (g y) = X.color x₀ (g z)
+                     rw [hcol, hcol]⟩
+    refine ⟨Fin (Fintype.card V), inferInstance, P, inferInstance, hP_inv,
       (ColoredPartition.isAlphaPartition_iff P β).mpr
         ⟨(ColoredPartition.isAdmissible_iff P).mpr ?_, ?_⟩⟩
     · intro y hy
@@ -721,27 +800,107 @@ theorem cor_johnson_individualize {V₁ Γ : Type*} [Fintype Γ] [DecidableEq Γ
 
 /-! ### Section 7.3: UPCC Split-or-Johnson and Extended Design Lemma -/
 
+/-- Lifting a `G_W`-invariant Johnson scheme on `W' ⊆ W` to a `G`-invariant Johnson scheme on
+`W'.image Subtype.val ⊆ Ω`. -/
+private theorem lift_johnsonScheme_of_subset {Ω : Type*} [DecidableEq Ω]
+    {G : Subgroup (Perm Ω)} {W : Finset Ω}
+    (hW_inv : ∀ g ∈ G, ∀ x : Ω, g x ∈ W ↔ x ∈ W)
+    {W' : Finset {x // x ∈ W}} {m t : ℕ}
+    (hJ : IsJohnsonSchemeOn (restrictPermSubgroup G W hW_inv) W' m t) :
+    IsJohnsonSchemeOn G (W'.image Subtype.val) m t := by
+  rcases hJ with ⟨ht2, h2tm, hW'_inv, e, he_adj⟩
+  have hW''_inv : ∀ g ∈ G, ∀ x : Ω, g x ∈ W'.image Subtype.val ↔ x ∈ W'.image Subtype.val := by
+    intro g hg x
+    let σ : Perm {y // y ∈ W} :=
+      { toFun := fun y ↦ ⟨g y.1, (hW_inv g hg y.1).mpr y.2⟩
+        invFun := fun y ↦ ⟨g⁻¹ y.1, (hW_inv g⁻¹ (G.inv_mem hg) y.1).mpr y.2⟩
+        left_inv := fun y ↦ Subtype.ext (g.symm_apply_apply y.1)
+        right_inv := fun y ↦ Subtype.ext (g.apply_symm_apply y.1) }
+    have hσ : σ ∈ restrictPermSubgroup G W hW_inv := ⟨g, hg, fun _ ↦ rfl⟩
+    constructor
+    · intro hgx
+      obtain ⟨u, hu, hu_eq⟩ := mem_image.mp hgx
+      have hxW : x ∈ W := (hW_inv g hg x).mp (hu_eq ▸ u.2)
+      have hσx : σ ⟨x, hxW⟩ = u := Subtype.ext hu_eq.symm
+      have hxW' : ⟨x, hxW⟩ ∈ W' := (hW'_inv σ hσ ⟨x, hxW⟩).mp (hσx.symm ▸ hu)
+      exact mem_image.mpr ⟨⟨x, hxW⟩, hxW', rfl⟩
+    · intro hx
+      obtain ⟨u, hu, rfl⟩ := mem_image.mp hx
+      have hσu : σ u ∈ W' := (hW'_inv σ hσ u).mpr hu
+      exact mem_image.mpr ⟨σ u, hσu, rfl⟩
+  let f : {y // y ∈ W'.image Subtype.val} ≃ {u : {x // x ∈ W} // u ∈ W'} :=
+    Equiv.ofBijective
+      (fun x ↦ ⟨⟨x.1, by
+        obtain ⟨u, _, hu_eq⟩ := mem_image.mp x.2; exact hu_eq ▸ u.2⟩, by
+        obtain ⟨u, hu, hu_eq⟩ := mem_image.mp x.2
+        convert hu using 1; exact Subtype.ext hu_eq.symm⟩)
+      ⟨fun a b h ↦ Subtype.ext (congrArg (fun z : {u : {x // x ∈ W} // u ∈ W'} ↦ z.1.1) h),
+       fun ⟨u, hu⟩ ↦ ⟨⟨u.1, mem_image_of_mem Subtype.val hu⟩, Subtype.ext (Subtype.ext rfl)⟩⟩
+  refine ⟨ht2, h2tm, hW''_inv, f.trans e, fun g hg x y ↦ ?_⟩
+  let σ : Perm {z // z ∈ W} :=
+    { toFun := fun z ↦ ⟨g z.1, (hW_inv g hg z.1).mpr z.2⟩
+      invFun := fun z ↦ ⟨g⁻¹ z.1, (hW_inv g⁻¹ (G.inv_mem hg) z.1).mpr z.2⟩
+      left_inv := fun z ↦ Subtype.ext (g.symm_apply_apply z.1)
+      right_inv := fun z ↦ Subtype.ext (g.apply_symm_apply z.1) }
+  have hσ : σ ∈ restrictPermSubgroup G W hW_inv := ⟨g, hg, fun _ ↦ rfl⟩
+  have hfx : f ⟨g x.1, (hW''_inv g hg x.1).mpr x.2⟩ =
+      ⟨σ (f x).1, (hW'_inv σ hσ (f x).1).mpr (f x).2⟩ := Subtype.ext (Subtype.ext rfl)
+  have hfy : f ⟨g y.1, (hW''_inv g hg y.1).mpr y.2⟩ =
+      ⟨σ (f y).1, (hW'_inv σ hσ (f y).1).mpr (f y).2⟩ := Subtype.ext (Subtype.ext rfl)
+  simp only [Equiv.trans_apply, hfx, hfy]
+  exact he_adj σ hσ (f x) (f y)
+
 /-- **Theorem `thm:UPCC` (reduction from Theorem `thm:bipartite`).** Assuming Bipartite
 Split-or-Johnson (`thm:bipartite`) holds for nontrivial semiregular bipartite graphs `(V₁, V₂)`
-with `|V₂| < α |V₁|` and symmetry defect `≥ 1 - α`, UPCC Split-or-Johnson (`thm:UPCC`) holds for
-every UPCC `X` and `2/3 ≤ β < 1`. -/
+with `|V₂| < α |V₁|` and symmetry defect `≥ 1 - α` (producing a `G`-invariant outcome for any
+subgroup `G ≤ Perm V₁` preserving `E` via its action on `(V₁, V₂)`), UPCC Split-or-Johnson
+(`thm:UPCC`) holds for every UPCC `X` and `2/3 ≤ β < 1`, relative to individualizing `x₀`. -/
 theorem thm_UPCC_of_bipartite {V ι : Type*} [Fintype V] [DecidableEq V] [DecidableEq ι]
     (X : ClassicalCC V ι) (hupcc : X.IsUniprimitive) {β : ℝ} (hβ : (2 / 3 : ℝ) ≤ β)
-    (x₀ : V)
-    (hbip : ∀ (V₁ V₂ : Finset V) (E : V₁ → V₂ → Prop) [DecidableRel E] (α : ℝ),
+    (_hβ1 : β < 1) (x₀ : V)
+    (hbip : ∀ (V₁ V₂ : Finset V) (E : V₁ → V₂ → Prop) [DecidableRel E]
+      (G₁ : Subgroup (Perm V₁)) (α : ℝ),
       (2 / 3 : ℝ) ≤ α → α < 1 →
       (#V₂ : ℝ) < α * (#V₁ : ℝ) →
       IsSemiregular E → IsNontrivialBipartite E →
       (∀ T : Finset V₁, IsDefectSet (bipAutLeft E) T → (1 - α) * (#V₁ : ℝ) ≤ #T) →
-      SplitOrJohnsonOutcome V₁ α) :
-    SplitOrJohnsonOutcome V β := by
+      (∀ g ∈ G₁, ∃ τ : Perm V₂, ∀ u v, E (g u) (τ v) ↔ E u v) →
+      SplitOrJohnsonOutcome G₁ α) :
+    SplitOrJohnsonOutcome (X.ccAut ⊓ fixingSubgroup (Perm V) ({x₀} : Set V)) β := by
   classical
+  set G₀ : Subgroup (Perm V) := X.ccAut ⊓ fixingSubgroup (Perm V) ({x₀} : Set V)
   rcases lem_UPCC_to_bipartite X hupcc hβ x₀ with hpart | ⟨c₂, cᵢ, cⱼ, -, -, -, hc₂_big, hCi_small,
       hsemi, hnt, hdef⟩
   · exact Or.inl hpart
   · set V₁ : Finset V := univ.filter fun y : V ↦ X.color x₀ y = c₂
     set V₂ : Finset V := univ.filter fun y : V ↦ X.color x₀ y = cᵢ
     let E : V₁ → V₂ → Prop := fun u v ↦ X.color u.1 v.1 = cⱼ
+    have hV₁_inv : ∀ g ∈ G₀, ∀ y : V, g y ∈ V₁ ↔ y ∈ V₁ := by
+      intro g ⟨hg_cc, hg_fix⟩ y
+      have hgx₀ : g x₀ = x₀ := hg_fix ⟨x₀, Set.mem_singleton x₀⟩
+      have hcol : X.color x₀ (g y) = X.color x₀ y := by
+        calc X.color x₀ (g y) = X.color (g x₀) (g y) := by rw [hgx₀]
+          _ = X.color x₀ y := (X.mem_ccAut.mp hg_cc) x₀ y
+      simp only [V₁, mem_filter, mem_univ, true_and, hcol]
+    have hV₂_inv : ∀ g ∈ G₀, ∀ y : V, g y ∈ V₂ ↔ y ∈ V₂ := by
+      intro g ⟨hg_cc, hg_fix⟩ y
+      have hgx₀ : g x₀ = x₀ := hg_fix ⟨x₀, Set.mem_singleton x₀⟩
+      have hcol : X.color x₀ (g y) = X.color x₀ y := by
+        calc X.color x₀ (g y) = X.color (g x₀) (g y) := by rw [hgx₀]
+          _ = X.color x₀ y := (X.mem_ccAut.mp hg_cc) x₀ y
+      simp only [V₂, mem_filter, mem_univ, true_and, hcol]
+    have hG₁_pres : ∀ σ ∈ restrictPermSubgroup G₀ V₁ hV₁_inv,
+        ∃ τ : Perm V₂, ∀ u v, E (σ u) (τ v) ↔ E u v := by
+      rintro σ ⟨g, hg, hσ⟩
+      let τ : Perm V₂ :=
+        { toFun := fun v ↦ ⟨g v.1, (hV₂_inv g hg v.1).mpr v.2⟩
+          invFun := fun v ↦ ⟨g⁻¹ v.1, (hV₂_inv g⁻¹ (G₀.inv_mem hg) v.1).mpr v.2⟩
+          left_inv := fun v ↦ Subtype.ext (g.symm_apply_apply v.1)
+          right_inv := fun v ↦ Subtype.ext (g.apply_symm_apply v.1) }
+      refine ⟨τ, fun u v ↦ ?_⟩
+      simp only [E, hσ u]
+      change X.color (g u.1) (g v.1) = cⱼ ↔ X.color u.1 v.1 = cⱼ
+      rw [(X.mem_ccAut.mp hg.1) u.1 v.1]
     have hV₁_pos : (0 : ℝ) < (#V₁ : ℝ) := by
       have hV_nonneg : (0 : ℝ) ≤ (Fintype.card V : ℝ) := Nat.cast_nonneg _
       have : (0 : ℝ) ≤ β * (Fintype.card V : ℝ) := mul_nonneg (by linarith) hV_nonneg
@@ -762,56 +921,61 @@ theorem thm_UPCC_of_bipartite {V ι : Type*} [Fintype V] [DecidableEq V] [Decida
       rw [Fintype.card_coe] at h1
       have h1' : (#V₁ : ℝ) ≤ 2 * (#T : ℝ) := by exact_mod_cast h1
       nlinarith
-    have hout := hbip V₁ V₂ E α hα_ge hα_lt1 hV₂_lt hsemi hnt hdef_α
+    have hout := hbip V₁ V₂ E (restrictPermSubgroup G₀ V₁ hV₁_inv) α
+      hα_ge hα_lt1 hV₂_lt hsemi hnt hdef_α hG₁_pres
     have hmul : α * (#V₁ : ℝ) = β * (Fintype.card V : ℝ) := div_mul_cancel₀ _ hV₁_pos.ne'
-    rcases hout with ⟨C, _, P, _, hP⟩ | ⟨W, m, t, hW_size, hJ⟩
+    rcases hout with ⟨C, _, P, _, hP_inv, hP⟩ | ⟨W, m, t, hW_size, hJ⟩
     · left
-      exact lift_alphaPartition_of_subset (by linarith) (le_of_lt hc₂_big) (le_of_eq hmul) P hP
+      exact lift_alphaPartition_of_subset hV₁_inv (by linarith) (le_of_lt hc₂_big)
+        (le_of_eq hmul) P hP_inv hP
     · right
       let W' : Finset V := W.image Subtype.val
       have hW'_card : #W' = #W := card_image_of_injective W Subtype.val_injective
-      refine ⟨W', m, t, ?_, hJ.1, hJ.2.1, ?_⟩
-      · rw [hW'_card]
-        rw [Fintype.card_coe] at hW_size
-        linarith
-      · obtain ⟨e⟩ := hJ.2.2
-        refine ⟨(Equiv.ofBijective
-          (fun x : {y // y ∈ W'} ↦ (⟨⟨x.1, by
-            obtain ⟨u, _, hu_eq⟩ := mem_image.mp x.2; exact hu_eq ▸ u.2⟩, by
-            obtain ⟨u, hu, hu_eq⟩ := mem_image.mp x.2
-            convert hu using 1; exact Subtype.ext hu_eq.symm⟩ : {u : V₁ // u ∈ W}))
-          ⟨fun a b h ↦ Subtype.ext (congrArg (fun z : {u : V₁ // u ∈ W} ↦ z.1.1) h),
-           fun ⟨u, hu⟩ ↦ ⟨⟨u.1, mem_image_of_mem Subtype.val hu⟩,
-             Subtype.ext (Subtype.ext rfl)⟩⟩).trans e⟩
+      refine ⟨W', m, t, ?_, lift_johnsonScheme_of_subset hV₁_inv hJ⟩
+      rw [hW'_card]
+      rw [Fintype.card_coe] at hW_size
+      linarith
 
-/-- **Theorem `thm:extended-design` (Extended Design Lemma).** Let `3/4 ≤ α < 1`, `2 ≤ k`,
-`2 * k ≤ |Ω|`, and let `R` be a `k`-ary relational structure on `Ω` with relative strong symmetry
-defect `≥ 1 - α`. Combining the Design Lemma (`thm_design`) and UPCC Split-or-Johnson
-(`thm:UPCC`) yields either (a) a colored `α`-partition of `Ω`, or (b) a nontrivial Johnson scheme
-embedded on a subset `W ⊆ Ω` of size `|W| ≥ α |Ω|`. -/
+/-- **Theorem `thm:extended-design` (Extended Design Lemma — reduction from `thm:UPCC`).** Let
+`3/4 ≤ α < 1`, `2 ≤ k`, `2 * k ≤ |Ω|`, and let `R` be a `k`-ary relational structure on `Ω` with
+relative strong symmetry defect `≥ 1 - α`. Combining the Design Lemma (`thm_design`) and UPCC
+Split-or-Johnson (`thm:UPCC`) yields an individualized set `S ⊆ Ω` (`|S| ≤ k`) and a
+`(relAut R ⊓ fixingSubgroup (Perm Ω) S)`-invariant Split-or-Johnson outcome at threshold `α`. -/
 theorem thm_extended_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
     {R : I → Set (Fin k → Ω)} (WLS : KDimWLSystem k R)
     {α : ℝ} (hα : (3 / 4 : ℝ) ≤ α) (hα1 : α < 1) (hk : 2 ≤ k) (hkn : 2 * k ≤ Fintype.card Ω)
     (hdefect : ∀ U : Finset Ω, StronglySymmetrical (relAut R) U →
       (#U : ℝ) ≤ α * (Fintype.card Ω : ℝ))
     (hUPCC : ∀ (W : Finset Ω) (ι : Type) [DecidableEq ι] (X : ClassicalCC W ι),
-      X.IsUniprimitive → ∀ β : ℝ, (2 / 3 : ℝ) ≤ β → β < 1 → SplitOrJohnsonOutcome W β) :
-    SplitOrJohnsonOutcome Ω α := by
+      X.IsUniprimitive → ∀ (β : ℝ) (x₀ : W), (2 / 3 : ℝ) ≤ β → β < 1 →
+        SplitOrJohnsonOutcome (X.ccAut ⊓ fixingSubgroup (Perm W) ({x₀} : Set W)) β) :
+    ∃ S : Finset Ω, #S ≤ k ∧
+      SplitOrJohnsonOutcome (relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω)) α := by
   classical
   have hdl := (designLemmaOutcome_iff WLS α).mp (thm_design WLS (by linarith) hα1 hk hkn hdefect)
-  obtain ⟨S, _, hpart | ⟨c, hc_size, hc_upcc⟩⟩ := hdl
-  · exact Or.inl hpart
+  obtain ⟨S, hSk, hpart | ⟨c, hc_size, hc_upcc⟩⟩ := hdl
+  · exact ⟨S, by omega, Or.inl hpart⟩
   · set W := (WLS.skel S).vcolorClass c with hW_def
+    have hW_inv : ∀ g ∈ relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω),
+        ∀ x : Ω, g x ∈ W ↔ x ∈ W := by
+      intro g hg x
+      have hg_cc : g ∈ (WLS.skel S).ccAut := WLS.skel_invariant S hg
+      simp only [hW_def, ClassicalCC.mem_vcolorClass, ClassicalCC.vcolor_def]
+      rw [((WLS.skel S).mem_ccAut.mp hg_cc) x x]
     by_cases heq : (#W : ℝ) = α * (Fintype.card Ω : ℝ)
     · -- If `|W| = α n` exactly, `(W, Ω \ W)` is already a colored `α`-partition of `Ω`!
-      left
+      refine ⟨S, by omega, Or.inl ?_⟩
       let P : ColoredPartition Ω Bool :=
         { color := fun x ↦ decide (x ∈ W)
           equiv :=
             { r := fun x y ↦ decide (x ∈ W) = decide (y ∈ W)
               iseqv := ⟨fun _ ↦ rfl, fun h ↦ h.symm, fun h1 h2 ↦ h1.trans h2⟩ }
           color_eq_of_rel := fun h ↦ h }
-      refine ⟨Bool, inferInstance, P, inferInstance,
+      have hP_inv : P.IsInvariantUnder (relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω)) := by
+        rw [ColoredPartition.isInvariantUnder_iff]
+        intro g hg
+        exact ⟨fun x ↦ by simp [P, hW_inv g hg], fun x y ↦ by simp [P, hW_inv g hg]⟩
+      refine ⟨Bool, inferInstance, P, inferInstance, hP_inv,
         (ColoredPartition.isAlphaPartition_iff P α).mpr
           ⟨(ColoredPartition.isAdmissible_iff P).mpr ?_, ?_⟩⟩
       · intro x hx
@@ -840,6 +1004,9 @@ theorem thm_extended_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : �
       have hW_pos : (0 : ℝ) < (#W : ℝ) := by
         have hn : (0 : ℝ) ≤ (Fintype.card Ω : ℝ) := Nat.cast_nonneg _
         nlinarith
+      have hW_ne : W.Nonempty := card_pos.mp (by exact_mod_cast hW_pos)
+      obtain ⟨x₀_val, hx₀_mem⟩ := hW_ne
+      let x₀ : {x // x ∈ W} := ⟨x₀_val, hx₀_mem⟩
       set β : ℝ := α * (Fintype.card Ω : ℝ) / (#W : ℝ) with hβ_def
       have hβ_lt1 : β < 1 := (div_lt_one hW_pos).mpr hW_gt
       have hβ_ge_α : α ≤ β := by
@@ -848,26 +1015,49 @@ theorem thm_extended_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : �
         nlinarith
       have hβ_ge : (2 / 3 : ℝ) ≤ β := by linarith
       have hmul : β * (#W : ℝ) = α * (Fintype.card Ω : ℝ) := div_mul_cancel₀ _ hW_pos.ne'
-      have hout := hUPCC W _ ((WLS.skel S).induce W (fun _ hx _ hy ↦ by
-        rw [hW_def, ClassicalCC.mem_vcolorClass] at hx ⊢; exact hy.trans hx)) hc_upcc β hβ_ge hβ_lt1
-      rcases hout with ⟨C, _, P, _, hP⟩ | ⟨W', m, t, hW'_size, hJ⟩
+      let S' : Finset Ω := insert x₀_val S
+      have hS'_card : #S' ≤ k := by
+        calc #S' ≤ #S + 1 := card_insert_le x₀_val S
+          _ ≤ k := by omega
+      let X_W := (WLS.skel S).induce W (fun _ hx _ hy ↦ by
+        rw [hW_def, ClassicalCC.mem_vcolorClass] at hx ⊢; exact hy.trans hx)
+      have hW_inv' : ∀ g ∈ relAut R ⊓ fixingSubgroup (Perm Ω) (S' : Set Ω),
+          ∀ x : Ω, g x ∈ W ↔ x ∈ W := fun g hg x ↦
+        hW_inv g ⟨hg.1, fun ⟨s, hs⟩ ↦ hg.2 ⟨s, Finset.mem_coe.mpr (Finset.mem_insert_of_mem hs)⟩⟩ x
+      have hsub_aut :
+          restrictPermSubgroup (relAut R ⊓ fixingSubgroup (Perm Ω) (S' : Set Ω)) W hW_inv' ≤
+            X_W.ccAut ⊓ fixingSubgroup (Perm W) ({x₀} : Set W) := by
+        rintro σ ⟨g, ⟨hgR, hgS'⟩, hσ⟩
+        have hgS : g ∈ fixingSubgroup (Perm Ω) (S : Set Ω) := fun ⟨s, hs⟩ ↦
+          hgS' ⟨s, Finset.mem_coe.mpr (Finset.mem_insert_of_mem hs)⟩
+        have hg_cc : g ∈ (WLS.skel S).ccAut := WLS.skel_invariant S ⟨hgR, hgS⟩
+        refine ⟨X_W.mem_ccAut.mpr fun a b ↦ ?_, fun ⟨y, hy⟩ ↦ ?_⟩
+        · apply Subtype.ext
+          rw [ClassicalCC.induce_color_val, ClassicalCC.induce_color_val, hσ a, hσ b]
+          exact ((WLS.skel S).mem_ccAut.mp hg_cc) a.1 b.1
+        · rw [Set.mem_singleton_iff] at hy
+          subst hy
+          apply Subtype.ext
+          rw [Perm.smul_def, hσ x₀]
+          exact hgS' ⟨x₀_val, Finset.mem_coe.mpr (Finset.mem_insert_self x₀_val S)⟩
+      have hout := hUPCC W _ X_W hc_upcc β x₀ hβ_ge hβ_lt1
+      refine ⟨S', hS'_card, ?_⟩
+      rcases hout with ⟨C, _, P, _, hP_inv, hP⟩ | ⟨W', m, t, hW'_size, hJ⟩
       · left
-        exact lift_alphaPartition_of_subset (by linarith) hc_size (le_of_eq hmul) P hP
+        exact lift_alphaPartition_of_subset hW_inv' (by linarith) hc_size (le_of_eq hmul) P
+          (hP_inv.mono hsub_aut) hP
       · right
+        have hJ' : IsJohnsonSchemeOn
+            (restrictPermSubgroup (relAut R ⊓ fixingSubgroup (Perm Ω) (S' : Set Ω)) W hW_inv')
+            W' m t := by
+          rcases hJ with ⟨ht2, h2tm, hW'_inv, e, he_adj⟩
+          exact ⟨ht2, h2tm, fun σ hσ ↦ hW'_inv σ (hsub_aut hσ), e,
+            fun σ hσ ↦ he_adj σ (hsub_aut hσ)⟩
         let W'' : Finset Ω := W'.image Subtype.val
         have hW''_card : #W'' = #W' := card_image_of_injective W' Subtype.val_injective
-        refine ⟨W'', m, t, ?_, hJ.1, hJ.2.1, ?_⟩
-        · rw [hW''_card]
-          rw [Fintype.card_coe] at hW'_size
-          linarith
-        · obtain ⟨e⟩ := hJ.2.2
-          refine ⟨(Equiv.ofBijective
-            (fun x : {y // y ∈ W''} ↦ (⟨⟨x.1, by
-              obtain ⟨u, _, hu_eq⟩ := mem_image.mp x.2; exact hu_eq ▸ u.2⟩, by
-              obtain ⟨u, hu, hu_eq⟩ := mem_image.mp x.2
-              convert hu using 1; exact Subtype.ext hu_eq.symm⟩ : {u : W // u ∈ W'}))
-            ⟨fun a b h ↦ Subtype.ext (congrArg (fun z : {u : W // u ∈ W'} ↦ z.1.1) h),
-             fun ⟨u, hu⟩ ↦ ⟨⟨u.1, mem_image_of_mem Subtype.val hu⟩,
-               Subtype.ext (Subtype.ext rfl)⟩⟩).trans e⟩
+        refine ⟨W'', m, t, ?_, lift_johnsonScheme_of_subset hW_inv' hJ'⟩
+        rw [hW''_card]
+        rw [Fintype.card_coe] at hW'_size
+        linarith
 
 end Papers.arxiv_1512_03547

@@ -169,18 +169,27 @@ theorem prop_topaction {G H Ω A : Type*} [Group G] [Group H] [MulAction G Ω]
 
 /-! ### Corollaries `cor:topaction` (TopAction2) and `cor:topaction-aut` (TopAction3) -/
 
-/-- **Corollary `cor:topaction` (TopAction2 — structural orbit bound).** Let `G` be a finite group
-acting faithfully and transitively on a finite set `Ω`, and let `φ : G →* Sym(m)` be a giant
-representation with `9 ≤ m` and `Nat.card Ω < 2 ^ (m - 2)`. Then:
+/-- **Corollary `cor:topaction` (TopAction2 — algebraic characterization and orbit bound).**
+Let `G` be a finite group acting faithfully and transitively on a finite set `Ω`, and let
+`φ : G →* Sym(m)` be a giant representation with `9 ≤ m` and `Nat.card Ω < 2 ^ (m - 2)`. Then:
 1. Every element of `Ω` is affected by `φ`.
-2. All `ker φ`-orbits on `Ω` have the same size `d`.
-3. `ker φ` is not transitive on `Ω`, and `d * m ≤ Nat.card Ω`. -/
-theorem cor_topaction {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
+2. All `ker φ`-orbits on `Ω` have the same size `d`, with `d * m ≤ Nat.card Ω` and
+   `orbit φ.ker x ≠ Set.univ`.
+3. For any strings `x, y : Ω → A` and any generating set `S ⊆ Alt(m)` of `Alt(m)`,
+   `φ '' StringIso G x y` contains a giant coset `τ · Alt(m)` (for some `τ ∈ φ.range`)
+   if and only if there exists `g₀ : G` such that every `s ∈ insert 1 S` lifts to an
+   isomorphism in `φ⁻¹(φ g₀ * s) ∩ StringIso G x y`. -/
+theorem cor_topaction {G Ω A : Type*} [Group G] [Finite G] [MulAction G Ω] [FaithfulSMul G Ω]
     [Finite Ω] [IsPretransitive G Ω] {m : ℕ} (hm : 9 ≤ m)
-    (hcard : Nat.card Ω < 2 ^ (m - 2)) (φ : G →* Perm (Fin m)) (hgiant : IsGiantRep φ) :
-    (∀ x : Ω, IsAffected φ x) ∧
-    (∀ x y : Ω, (orbit φ.ker y).ncard = (orbit φ.ker x).ncard) ∧
-    (∀ x : Ω, (orbit φ.ker x).ncard * m ≤ Nat.card Ω ∧ orbit φ.ker x ≠ Set.univ) := by
+    (hcard : Nat.card Ω < 2 ^ (m - 2)) (φ : G →* Perm (Fin m)) (hgiant : IsGiantRep φ)
+    (x y : Ω → A) (S : Set (Perm (Fin m))) (hS : Subgroup.closure S = alternatingGroup (Fin m)) :
+    (∀ a : Ω, IsAffected φ a) ∧
+    (∀ a b : Ω, (orbit φ.ker b).ncard = (orbit φ.ker a).ncard) ∧
+    (∀ a : Ω, (orbit φ.ker a).ncard * m ≤ Nat.card Ω ∧ orbit φ.ker a ≠ Set.univ) ∧
+    ((∃ τ : Perm (Fin m), ∀ σ ∈ alternatingGroup (Fin m),
+        τ * σ ∈ φ '' StringIso (G := G) x y) ↔
+      ∃ g₀ : G, ∀ s ∈ insert (1 : Perm (Fin m)) S,
+        ∃ g ∈ StringIso (G := G) x y, φ g = φ g₀ * s) := by
   have haff : ∀ x : Ω, IsAffected φ x := by
     intro x
     rw [isAffected_iff]
@@ -222,17 +231,45 @@ theorem cor_topaction {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Fait
     · change φ (g * h * g⁻¹) = σ.1
       rw [map_mul, map_mul, map_inv, hφh]
       group
-  refine ⟨haff, fun x y ↦ ?_, fun x ↦ ?_⟩
-  · obtain ⟨g, rfl⟩ := exists_smul_eq G x y
-    rw [orbit_normal_smul φ.ker g x]
+  refine ⟨haff, fun a b ↦ ?_, fun a ↦ ?_, ?_⟩
+  · obtain ⟨g, rfl⟩ := exists_smul_eq G a b
+    rw [orbit_normal_smul φ.ker g a]
     exact Set.ncard_image_of_injective _ (MulAction.injective g)
-  · have horb_univ : orbit G x = Set.univ := by
-      ext y; simp only [Set.mem_univ, iff_true]; exact exists_smul_eq G x y
-    have ⟨hle, hne⟩ := cor_affected φ hgiant (by omega) (haff x) (mem_orbit_self x)
+  · have horb_univ : orbit G a = Set.univ := by
+      ext b; simp only [Set.mem_univ, iff_true]; exact exists_smul_eq G a b
+    have ⟨hle, hne⟩ := cor_affected φ hgiant (by omega) (haff a) (mem_orbit_self a)
     rw [horb_univ] at hle hne
     have hncard : (Set.univ : Set Ω).ncard = Nat.card Ω := Set.ncard_univ Ω
     rw [hncard] at hle
     exact ⟨hle, hne Set.finite_univ⟩
+  · constructor
+    · rintro ⟨τ, hτ⟩
+      obtain ⟨g₀, hg₀, hφg₀⟩ := hτ 1 (one_mem _)
+      rw [mul_one] at hφg₀
+      refine ⟨g₀, fun s hs ↦ ?_⟩
+      have hs_alt : s ∈ alternatingGroup (Fin m) := by
+        rcases hs with rfl | hsS
+        · exact one_mem _
+        · rw [← hS]; exact Subgroup.subset_closure hsS
+      obtain ⟨g, hg, hφg⟩ := hτ s hs_alt
+      exact ⟨g, hg, by rw [hφg, hφg₀]⟩
+    · rintro ⟨g₀, hlift⟩
+      obtain ⟨g₁, hg₁, hφg₁⟩ := hlift 1 (Set.mem_insert 1 S)
+      rw [mul_one] at hφg₁
+      have hSle : S ≤ ((StringAut (G := G) x).map φ : Set (Perm (Fin m))) := by
+        intro s hs
+        obtain ⟨g, hg, hφg⟩ := hlift s (Set.mem_insert_of_mem 1 hs)
+        refine ⟨g₁⁻¹ * g, ?_, ?_⟩
+        · rw [SetLike.mem_coe, mem_stringAut_iff, strAct_mul, mem_stringIso_iff.mp hg,
+            ← mem_stringIso_iff.mp hg₁, ← strAct_mul, inv_mul_cancel, strAct_one]
+        · rw [map_mul, map_inv, hφg₁, hφg]; group
+      have halt_le : alternatingGroup (Fin m) ≤ (StringAut (G := G) x).map φ := by
+        rw [← hS]; exact (Subgroup.closure_le _).mpr hSle
+      refine ⟨φ g₁, fun σ hσ ↦ ?_⟩
+      obtain ⟨a, ha, hφa⟩ := halt_le hσ
+      refine ⟨g₁ * a, ?_, by rw [map_mul, hφa]⟩
+      rw [stringIso_eq_leftCoset hg₁]
+      exact ⟨a, ha, rfl⟩
 
 /-- **Corollary `cor:topaction-aut` (TopAction3).** Let `φ : G →* Sym(m)` be a homomorphism and
 `x, y : Ω → A` strings. Then `Iso_G(x, y)` is nonempty and `φ(Aut_G(x)) ≥ Alt(m)` if and only if

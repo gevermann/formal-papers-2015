@@ -155,41 +155,78 @@ def johnsonPerm {m : ℕ} (t : ℕ) :
     ext S x
     simp [mem_image, Perm.mul_apply]
 
+theorem johnsonPerm_apply_val {m t : ℕ} (σ : Perm (Fin m))
+    (S : {S : Finset (Fin m) // S ∈ (univ : Finset (Fin m)).powersetCard t}) :
+    ((johnsonPerm t σ) S).val = S.val.image σ := by
+  rfl
+
 /-- **Lemma `lem:intact-subscheme` (structural step).** If `G ≤ Perm (Fin m)` contains the
 pointwise stabilizer `Alt(m)_(T)` of a subset `T` with `|T| ≤ r`, then `Γ = Tᶜ` has size
-`|Γ| ≥ m - r` and every `σ ∈ altOn Γ` lies in `G`, inducing an intact Johnson subscheme on
-`Γ.powersetCard t` of size `(|Γ| choose t) ≥ ((m - r) choose t)`. -/
+`|Γ| ≥ m - r`, `altOn Γ ≤ G`, and the induced Johnson action `G.map (johnsonPerm t)` contains
+`(altOn Γ).map (johnsonPerm t)` stabilizing the intact subscheme `Γ.powersetCard t` of size
+`(|Γ| choose t) ≥ ((m - r) choose t)`. -/
 theorem lem_intact_subscheme_of_fixer {m r t : ℕ} {G : Subgroup (Perm (Fin m))}
     {T : Finset (Fin m)} (hTr : #T ≤ r)
     (hfix : alternatingGroup (Fin m) ⊓ fixingSubgroup (Perm (Fin m)) (T : Set (Fin m)) ≤ G) :
-    m - r ≤ #Tᶜ ∧ (m - r).choose t ≤ #(Tᶜ.powersetCard t) ∧ altOn Tᶜ ≤ G := by
+    m - r ≤ #Tᶜ ∧ (m - r).choose t ≤ #(Tᶜ.powersetCard t) ∧ altOn Tᶜ ≤ G ∧
+      (altOn Tᶜ).map (johnsonPerm t) ≤ G.map (johnsonPerm t) := by
   have hTc : m - r ≤ #Tᶜ := by
     have h1 := card_compl T
     rw [Fintype.card_fin] at h1
     omega
-  refine ⟨hTc, by rw [card_powersetCard]; exact Nat.choose_le_choose t hTc, ?_⟩
-  rw [altOn_le_iff]
-  intro a ha b hb c hc hab hac hbc
-  apply hfix
-  refine Subgroup.mem_inf.mpr ⟨(isThreeCycle_cyc3 hab hac hbc).mem_alternatingGroup, ?_⟩
-  rw [mem_fixingSubgroup_iff]
-  intro x hx
-  have hxa : x ≠ a := fun h ↦ (mem_compl.mp ha) (h ▸ hx)
-  have hxb : x ≠ b := fun h ↦ (mem_compl.mp hb) (h ▸ hx)
-  have hxc : x ≠ c := fun h ↦ (mem_compl.mp hc) (h ▸ hx)
-  exact cyc3_apply_of_ne hxa hxb hxc
+  have halt : altOn Tᶜ ≤ G := by
+    rw [altOn_le_iff]
+    intro a ha b hb c hc hab hac hbc
+    apply hfix
+    refine Subgroup.mem_inf.mpr ⟨(isThreeCycle_cyc3 hab hac hbc).mem_alternatingGroup, ?_⟩
+    rw [mem_fixingSubgroup_iff]
+    intro x hx
+    have hxa : x ≠ a := fun h ↦ (mem_compl.mp ha) (h ▸ hx)
+    have hxb : x ≠ b := fun h ↦ (mem_compl.mp hb) (h ▸ hx)
+    have hxc : x ≠ c := fun h ↦ (mem_compl.mp hc) (h ▸ hx)
+    exact cyc3_apply_of_ne hxa hxb hxc
+  exact ⟨hTc, by rw [card_powersetCard]; exact Nat.choose_le_choose t hTc, halt,
+    Subgroup.map_mono halt⟩
 
 /-- **Lemma `lem:intact-subscheme` (Intact Johnson subscheme).** Let `G ≤ Sym(Fin m)` with
 `9 ≤ m` and `2 * (r + 1) < m`. If `G.index < m.choose (r + 1)`, then there exists a subset
-`Γ ⊆ Fin m` of size `m - r ≤ #Γ` such that `altOn Γ ≤ G`, inducing an intact Johnson subscheme
-on `Γ.powersetCard t` of size `≥ (m - r).choose t`. -/
+`Γ ⊆ Fin m` of size `m - r ≤ #Γ` such that `altOn Γ ≤ G` and
+`(altOn Γ).map (johnsonPerm t) ≤ G.map (johnsonPerm t)` on the intact Johnson subscheme
+`Γ.powersetCard t` of size `≥ (m - r).choose t`. -/
 theorem lem_intact_subscheme {m r t : ℕ} (hm : 9 ≤ m) (hrm : 2 * (r + 1) < m)
     {G : Subgroup (Perm (Fin m))} (hidx : G.index < m.choose (r + 1)) :
     ∃ Γ : Finset (Fin m),
-      m - r ≤ #Γ ∧ (m - r).choose t ≤ #(Γ.powersetCard t) ∧ altOn Γ ≤ G := by
+      m - r ≤ #Γ ∧ (m - r).choose t ≤ #(Γ.powersetCard t) ∧ altOn Γ ≤ G ∧
+        (altOn Γ).map (johnsonPerm t) ≤ G.map (johnsonPerm t) := by
   obtain ⟨T, hTlt, hTfix, _⟩ := PaperLib.Equiv.Perm.jordanLiebeck_smallIndex_sym
     (Ω := Fin m) (by simp; omega) (Nat.succ_pos r) (by simp; omega) G (by simpa using hidx)
   exact ⟨Tᶜ, lem_intact_subscheme_of_fixer (Nat.lt_succ_iff.mp hTlt) hTfix⟩
+
+/-- **Corollary `cor:intact` (Large intact Johnson subscheme).** Let `G ≤ Sym(Fin m)` with `9 ≤ m`,
+`1 ≤ t`, `0 < ε`, and `r : ℕ` satisfying `(r : ℝ) * t ≤ ε * m`, `2 * (r + 1) < m`, and
+`r + t ≤ m`. If `G.index < m.choose (r + 1)` (in particular, if
+`(G.index : ℝ) < (m / (r + 1)) ^ (r + 1)` via `choose_ge_div_pow`), then `G` contains `altOn Γ`
+and `G.map (johnsonPerm t)` contains `(altOn Γ).map (johnsonPerm t)` for a subset `Γ ⊆ Fin m`
+whose `t`-subsets have relative size at least `1 - ε`. -/
+theorem cor_intact {m r t : ℕ} {ε : ℝ} (hm : 9 ≤ m) (hrε : (r : ℝ) * (t : ℝ) ≤ ε * (m : ℝ))
+    (hrm : 2 * (r + 1) < m) (hrt : r + t ≤ m)
+    {G : Subgroup (Perm (Fin m))} (hidx : G.index < m.choose (r + 1)) :
+    ∃ Γ : Finset (Fin m),
+      altOn Γ ≤ G ∧
+      (altOn Γ).map (johnsonPerm t) ≤ G.map (johnsonPerm t) ∧
+      1 - ε ≤ (#(Γ.powersetCard t) : ℝ) / (m.choose t : ℝ) := by
+  obtain ⟨Γ, _, hpow, halt, hjohnson⟩ := lem_intact_subscheme (t := t) hm hrm hidx
+  refine ⟨Γ, halt, hjohnson, ?_⟩
+  have h1 : 1 - (r : ℝ) * (t : ℝ) / (m : ℝ) ≤ ((m - r).choose t : ℝ) / (m.choose t : ℝ) :=
+    choose_sub_ge_one_sub_mul (by omega) hrt
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hrt_le : (r : ℝ) * (t : ℝ) / (m : ℝ) ≤ ε := (div_le_iff₀ hm_pos).mpr hrε
+  have hcho_pos : (0 : ℝ) < (m.choose t : ℝ) :=
+    Nat.cast_pos.mpr (Nat.choose_pos (by omega))
+  have h2 : ((m - r).choose t : ℝ) / (m.choose t : ℝ) ≤
+      (#(Γ.powersetCard t) : ℝ) / (m.choose t : ℝ) :=
+    div_le_div_of_nonneg_right (by exact_mod_cast hpow) (le_of_lt hcho_pos)
+  linarith
 
 /-! ### Section 7.2: Bipartite Graphs and Semiregular Symmetry Defect -/
 

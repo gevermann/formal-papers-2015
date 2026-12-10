@@ -244,20 +244,30 @@ theorem uniprimitive_hyps : directedC3CC.IsUniprimitive := by
     change directedC3Color 0 1 = directedC3Color 1 0 at h
     revert h; decide
 
-/-- **Non-vacuity of `IsJohnsonSchemeOn`.** The 2-subsets of `Fin 5` form `J(5, 2)`. -/
+/-- **Non-vacuity of `IsJohnsonSchemeOn`.** The 2-subsets of `Fin 5` form `J(5, 2)` with the
+nontrivial symmetry group `Sym(5)^{(2)} = ⊤.map (johnsonPerm 2)` preserving Johnson adjacency. -/
 theorem johnsonScheme_hyps :
-    IsJohnsonSchemeOn (univ : Finset (powersetCard 2 (univ : Finset (Fin 5)))) 5 2 :=
-  isJohnsonSchemeOn_iff.mpr ⟨by decide, by decide, ⟨Equiv.subtypeUnivEquiv fun _ ↦ mem_univ _⟩⟩
+    IsJohnsonSchemeOn ((⊤ : Subgroup (Perm (Fin 5))).map (johnsonPerm 2))
+      (univ : Finset (powersetCard 2 (univ : Finset (Fin 5)))) 5 2 := by
+  rw [isJohnsonSchemeOn_iff]
+  refine ⟨by decide, by decide, fun _ _ _ ↦ by simp,
+    Equiv.subtypeUnivEquiv fun _ ↦ mem_univ _, fun g hg x y ↦ ?_⟩
+  rcases Subgroup.mem_map.mp hg with ⟨σ, -, rfl⟩
+  simp only [Equiv.subtypeUnivEquiv_apply, johnsonPerm_apply_val]
+  rw [← Finset.image_inter _ _ σ.injective, Finset.card_image_of_injective _ σ.injective]
 
-/-- **Non-vacuity of `FullnessCert`.** For `G = Perm (Fin 5)` acting on `Fin 5` and the constant
-string `fun _ ↦ ()`, `K = ⊤` is a fullness certificate for `univ : Finset (Fin 5)`. -/
+/-- **Non-vacuity of `FullnessCert` and `thm_local_certificates` joint hypotheses.** For
+`G = Perm (Fin 9)` acting on `Fin 9` (`k = 9 ≥ 9`, `|Ω| = 9 < 2^(9-2) = 128`) and the constant
+string `fun _ ↦ ()`, `K = ⊤` is a fullness certificate for `univ : Finset (Fin 9)`. -/
 theorem fullnessCert_hyps :
-    FullnessCert (G := Perm (Fin 5)) (MonoidHom.id (Perm (Fin 5)))
-      (fun _ : Fin 5 ↦ ()) (univ : Finset (Fin 5)) ⊤ := by
+    9 ≤ 9 ∧ Nat.card (Fin 9) < 2 ^ (9 - 2) ∧
+    FullnessCert (G := Perm (Fin 9)) (MonoidHom.id (Perm (Fin 9)))
+      (fun _ : Fin 9 ↦ ()) (univ : Finset (Fin 9)) ⊤ := by
+  refine ⟨le_rfl, by simp, ?_⟩
   rw [fullnessCert_iff]
   refine ⟨fun g _ ↦ (mem_stringAut_iff).mpr (Subsingleton.elim _ _),
     fun g _ ↦ mem_setStab.mpr fun _ ↦ by simp, fun σ _ ↦ ?_⟩
-  let τ : Perm (Fin 5) :=
+  let τ : Perm (Fin 9) :=
     { toFun := fun a ↦ (σ ⟨a, mem_univ a⟩).1
       invFun := fun a ↦ (σ.symm ⟨a, mem_univ a⟩).1
       left_inv := fun a ↦ congrArg Subtype.val (σ.symm_apply_apply ⟨a, mem_univ a⟩)
@@ -267,15 +277,12 @@ theorem fullnessCert_hyps :
   rw [restrictToSubset_apply]
   rfl
 
-/-- **Non-vacuity of `IsQuasipolyBounded`.** The constant function `n ↦ 1` is quasipolynomially
-bounded. -/
-theorem quasipoly_hyps : IsQuasipolyBounded (fun _ ↦ (1 : ℝ)) := by
+/-- **Non-vacuity of `IsQuasipolyBounded`.** The non-constant function `n ↦ (n : ℝ)` is
+quasipolynomially bounded (with `C = 1, c = 1`). -/
+theorem quasipoly_hyps : IsQuasipolyBounded (fun n : ℕ ↦ (n : ℝ)) := by
   rw [isQuasipolyBounded_iff]
   refine ⟨1, 1, zero_lt_one, zero_lt_one, fun n hn ↦ ?_⟩
-  have hlog : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ n))
-  have h1 : (1 : ℝ) ≤ Real.exp (1 * (Real.log (n : ℝ)) ^ (1 : ℝ)) := by
-    rw [one_mul, Real.rpow_one]
-    exact Real.one_le_exp hlog
-  exact h1
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  simp [Real.exp_log hn_pos]
 
 end Papers.arxiv_1512_03547

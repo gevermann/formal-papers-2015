@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Card
+public import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -116,6 +118,27 @@ theorem isAlphaPartition_iff [DecidableEq C] (P : ColoredPartition Ω C) [Decida
     P.IsAlphaPartition α ↔
       P.IsAdmissible ∧ ∀ x : Ω, (#(P.blockOf x) : ℝ) ≤ α * (Fintype.card Ω : ℝ) :=
   Iff.rfl
+
+omit [Fintype Ω] in
+/-- A colored partition `P` of `Ω` is *invariant under* a permutation group `G ≤ Perm Ω` if every
+`g ∈ G` preserves vertex colors and block equivalence. In Babai's terminology, a canonical colored
+partition of a structure `X` (relative to an individualized set `S`) is in particular invariant
+under `Aut(X)_(S)`. -/
+def IsInvariantUnder (P : ColoredPartition Ω C) (G : Subgroup (Equiv.Perm Ω)) : Prop :=
+  ∀ g ∈ G, (∀ x : Ω, P.color (g x) = P.color x) ∧
+    (∀ x y : Ω, P.equiv.r x y ↔ P.equiv.r (g x) (g y))
+
+omit [Fintype Ω] in
+theorem isInvariantUnder_iff (P : ColoredPartition Ω C) (G : Subgroup (Equiv.Perm Ω)) :
+    P.IsInvariantUnder G ↔
+      ∀ g ∈ G, (∀ x : Ω, P.color (g x) = P.color x) ∧
+        (∀ x y : Ω, P.equiv.r x y ↔ P.equiv.r (g x) (g y)) :=
+  Iff.rfl
+
+omit [Fintype Ω] in
+theorem IsInvariantUnder.mono {P : ColoredPartition Ω C} {H G : Subgroup (Equiv.Perm Ω)}
+    (hHG : H ≤ G) (hP : P.IsInvariantUnder G) : P.IsInvariantUnder H :=
+  fun g hg ↦ hP g (hHG hg)
 
 /-- Canonical refinement of a colored partition `P` to a colored equipartition by encoding the size
 of each element's block into its color (Proposition `prop:equipartition1`). -/

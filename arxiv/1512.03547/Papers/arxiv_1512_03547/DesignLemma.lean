@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_1512_03547.CoherentConfig
 public import Papers.arxiv_1512_03547.Partitions
+public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
@@ -261,12 +262,18 @@ structure `R : I → Set (Fin k → Ω)`: for each individualized subset `S ⊆ 
 `skel S` is the 2-skeleton classical coherent configuration `X_{(S)}^{(2)}`. -/
 structure KDimWLSystem {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] (k : ℕ)
     (R : I → Set (Fin k → Ω)) where
+  /-- Dimension lower bound `2 ≤ k`. -/
+  hk : 2 ≤ k
   /-- Color type of the 2-skeleton after individualizing `S`. -/
   Color : Finset Ω → Type
   /-- Decidable equality on colors. -/
   [decColor : ∀ S, DecidableEq (Color S)]
   /-- The 2-skeleton classical coherent configuration `X_{(S)}^{(2)}`. -/
   skel : ∀ S : Finset Ω, ClassicalCC Ω (Color S)
+  /-- Canonicity of the 2-skeleton: every automorphism of `R` fixing `S` pointwise is an
+  automorphism of `skel S`. -/
+  skel_invariant : ∀ S : Finset Ω,
+    relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω) ≤ (skel S).ccAut
   /-- Individualizing more vertices refines the pair coloring. -/
   refines : ∀ {Q S : Finset Ω}, Q ⊆ S →
     ∀ x y x' y' : Ω, (skel S).color x y = (skel S).color x' y' →
@@ -281,25 +288,25 @@ structure KDimWLSystem {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] (k : ℕ)
   from `{x, y}` separates `x` and `y` in `skel S`. -/
   witness_split : ∀ x y : Ω, x ≠ y → swap x y ∉ relAut R →
     ∃ S : Finset Ω, #S ≤ k - 1 ∧ x ∉ S ∧ y ∉ S ∧ (skel S).vcolor x ≠ (skel S).vcolor y
-  /-- 1-step individualization regularity (Case 1 of `thm:design`): for `|Q| ≤ k - 2`, if `C` is
-  a vertex-color class of `skel Q` and `B` is another vertex-color class, then the family of
-  excluded subsets `Mbar(y)` (`y ∈ B`) is regular and pairwise balanced on `C` with respect to
+  /-- 1-step individualization regularity (Case 1 of `thm:design`): for `|Q| ≤ k - 2`, if `C` and
+  `B` are vertex-color classes of `skel Q`, and for every `y ∈ B` there is a unique dominant
+  vertex-color class `M(y) ⊆ C` of `skel (insert y Q)` of size `> n / 2`, then the excluded
+  subsets `C \ M(y)` (`y ∈ B`) are regular and pairwise balanced on `C` with respect to
   `skel Q`. -/
   step_bibd_aware : ∀ (Q : Finset Ω), #Q ≤ k - 2 →
-    ∀ (cC cB : Color Q) (Mbar : Ω → Finset Ω),
-      (∀ y ∈ (skel Q).vcolorClass cB, ∀ z₁ z₂ : Ω,
-        (skel (insert y Q)).vcolor z₁ = (skel (insert y Q)).vcolor z₂ →
-        (z₁ ∈ Mbar y ↔ z₂ ∈ Mbar y)) →
-      (∀ y₁ ∈ (skel Q).vcolorClass cB, ∀ y₂ ∈ (skel Q).vcolorClass cB,
-        #(Mbar y₁) = #(Mbar y₂)) →
+    ∀ (cC cB : Color Q) (M : Ω → Finset Ω),
+      (∀ y ∈ (skel Q).vcolorClass cB,
+        (∃ c, M y = (skel (insert y Q)).vcolorClass c) ∧
+        M y ⊆ (skel Q).vcolorClass cC ∧
+        2 * #(M y) > Fintype.card Ω) →
       (∀ u₁ ∈ (skel Q).vcolorClass cC, ∀ u₂ ∈ (skel Q).vcolorClass cC,
-        #(((skel Q).vcolorClass cB).filter fun y ↦ u₁ ∈ Mbar y) =
-        #(((skel Q).vcolorClass cB).filter fun y ↦ u₂ ∈ Mbar y)) ∧
+        #(((skel Q).vcolorClass cB).filter fun y ↦ u₁ ∉ M y) =
+        #(((skel Q).vcolorClass cB).filter fun y ↦ u₂ ∉ M y)) ∧
       (∀ u₁ ∈ (skel Q).vcolorClass cC, ∀ w₁ ∈ (skel Q).vcolorClass cC,
         ∀ u₂ ∈ (skel Q).vcolorClass cC, ∀ w₂ ∈ (skel Q).vcolorClass cC,
         (skel Q).color u₁ w₁ = (skel Q).color u₂ w₂ →
-        #(((skel Q).vcolorClass cB).filter fun y ↦ u₁ ∈ Mbar y ∧ w₁ ∈ Mbar y) =
-        #(((skel Q).vcolorClass cB).filter fun y ↦ u₂ ∈ Mbar y ∧ w₂ ∈ Mbar y))
+        #(((skel Q).vcolorClass cB).filter fun y ↦ u₁ ∉ M y ∧ w₁ ∉ M y) =
+        #(((skel Q).vcolorClass cB).filter fun y ↦ u₂ ∉ M y ∧ w₂ ∉ M y))
   /-- 1-step individualization size uniformity: if `y₁, y₂` have the same vertex color in
   `skel Q`, then the maximum size of a vertex-color class of `skel (insert y Q)` inside a color
   class `C` of `skel Q` is the same for `y₁` and `y₂`. -/
@@ -330,12 +337,14 @@ structure KDimWLSystem {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] (k : ℕ)
 attribute [instance] KDimWLSystem.decColor
 
 /-- Outcome of the Design Lemma (`thm:design`) for threshold `α`: relative to an individualized
-subset `S ⊆ Ω` of size `|S| ≤ k - 1`, either (a) a colored `α`-partition of `Ω`, or (b) an embedded
-uniprimitive coherent configuration on a vertex-color class `W` of size `|W| ≥ α |Ω|`. -/
+subset `S ⊆ Ω` of size `|S| ≤ k - 1`, either (a) a colored `α`-partition of `Ω` invariant under
+`Aut(R)_(S)`, or (b) an embedded uniprimitive coherent configuration on a vertex-color class `W`
+of `skel S` of size `|W| ≥ α |Ω|` (also `Aut(R)_(S)`-invariant by `skel_invariant`). -/
 def DesignLemmaOutcome {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
     {R : I → Set (Fin k → Ω)} (WLS : KDimWLSystem k R) (α : ℝ) : Prop :=
   ∃ S : Finset Ω, #S ≤ k - 1 ∧
     ((∃ (C : Type) (_ : DecidableEq C) (P : ColoredPartition Ω C) (_ : DecidableRel P.equiv.r),
+        P.IsInvariantUnder (relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω)) ∧
         P.IsAlphaPartition α) ∨
      (∃ (c : WLS.Color S),
         α * (Fintype.card Ω : ℝ) ≤ #((WLS.skel S).vcolorClass c) ∧
@@ -349,6 +358,7 @@ theorem designLemmaOutcome_iff {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k :
     DesignLemmaOutcome WLS α ↔
       ∃ S : Finset Ω, #S ≤ k - 1 ∧
         ((∃ (C : Type) (_ : DecidableEq C) (P : ColoredPartition Ω C) (_ : DecidableRel P.equiv.r),
+            P.IsInvariantUnder (relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω)) ∧
             P.IsAlphaPartition α) ∨
          (∃ (c : WLS.Color S),
             α * (Fintype.card Ω : ℝ) ≤ #((WLS.skel S).vcolorClass c) ∧
@@ -366,14 +376,15 @@ theorem thm_design_mono {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
   classical
   obtain ⟨S, hSk, hpart | ⟨c, hc_size, hc_upcc⟩⟩ := h
   · refine ⟨S, hSk, Or.inl ?_⟩
-    obtain ⟨C, _, P, _, hαP⟩ := hpart
+    obtain ⟨C, _, P, _, hinv, hαP⟩ := hpart
     rw [ColoredPartition.isAlphaPartition_iff] at hαP
-    refine ⟨C, inferInstance, P, inferInstance,
+    refine ⟨C, inferInstance, P, inferInstance, hinv,
       (ColoredPartition.isAlphaPartition_iff P α').mpr ⟨hαP.1, fun x ↦ ?_⟩⟩
     exact (hαP.2 x).trans (mul_le_mul_of_nonneg_right hαα' (Nat.cast_nonneg _))
   · by_cases hbig : α' * (Fintype.card Ω : ℝ) ≤ #((WLS.skel S).vcolorClass c)
     · exact ⟨S, hSk, Or.inr ⟨c, hbig, hc_upcc⟩⟩
-    · -- Otherwise `(W, Ω \ W)` is a 2-color partition with both parts of size `≤ α' n`.
+    · -- Otherwise `(W, Ω \ W)` is a 2-color partition with both parts of size `≤ α' n`,
+      -- invariant under `(WLS.skel S).ccAut` and hence under `Aut(R)_(S)`.
       push Not at hbig
       refine ⟨S, hSk, Or.inl ?_⟩
       let W := (WLS.skel S).vcolorClass c
@@ -383,7 +394,18 @@ theorem thm_design_mono {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
             { r := fun x y ↦ decide (x ∈ W) = decide (y ∈ W)
               iseqv := ⟨fun _ ↦ rfl, fun h ↦ h.symm, fun h1 h2 ↦ h1.trans h2⟩ }
           color_eq_of_rel := fun h ↦ h }
-      refine ⟨Bool, inferInstance, P, inferInstance,
+      have hP_inv :
+          P.IsInvariantUnder (relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω)) := by
+        rw [ColoredPartition.isInvariantUnder_iff]
+        intro g hg
+        have hg_cc : g ∈ (WLS.skel S).ccAut := WLS.skel_invariant S hg
+        have hvc : ∀ x : Ω, (WLS.skel S).vcolor (g x) = (WLS.skel S).vcolor x := fun x ↦ by
+          rw [ClassicalCC.vcolor_def, ClassicalCC.vcolor_def]
+          exact ((WLS.skel S).mem_ccAut.mp hg_cc) x x
+        have hmem : ∀ x : Ω, g x ∈ W ↔ x ∈ W := fun x ↦ by
+          simp only [W, ClassicalCC.mem_vcolorClass, hvc]
+        exact ⟨fun x ↦ by simp [P, hmem], fun x y ↦ by simp [P, hmem]⟩
+      refine ⟨Bool, inferInstance, P, inferInstance, hP_inv,
         (ColoredPartition.isAlphaPartition_iff P α').mpr
           ⟨(ColoredPartition.isAdmissible_iff P).mpr ?_, ?_⟩⟩
       · intro x hx
@@ -412,13 +434,13 @@ theorem thm_design_mono {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
           have hn : (0 : ℝ) ≤ (Fintype.card Ω : ℝ) := Nat.cast_nonneg _
           nlinarith
 
-/-- Helper: if every vertex-color class of `X` has size `≤ α n`, then `X` yields a colored
-`α`-partition (with each color class as a single block). -/
+/-- Helper: if every vertex-color class of `X` has size `≤ α n`, then `X` yields an
+`X.ccAut`-invariant colored `α`-partition (with each color class as a single block). -/
 private theorem alphaPartition_of_small_classes {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω]
     [DecidableEq ι] (X : ClassicalCC Ω ι) {α : ℝ}
     (hsmall : ∀ c : ι, (#(X.vcolorClass c) : ℝ) ≤ α * (Fintype.card Ω : ℝ)) :
     ∃ (C : Type) (_ : DecidableEq C) (P : ColoredPartition Ω C) (_ : DecidableRel P.equiv.r),
-      P.IsAlphaPartition α := by
+      P.IsInvariantUnder X.ccAut ∧ P.IsAlphaPartition α := by
   classical
   let e := Fintype.equivFin Ω
   let _ : LinearOrder Ω := LinearOrder.lift' e e.injective
@@ -446,7 +468,15 @@ private theorem alphaPartition_of_small_classes {Ω ι : Type*} [Fintype Ω] [De
       exact hmx.symm.trans hmy
     · intro h
       simp only [rep, h]
-  refine ⟨Fin (Fintype.card Ω), inferInstance, P', inferInstance,
+  have hP'_inv : P'.IsInvariantUnder X.ccAut := by
+    rw [ColoredPartition.isInvariantUnder_iff]
+    intro g hg
+    have hvc : ∀ x : Ω, X.vcolor (g x) = X.vcolor x := fun x ↦ by
+      rw [ClassicalCC.vcolor_def, ClassicalCC.vcolor_def]
+      exact (X.mem_ccAut.mp hg) x x
+    exact ⟨fun x ↦ by simp only [P', rep, hvc],
+      fun x y ↦ by change X.vcolor x = X.vcolor y ↔ X.vcolor (g x) = X.vcolor (g y); rw [hvc, hvc]⟩
+  refine ⟨Fin (Fintype.card Ω), inferInstance, P', inferInstance, hP'_inv,
     (ColoredPartition.isAlphaPartition_iff P' α).mpr
       ⟨(ColoredPartition.isAdmissible_iff P').mpr ?_, ?_⟩⟩
   · intro x hx
@@ -461,7 +491,7 @@ private theorem alphaPartition_of_small_classes {Ω ι : Type*} [Fintype Ω] [De
     exact hsmall (X.vcolor x)
 
 /-- Helper: if `X` has a dominant color class `C = X.vcolorClass c` (`|C| > α n`, `α ≥ 1/2`) on
-which the induced CC is imprimitive, then `X` yields a colored `α`-partition. -/
+which the induced CC is imprimitive, then `X` yields an `X.ccAut`-invariant `α`-partition. -/
 private theorem alphaPartition_of_imprimitive_dominant {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω]
     [DecidableEq ι] (X : ClassicalCC Ω ι) {α : ℝ} (hα : (1 / 2 : ℝ) ≤ α)
     {c : ι} (hbig : α * (Fintype.card Ω : ℝ) < #(X.vcolorClass c))
@@ -470,7 +500,7 @@ private theorem alphaPartition_of_imprimitive_dominant {Ω ι : Type*} [Fintype 
         rw [ClassicalCC.mem_vcolorClass] at hx ⊢
         exact hy.trans hx)).IsPrimitive) :
     ∃ (C : Type) (_ : DecidableEq C) (P : ColoredPartition Ω C) (_ : DecidableRel P.equiv.r),
-      P.IsAlphaPartition α := by
+      P.IsInvariantUnder X.ccAut ∧ P.IsAlphaPartition α := by
   classical
   set Δ := X.vcolorClass c with hΔ_def
   have hΔ_closed : ∀ x ∈ Δ, ∀ y : Ω, X.vcolor y = X.vcolor x → y ∈ Δ := by
@@ -527,7 +557,29 @@ private theorem alphaPartition_of_imprimitive_dominant {Ω ι : Type*} [Fintype 
           · simp [hx, hy]
           · simp only [hx, hy, ↓reduceDIte] at h
         · simp only [hx, ↓reduceDIte] at h; simp [hx, h] }
-  refine ⟨Bool, inferInstance, P, inferInstance,
+  have hP_inv : P.IsInvariantUnder X.ccAut := by
+    rw [ColoredPartition.isInvariantUnder_iff]
+    intro g hg
+    have hg_col : ∀ x y : Ω, X.color (g x) (g y) = X.color x y := X.mem_ccAut.mp hg
+    have hmemΔ : ∀ x : Ω, g x ∈ Δ ↔ x ∈ Δ := fun x ↦ by
+      simp only [hΔ_def, ClassicalCC.mem_vcolorClass, ClassicalCC.vcolor_def, hg_col]
+    refine ⟨fun x ↦ by simp [P, hmemΔ], fun x y ↦ ?_⟩
+    change rel x y ↔ rel (g x) (g y)
+    simp only [rel]
+    by_cases hx : x ∈ Δ
+    · have hgx : g x ∈ Δ := (hmemΔ x).mpr hx
+      by_cases hy : y ∈ Δ
+      · have hgy : g y ∈ Δ := (hmemΔ y).mpr hy
+        simp only [hx, hy, hgx, hgy, ↓reduceDIte]
+        have hcol' : X'.color ⟨g x, hgx⟩ ⟨g y, hgy⟩ = X'.color ⟨x, hx⟩ ⟨y, hy⟩ := by
+          apply Subtype.ext
+          rw [ClassicalCC.induce_color_val, ClassicalCC.induce_color_val, hg_col]
+        exact (X'.weakReach_iff_of_color_eq i hcol').symm
+      · have hgy : g y ∉ Δ := fun h ↦ hy ((hmemΔ y).mp h)
+        simp only [hx, hy, hgx, hgy, ↓reduceDIte]
+    · have hgx : g x ∉ Δ := fun h ↦ hx ((hmemΔ x).mp h)
+      simp only [hx, hgx, ↓reduceDIte, hmemΔ]
+  refine ⟨Bool, inferInstance, P, inferInstance, hP_inv,
     (ColoredPartition.isAlphaPartition_iff P α).mpr
       ⟨(ColoredPartition.isAdmissible_iff P).mpr ?_, ?_⟩⟩
   · -- Admissible: blocks inside `Δ` have size `≥ 2`; outside `Δ`, the single block equals `Δᶜ`.
@@ -644,7 +696,9 @@ theorem thm_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
     intro S hSk hnot
     by_cases hsmall : ∀ c : WLS.Color S,
         (#((WLS.skel S).vcolorClass c) : ℝ) ≤ α * (Fintype.card Ω : ℝ)
-    · exact ⟨S, hSk, Or.inl (alphaPartition_of_small_classes (WLS.skel S) hsmall)⟩
+    · obtain ⟨C, _, P, _, hinv, hαP⟩ := alphaPartition_of_small_classes (WLS.skel S) hsmall
+      exact ⟨S, hSk, Or.inl ⟨C, inferInstance, P, inferInstance,
+        hinv.mono (WLS.skel_invariant S), hαP⟩⟩
     · push Not at hsmall
       obtain ⟨c, hc_big⟩ := hsmall
       have hnot_clq : ¬ ((WLS.skel S).induce ((WLS.skel S).vcolorClass c)
@@ -656,7 +710,10 @@ theorem thm_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
             rw [ClassicalCC.mem_vcolorClass] at hx ⊢
             exact hy.trans hx)).IsPrimitive
       · exact ⟨S, hSk, Or.inr ⟨c, le_of_lt hc_big, hprim, hnot_clq⟩⟩
-      · exact ⟨S, hSk, Or.inl (alphaPartition_of_imprimitive_dominant (WLS.skel S) hα hc_big hprim)⟩
+      · obtain ⟨C, _, P, _, hinv, hαP⟩ :=
+          alphaPartition_of_imprimitive_dominant (WLS.skel S) hα hc_big hprim
+        exact ⟨S, hSk, Or.inl ⟨C, inferInstance, P, inferInstance,
+          hinv.mono (WLS.skel_invariant S), hαP⟩⟩
   -- Suppose for contradiction that every `S` with `#S ≤ k - 1` has a dominant clique color class.
   by_contra hfail
   have hdom : ∀ S : Finset Ω, #S ≤ k - 1 →
@@ -919,51 +976,35 @@ theorem thm_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
           _ ≤ k - 1 := by omega
       exact (hsub_C (insert y Q) (domC (insert y Q)) (hdomC (insert y Q) hyQ_card).1).trans
         (sdiff_subset_sdiff Subset.rfl (subset_insert y Q))
-    have hMbar_color : ∀ y ∈ B, ∀ z₁ z₂ : Ω,
-        (WLS.skel (insert y Q)).vcolor z₁ = (WLS.skel (insert y Q)).vcolor z₂ →
-        (z₁ ∈ Mbar y ↔ z₂ ∈ Mbar y) := by
-      intro y _ z₁ z₂ hvc
-      have hvcQ : (WLS.skel Q).vcolor z₁ = (WLS.skel Q).vcolor z₂ := by
-        rw [ClassicalCC.vcolor_def, ClassicalCC.vcolor_def]
-        exact WLS.refines (subset_insert y Q) z₁ z₁ z₂ z₂
-          (by simpa [ClassicalCC.vcolor_def] using hvc)
-      have h1 : z₁ ∈ C \ Q ↔ z₂ ∈ C \ Q := by
-        rw [← hQ_eq, ClassicalCC.mem_vcolorClass, ClassicalCC.mem_vcolorClass, hvcQ]
-      have h2 : z₁ ∈ M y ↔ z₂ ∈ M y := by
-        simp only [M, ClassicalCC.mem_vcolorClass, hvc]
-      simp only [Mbar, mem_sdiff, h1, h2]
+    have hM_props_bibd : ∀ y ∈ B,
+        (∃ c, M y = (WLS.skel (insert y Q)).vcolorClass c) ∧
+        M y ⊆ (WLS.skel Q).vcolorClass (domC Q) ∧
+        2 * #(M y) > Fintype.card Ω := by
+      intro y hy
+      have hy_card : #(insert y Q) ≤ k - 1 := by
+        calc #(insert y Q) ≤ #Q + 1 := card_insert_le y Q
+          _ ≤ k - 1 := by omega
+      have hgt : 2 * #(M y) > Fintype.card Ω := by
+        have h1 : (Fintype.card Ω : ℝ) < 2 * (#(M y) : ℝ) := by
+          have := (hdomC (insert y Q) hy_card).1
+          have : (0 : ℝ) ≤ (Fintype.card Ω : ℝ) := Nat.cast_nonneg _
+          nlinarith
+        exact_mod_cast h1
+      exact ⟨⟨domC (insert y Q), rfl⟩, hQ_eq.symm ▸ hM_sub_CQ y hy, hgt⟩
     have hM_card_eq : ∀ y₁ ∈ B, ∀ y₂ ∈ B, #(M y₁) = #(M y₂) := by
       intro y₁ hy₁ y₂ hy₂
-      have hy₁_card : #(insert y₁ Q) ≤ k - 1 := by
-        calc #(insert y₁ Q) ≤ #Q + 1 := card_insert_le y₁ Q
-          _ ≤ k - 1 := by omega
-      have hy₂_card : #(insert y₂ Q) ≤ k - 1 := by
-        calc #(insert y₂ Q) ≤ #Q + 1 := card_insert_le y₂ Q
-          _ ≤ k - 1 := by omega
-      have hgt1 : 2 * #(M y₁) > Fintype.card Ω := by
-        have h1 : (Fintype.card Ω : ℝ) < 2 * (#(M y₁) : ℝ) := by
-          have := (hdomC (insert y₁ Q) hy₁_card).1
-          have : (0 : ℝ) ≤ (Fintype.card Ω : ℝ) := Nat.cast_nonneg _
-          nlinarith
-        exact_mod_cast h1
-      have hgt2 : 2 * #(M y₂) > Fintype.card Ω := by
-        have h1 : (Fintype.card Ω : ℝ) < 2 * (#(M y₂) : ℝ) := by
-          have := (hdomC (insert y₂ Q) hy₂_card).1
-          have : (0 : ℝ) ≤ (Fintype.card Ω : ℝ) := Nat.cast_nonneg _
-          nlinarith
-        exact_mod_cast h1
       have hvc : (WLS.skel Q).vcolor y₁ = (WLS.skel Q).vcolor y₂ :=
         (((WLS.skel Q).mem_vcolorClass).mp hy₁).trans
           (((WLS.skel Q).mem_vcolorClass).mp hy₂).symm
       exact WLS.step_max_class_eq Q hQ_card (C \ Q) y₁ y₂ hvc (M y₁) (M y₂)
-        ⟨domC (insert y₁ Q), rfl⟩ (hM_sub_CQ y₁ hy₁) hgt1
-        ⟨domC (insert y₂ Q), rfl⟩ (hM_sub_CQ y₂ hy₂) hgt2
+        (hM_props_bibd y₁ hy₁).1 (hM_sub_CQ y₁ hy₁) (hM_props_bibd y₁ hy₁).2.2
+        (hM_props_bibd y₂ hy₂).1 (hM_sub_CQ y₂ hy₂) (hM_props_bibd y₂ hy₂).2.2
     have hMbar_card_eq : ∀ y₁ ∈ B, ∀ y₂ ∈ B, #(Mbar y₁) = #(Mbar y₂) := by
       intro y₁ hy₁ y₂ hy₂
       simp only [Mbar, card_sdiff_of_subset (hM_sub_CQ y₁ hy₁),
         card_sdiff_of_subset (hM_sub_CQ y₂ hy₂), hM_card_eq y₁ hy₁ y₂ hy₂]
     obtain ⟨hreg_raw, hpair_raw⟩ :=
-      WLS.step_bibd_aware Q hQ_card (domC Q) cB Mbar hMbar_color hMbar_card_eq
+      WLS.step_bibd_aware Q hQ_card (domC Q) cB M hM_props_bibd
     -- `C \ S = C \ Q` since `x ∉ C`.
     have hCS_eq_CQ : C \ S = C \ Q := by
       ext z
@@ -1004,6 +1045,13 @@ theorem thm_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
         · intro y₁ _ y₂ _ h; exact Subtype.ext h
         · intro y hy; rw [mem_filter] at hy; exact ⟨⟨y, hy.1⟩, by simpa using hy.2, rfl⟩
       rw [hbij, hr_def]
+      have h1 : B.filter (fun y ↦ u ∈ Mbar y) =
+          ((WLS.skel Q).vcolorClass cB).filter (fun y ↦ u ∉ M y) := by
+        ext y; simp [Mbar, hu, hB_def]
+      have h2 : B.filter (fun y ↦ u₀ ∈ Mbar y) =
+          ((WLS.skel Q).vcolorClass cB).filter (fun y ↦ u₀ ∉ M y) := by
+        ext y; simp [Mbar, hu₀, hB_def]
+      rw [h1, h2]
       exact hreg_raw u (hQ_eq.symm ▸ hu) u₀ (hQ_eq.symm ▸ hu₀)
     have hpair : ∀ u w : {z // z ∈ C \ Q}, u ≠ w →
         #(univ.filter fun y : {z // z ∈ B} ↦ u.1 ∈ Mbar y.1 ∧ w.1 ∈ Mbar y.1) = lam := by
@@ -1023,6 +1071,13 @@ theorem thm_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
           (fun h ↦ huw₀ (congrArg Subtype.val h))
         have hval := congrArg Subtype.val hclq
         rwa [ClassicalCC.induce_color_val, ClassicalCC.induce_color_val] at hval
+      have h1 : B.filter (fun y ↦ u ∈ Mbar y ∧ w ∈ Mbar y) =
+          ((WLS.skel Q).vcolorClass cB).filter (fun y ↦ u ∉ M y ∧ w ∉ M y) := by
+        ext y; simp [Mbar, hu, hw, hB_def]
+      have h2 : B.filter (fun y ↦ u₀ ∈ Mbar y ∧ w₀ ∈ Mbar y) =
+          ((WLS.skel Q).vcolorClass cB).filter (fun y ↦ u₀ ∉ M y ∧ w₀ ∉ M y) := by
+        ext y; simp [Mbar, hu₀, hw₀, hB_def]
+      rw [h1, h2]
       exact hpair_raw u (hQ_eq.symm ▸ hu) w (hQ_eq.symm ▸ hw)
         u₀ (hQ_eq.symm ▸ hu₀) w₀ (hQ_eq.symm ▸ hw₀) hcol
     -- Prove `r > 0` by double counting `{(u, y) | u ∈ Mbar y}`.
@@ -1032,6 +1087,13 @@ theorem thm_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
             = ∑ _u ∈ C \ Q, r := by rw [Finset.sum_const, smul_eq_mul]
           _ = ∑ u ∈ C \ Q, #(B.filter fun y ↦ u ∈ Mbar y) := by
                 refine Finset.sum_congr rfl fun u hu ↦ ?_
+                have h1 : B.filter (fun y ↦ u ∈ Mbar y) =
+                    ((WLS.skel Q).vcolorClass cB).filter (fun y ↦ u ∉ M y) := by
+                  ext y; simp [Mbar, hu, hB_def]
+                have h2 : B.filter (fun y ↦ u₀ ∈ Mbar y) =
+                    ((WLS.skel Q).vcolorClass cB).filter (fun y ↦ u₀ ∉ M y) := by
+                  ext y; simp [Mbar, hu₀, hB_def]
+                rw [hr_def, h1, h2]
                 exact (hreg_raw u (hQ_eq.symm ▸ hu) u₀ (hQ_eq.symm ▸ hu₀)).symm
           _ = ∑ u ∈ C \ Q, ∑ y ∈ B, if u ∈ Mbar y then 1 else 0 := by
                 refine Finset.sum_congr rfl fun u _ ↦ ?_

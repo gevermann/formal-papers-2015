@@ -25,8 +25,8 @@ Sections 8.4–8.5 (`main.tex:5057–5223`) of Babai, *Graph Isomorphism in Quas
 ## Main declarations
 
 - `thm_altquotient_sandwich`: Theorem `thm:altquotient` (a) — for a giant representation
-  `φ : G →* Sym(k)` with `9 ≤ k` and every `G`-orbit of size `≤ 2 ^ (k / 2)`, every `x : Ω`
-  admits a unique subset `T(x) ⊆ Fin k` with `|T(x)| < k / 4` satisfying
+  `φ : G →* Sym(k)` with `9 ≤ k` and every `G`-orbit of size `n₀` with `n₀ ^ 2 ≤ 2 ^ k`, every
+  `x : Ω` admits a unique subset `T(x) ⊆ Fin k` with `|T(x)| < k / 4` satisfying
   `Alt(k)_(T(x)) ≤ φ(G_x) ≤ Sym(k)_{T(x)}`.
 - `standardSubset`, `standardSubset_spec`, `standardSubset_unique`, `standardSubset_smul`:
   the canonical subset `T(x)` and its `G`-equivariance `T(g • x) = (T(x)).image (φ g)`.
@@ -47,10 +47,10 @@ open Equiv Equiv.Perm Finset MulAction Pointwise
 
 namespace Papers.arxiv_1512_03547
 
-/-! ### Binomial bound `2 ^ (k / 2) < C(k, k / 4)` for `k ≥ 9` -/
+/-! ### Binomial bound `2 ^ k < C(k, k / 4) ^ 2` for `k ≥ 9` -/
 
-private lemma two_pow_half_lt_choose_quarter {k : ℕ} (hk : 9 ≤ k) :
-    2 ^ (k / 2) < k.choose (k / 4) := by
+private lemma two_pow_lt_sq_choose_quarter {k : ℕ} (hk : 9 ≤ k) :
+    2 ^ k < (k.choose (k / 4)) ^ 2 := by
   -- Strong induction with base cases `9, 10, 11, 12` and step `m → m + 4`.
   induction k using Nat.strong_induction_on with
   | ind n ih =>
@@ -63,9 +63,8 @@ private lemma two_pow_half_lt_choose_quarter {k : ℕ} (hk : 9 ≤ k) :
       set m := n - 4
       have hn : n = m + 4 := by omega
       rw [hn]
-      have hhalf : (m + 4) / 2 = m / 2 + 2 := by omega
       have hq : (m + 4) / 4 = m / 4 + 1 := by omega
-      rw [hhalf, hq, pow_add]
+      rw [hq, pow_add]
       -- Show `4 * m.choose (m / 4) ≤ (m + 4).choose (m / 4 + 1)`.
       set r := m / 4
       have hr : 2 ≤ r := by omega
@@ -141,19 +140,21 @@ private lemma two_pow_half_lt_choose_quarter {k : ℕ} (hk : 9 ≤ k) :
           have := Nat.mul_le_mul_right (m.choose r) hineq
           linarith
         omega
-      have hpow2 : 2 ^ 2 = 4 := by decide
-      rw [hpow2]
-      omega
+      have hpow4 : 2 ^ 4 = 16 := by decide
+      rw [hpow4]
+      have hsq : 16 * (m.choose r) ^ 2 ≤ ((m + 4).choose (r + 1)) ^ 2 := by
+        nlinarith
+      nlinarith
 
 /-! ### Part (a): Unique sandwiching subset `T(x)` -/
 
 /-- **Theorem `thm:altquotient` (a) (Sandwiching subset).** Let `G` act on finite `Ω`,
-`φ : G →* Perm (Fin k)` a giant representation with `9 ≤ k` and every `G`-orbit of size
-`≤ 2 ^ (k / 2)`. Then for every `x : Ω`, there exists a unique subset `T : Finset (Fin k)` with
-`#T < k / 4` (in fact unique among all `U` with `2 * #U < k`) such that
+`φ : G →* Perm (Fin k)` a giant representation with `9 ≤ k` and every `G`-orbit of size `n₀`
+satisfying `n₀ ^ 2 ≤ 2 ^ k`. Then for every `x : Ω`, there exists a unique subset
+`T : Finset (Fin k)` with `#T < k / 4` (in fact unique among all `U` with `2 * #U < k`) such that
 `Alt(k)_(T) ≤ φ(G_x) ≤ Sym(k)_T`. -/
 theorem thm_altquotient_sandwich {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (x : Ω) :
     ∃! T : Finset (Fin k), #T < k / 4 ∧
       alternatingGroup (Fin k) ⊓ fixingSubgroup (Perm (Fin k)) (T : Set (Fin k)) ≤
@@ -201,11 +202,17 @@ theorem thm_altquotient_sandwich {G Ω : Type*} [Group G] [MulAction G Ω] [Fini
       exact Nat.card_le_card_of_injective
         (fun y : orbit G₁ x ↦ ⟨y.1, by obtain ⟨g, hg⟩ := y.2; exact ⟨g.1, hg⟩⟩)
         fun y₁ y₂ h ↦ Subtype.ext (congrArg (fun z : orbit G x ↦ z.1) h)
-    have hbin := two_pow_half_lt_choose_quarter hk
+    have hbin := two_pow_lt_sq_choose_quarter hk
     have horbx := horb x
     simp only [Fintype.card_fin]
     change (H.subgroupOf (alternatingGroup (Fin k))).index < k.choose (k / 4)
-    omega
+    have hsq_lt : (H.subgroupOf (alternatingGroup (Fin k))).index ^ 2 < (k.choose (k / 4)) ^ 2 := by
+      have hle_orb : (H.subgroupOf (alternatingGroup (Fin k))).index ≤ Nat.card (orbit G x) :=
+        hidx_le.trans horb1_le
+      have hsq_le : (H.subgroupOf (alternatingGroup (Fin k))).index ^ 2 ≤
+          (Nat.card (orbit G x)) ^ 2 := Nat.pow_le_pow_left hle_orb 2
+      omega
+    nlinarith
   obtain ⟨T, hTlt, hTfix, hTstab⟩ := PaperLib.Equiv.Perm.jordanLiebeck_smallIndex
     (Ω := Fin k) (by simp; omega) (by omega) (by simp; omega)
     ((stabilizer G x).map φ) hlt_choose
@@ -218,14 +225,14 @@ theorem thm_altquotient_sandwich {G Ω : Type*} [Group G] [MulAction G Ω] [Fini
 
 /-- The canonical unique sandwiching subset `T(x) ⊆ Fin k` from Theorem `thm:altquotient` (a). -/
 noncomputable def standardSubset {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (x : Ω) : Finset (Fin k) :=
   Classical.choose (thm_altquotient_sandwich hk horb φ hgiant x)
 
 /-- Specification of `standardSubset`: `#(T x) < k / 4` and
 `Alt(k)_(T x) ≤ φ(G_x) ≤ Sym(k)_{T x}`. -/
 theorem standardSubset_spec {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (x : Ω) :
     #(standardSubset hk horb φ hgiant x) < k / 4 ∧
       alternatingGroup (Fin k) ⊓
@@ -236,7 +243,7 @@ theorem standardSubset_spec {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω
 
 /-- Uniqueness of `standardSubset` among all subsets `U` with `2 * #U < k`. -/
 theorem standardSubset_unique {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (x : Ω) {U : Finset (Fin k)}
     (hUlt : 2 * #U < k)
     (hUfix : alternatingGroup (Fin k) ⊓ fixingSubgroup (Perm (Fin k)) (U : Set (Fin k)) ≤
@@ -253,7 +260,7 @@ theorem standardSubset_unique {G Ω : Type*} [Group G] [MulAction G Ω] [Finite 
 /-- **Equation `eq:conjugates` (`G`-equivariance of `T(x)`).**
 For every `g : G` and `x : Ω`, `T(g • x) = (T(x)).image (φ g)`. -/
 theorem standardSubset_smul {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (g : G) (x : Ω) :
     standardSubset hk horb φ hgiant (g • x) =
       (standardSubset hk horb φ hgiant x).image (φ g) := by
@@ -316,7 +323,7 @@ theorem standardSubset_smul {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω
 
 /-- **Theorem `thm:altquotient` (b).** `x ∈ Ω` is affected by `φ` iff `1 ≤ #(T x)`. -/
 theorem thm_altquotient_affected_iff {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (x : Ω) :
     IsAffected φ x ↔ 1 ≤ #(standardSubset hk horb φ hgiant x) := by
   obtain ⟨hTlt, hTfix, hTstab⟩ := standardSubset_spec hk horb φ hgiant x
@@ -359,7 +366,7 @@ theorem thm_altquotient_affected_iff {G Ω : Type*} [Group G] [MulAction G Ω] [
 
 /-- **Theorem `thm:altquotient` (c).** For every `y` in the `G`-orbit of `x`, `#(T y) = #(T x)`. -/
 theorem thm_altquotient_orbit_card {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) {x y : Ω} (hy : y ∈ orbit G x) :
     #(standardSubset hk horb φ hgiant y) = #(standardSubset hk horb φ hgiant x) := by
   obtain ⟨g, rfl⟩ := hy
@@ -369,13 +376,48 @@ theorem thm_altquotient_orbit_card {G Ω : Type*} [Group G] [MulAction G Ω] [Fi
 onto `Alt(k)`. -/
 theorem thm_altquotient_unaffected {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
     [Finite Ω] {k : ℕ} (hk : 9 ≤ k)
-    (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) :
     alternatingGroup (Fin k) ≤ (fixingSubgroup G {x : Ω | ¬ IsAffected φ x}).map φ := by
   refine thm_unaffected hk (fun x ↦ ?_) φ hgiant
-  have h1 : k / 2 < k - 2 := by omega
-  have h2 : 2 ^ (k / 2) < 2 ^ (k - 2) := Nat.pow_lt_pow_right (by decide) h1
-  exact lt_of_le_of_lt (horb x) h2
+  have h1 : k < 2 * (k - 2) := by omega
+  have h2 : 2 ^ k < 2 ^ (2 * (k - 2)) := Nat.pow_lt_pow_right (by decide) h1
+  have h3 : (Nat.card (orbit G x)) ^ 2 < (2 ^ (k - 2)) ^ 2 := by
+    calc (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k := horb x
+      _ < 2 ^ (2 * (k - 2)) := h2
+      _ = (2 ^ (k - 2)) ^ 2 := by rw [mul_comm, pow_mul]
+  by_contra hle
+  push Not at hle
+  have hsq : (2 ^ (k - 2)) ^ 2 ≤ (Nat.card (orbit G x)) ^ 2 := Nat.pow_le_pow_left hle 2
+  omega
+
+/-- **Theorem `thm:altquotient` (d) (Existence of an affected orbit).** When `G` acts faithfully
+on `Ω`, at least one element of `Ω` is affected by `φ`. -/
+theorem thm_altquotient_exists_affected {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
+    [FaithfulSMul G Ω] [Finite Ω] {k : ℕ} (hk : 9 ≤ k)
+    (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
+    (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) :
+    ∃ x : Ω, IsAffected φ x := by
+  by_contra hnone
+  push Not at hnone
+  have huna := thm_altquotient_unaffected hk horb φ hgiant
+  have hfix : fixingSubgroup G {x : Ω | ¬ IsAffected φ x} = ⊥ := by
+    ext g
+    simp only [mem_fixingSubgroup_iff, Set.mem_ofPred_eq, Subgroup.mem_bot]
+    exact ⟨fun h ↦ FaithfulSMul.eq_of_smul_eq_smul fun x ↦ by rw [one_smul]; exact h x (hnone x),
+      fun h x _ ↦ by simp [h]⟩
+  rw [hfix, Subgroup.map_bot] at huna
+  let σ : Perm (Fin k) :=
+    Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩ * Equiv.swap ⟨1, by omega⟩ ⟨2, by omega⟩
+  have hσ_alt : σ ∈ alternatingGroup (Fin k) := by
+    rw [Equiv.Perm.mem_alternatingGroup, map_mul,
+      Equiv.Perm.sign_swap (by intro h; simp [Fin.ext_iff] at h),
+      Equiv.Perm.sign_swap (by intro h; simp [Fin.ext_iff] at h)]
+    decide
+  have hσ_one : σ = 1 := Subgroup.mem_bot.mp (huna hσ_alt)
+  have h0 : (σ ⟨0, by omega⟩).val = ((1 : Perm (Fin k)) ⟨0, by omega⟩).val :=
+    congrArg (fun τ : Perm (Fin k) ↦ (τ ⟨0, by omega⟩).val) hσ_one
+  simp [σ, Equiv.swap_apply_def] at h0
 
 /-! ### Parts (e) and (f): Johnson Action on Standard Blocks and Block Stabilizers -/
 
@@ -449,7 +491,7 @@ For every orbit `Δ = orbit G x` with `t = #(T x)`:
    cardinality `k.choose t`), intertwining the `G`-action with `S ↦ S.image (φ g)`.
 2. If `1 ≤ t`, then the kernel of the `G`-action on the standard blocks in `Δ` equals `φ.ker`. -/
 theorem thm_altquotient_johnson {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (x : Ω) :
     (∀ S ∈ (Finset.univ : Finset (Fin k)).powersetCard #(standardSubset hk horb φ hgiant x),
         ∃ y ∈ orbit G x, standardSubset hk horb φ hgiant y = S) ∧
@@ -507,7 +549,7 @@ theorem thm_altquotient_johnson {G Ω : Type*} [Group G] [MulAction G Ω] [Finit
 For the standard block `B = {y ∈ orbit G x | T y = T x}`, the image under `φ` of the setwise
 stabilizer of `B` equals `φ.range ⊓ stabilizer (Perm (Fin k)) (T x)`. -/
 theorem thm_altquotient_block_stabilizer {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, Nat.card (orbit G x) ≤ 2 ^ (k / 2))
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ x : Ω, (Nat.card (orbit G x)) ^ 2 ≤ 2 ^ k)
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (x : Ω) :
     (stabilizer G ({y : Ω | y ∈ orbit G x ∧
         standardSubset hk horb φ hgiant y = standardSubset hk horb φ hgiant x} : Set Ω)).map φ =
@@ -559,5 +601,280 @@ theorem thm_altquotient_block_stabilizer {G Ω : Type*} [Group G] [MulAction G �
         dsimp at hh
         exact ⟨g⁻¹ * h, by dsimp; rw [mul_smul, hh]⟩
       · rw [standardSubset_smul hk horb φ hgiant g⁻¹ y, hyT, hinv_img]
+
+/-! ### Part (g): Other Systems of Imprimitivity (`item:othersystems`) -/
+
+/-- **Theorem `thm:altquotient` (g) (Other systems of imprimitivity, `item:othersystems`).**
+Let `C ⊆ orbit G x` be a block of a system of imprimitivity `Ψ = orbit G C` on `orbit G x`
+with `x ∈ C`, such that the kernel of `G`'s action on `Ψ` equals `φ.ker`. Then there exists a
+unique nonempty subset `T_C ⊆ T(x)` (with `#T_C < k / 4`) sandwiching `φ(G_C)`. Moreover, if
+`G` acts primitively on `Ψ` (equivalently `IsCoatom (stabilizer G C)`), then
+`φ(G_C) = φ.range ⊓ Sym(k)_{T_C}`, `|Ψ| = k.choose #T_C`, and `C` equals the standard block of `x`
+if and only if `T_C = T(x)` (so any other primitive system with kernel `φ.ker` has `T_C ⊂ T(x)`
+strictly). -/
+theorem thm_altquotient_other_systems {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
+    {k : ℕ} (hk : 9 ≤ k) (horb : ∀ y : Ω, (Nat.card (orbit G y)) ^ 2 ≤ 2 ^ k)
+    (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) {x : Ω} {C : Set Ω}
+    (hxC : x ∈ C) (hCsub : C ⊆ orbit G x)
+    (hblock : ∀ g : G, (g • C ∩ C).Nonempty → g • C = C)
+    (hker : fixingSubgroup G (orbit G C) = φ.ker) :
+    ∃! T_C : Finset (Fin k), #T_C < k / 4 ∧ T_C.Nonempty ∧
+      T_C ⊆ standardSubset hk horb φ hgiant x ∧
+      alternatingGroup (Fin k) ⊓ fixingSubgroup (Perm (Fin k)) (T_C : Set (Fin k)) ≤
+        (stabilizer G C).map φ ∧
+      (stabilizer G C).map φ ≤ stabilizer (Perm (Fin k)) T_C ∧
+      (IsCoatom (stabilizer G C) →
+        (stabilizer G C).map φ = φ.range ⊓ stabilizer (Perm (Fin k)) T_C ∧
+        Nat.card (orbit G C) = k.choose #T_C ∧
+        (C = {y : Ω | y ∈ orbit G x ∧
+          standardSubset hk horb φ hgiant y = standardSubset hk horb φ hgiant x} ↔
+          T_C = standardSubset hk horb φ hgiant x)) := by
+  have hGx_le_GC : stabilizer G x ≤ stabilizer G C := by
+    intro g hg
+    exact hblock g ⟨x, Set.mem_inter
+      (by rw [← mem_stabilizer_iff.mp hg]; exact Set.smul_mem_smul_set hxC) hxC⟩
+  have hker_le_GC : φ.ker ≤ stabilizer G C := by
+    intro g hg
+    have hfix : g ∈ fixingSubgroup G (orbit G C) := hker.symm ▸ hg
+    exact hfix ⟨C, mem_orbit_self C⟩
+  have hcard_le : Nat.card (orbit G C) ≤ Nat.card (orbit G x) := by
+    let f : orbit G x → orbit G C := fun y ↦
+      ⟨(Classical.choose y.2) • C, mem_orbit C (Classical.choose y.2)⟩
+    have hfsurj : Function.Surjective f := by
+      rintro ⟨D, g, rfl⟩
+      refine ⟨⟨g • x, mem_orbit x g⟩, Subtype.ext ?_⟩
+      change (Classical.choose (mem_orbit x g)) • C = g • C
+      set h := Classical.choose (mem_orbit x g)
+      have hh : h • x = g • x := Classical.choose_spec (mem_orbit x g)
+      have hinv : g⁻¹ * h ∈ stabilizer G x := by
+        rw [mem_stabilizer_iff, mul_smul, hh, inv_smul_smul]
+      have hinvC : (g⁻¹ * h) • C = C := hGx_le_GC hinv
+      rw [mul_smul] at hinvC
+      calc h • C = g • (g⁻¹ • (h • C)) := by rw [smul_inv_smul]
+        _ = g • C := by rw [hinvC]
+    exact Nat.card_le_card_of_surjective f hfsurj
+  have horbC : ∀ D : orbit G C, (Nat.card (orbit G D)) ^ 2 ≤ 2 ^ k := by
+    rintro ⟨D, g₀, rfl⟩
+    have hcardD : Nat.card (orbit G (⟨g₀ • C, mem_orbit C g₀⟩ : orbit G C)) =
+        Nat.card (orbit G C) := by
+      have hbij : Function.Bijective
+          (fun z : orbit G (⟨g₀ • C, mem_orbit C g₀⟩ : orbit G C) ↦
+            (z.1 : orbit G C)) := by
+        refine ⟨fun a b h ↦ Subtype.ext h, ?_⟩
+        rintro ⟨E, g, rfl⟩
+        refine ⟨⟨⟨g • C, mem_orbit C g⟩, g * g₀⁻¹, Subtype.ext ?_⟩, rfl⟩
+        change (g * g₀⁻¹) • (g₀ • C) = g • C
+        rw [mul_smul, inv_smul_smul]
+      exact Nat.card_congr (Equiv.ofBijective _ hbij)
+    rw [hcardD]
+    exact (Nat.pow_le_pow_left hcard_le 2).trans (horb x)
+  let C₀ : orbit G C := ⟨C, mem_orbit_self C⟩
+  have hstab_eq : stabilizer G C₀ = stabilizer G C := by
+    ext g
+    simp [C₀, mem_stabilizer_iff, Subtype.ext_iff]
+  obtain ⟨T_C, ⟨hTC_lt, hTC_fix, hTC_stab⟩, hTC_uniq⟩ :=
+    thm_altquotient_sandwich hk horbC φ hgiant C₀
+  rw [hstab_eq] at hTC_fix hTC_stab
+  have hTC_sub : T_C ⊆ standardSubset hk horb φ hgiant x := by
+    have hTx := standardSubset_spec hk horb φ hgiant x
+    exact obs_unique (by simp; omega) (by simp; omega) (by simp; omega)
+      (hTx.2.1.trans ((Subgroup.map_mono hGx_le_GC).trans hTC_stab))
+  have hTC_nonempty : T_C.Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    have halt_le : alternatingGroup (Fin k) ≤ (stabilizer G C).map φ := by
+      intro σ hσ
+      exact hTC_fix ⟨hσ, by simp [hemp]⟩
+    have hcomap_le : (alternatingGroup (Fin k)).comap φ ≤ fixingSubgroup G (orbit G C) := by
+      intro g hg D
+      obtain ⟨h, hh⟩ := D.2
+      rw [← hh]
+      have hconj : h⁻¹ * g * h ∈ (alternatingGroup (Fin k)).comap φ := by
+        change φ (h⁻¹ * g * h) ∈ alternatingGroup (Fin k)
+        rw [map_mul, map_mul, map_inv]
+        simpa [inv_inv] using alternatingGroup.normal.conj_mem (φ g) hg (φ h)⁻¹
+      obtain ⟨g', hg', hφg'⟩ := halt_le hconj
+      have hdiff : g'⁻¹ * (h⁻¹ * g * h) ∈ φ.ker := by
+        rw [MonoidHom.mem_ker, map_mul, map_inv, hφg', inv_mul_cancel]
+      have hmemC : h⁻¹ * g * h ∈ stabilizer G C := by
+        have := Subgroup.mul_mem _ hg' (hker_le_GC hdiff)
+        simpa [mul_assoc] using this
+      have hsmul : (h⁻¹ * g * h) • C = C := hmemC
+      rw [mul_smul, mul_smul] at hsmul
+      calc g • (h • C) = h • (h⁻¹ • (g • (h • C))) := by rw [smul_inv_smul]
+        _ = h • C := by rw [hsmul]
+    rw [hker] at hcomap_le
+    let σ : Perm (Fin k) :=
+      Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩ * Equiv.swap ⟨1, by omega⟩ ⟨2, by omega⟩
+    have hσ_alt : σ ∈ alternatingGroup (Fin k) := by
+      rw [Equiv.Perm.mem_alternatingGroup, map_mul,
+        Equiv.Perm.sign_swap (by intro h; simp [Fin.ext_iff] at h),
+        Equiv.Perm.sign_swap (by intro h; simp [Fin.ext_iff] at h)]
+      decide
+    obtain ⟨g, hg⟩ := (isGiantRep_iff.mp hgiant) hσ_alt
+    have hgker : φ g = 1 := MonoidHom.mem_ker.mp (hcomap_le (show φ g ∈ alternatingGroup (Fin k)
+      by rw [hg]; exact hσ_alt))
+    rw [hg] at hgker
+    have h0 : (σ ⟨0, by omega⟩).val = ((1 : Perm (Fin k)) ⟨0, by omega⟩).val :=
+      congrArg (fun τ : Perm (Fin k) ↦ (τ ⟨0, by omega⟩).val) hgker
+    simp [σ, Equiv.swap_apply_def] at h0
+  refine ⟨T_C, ⟨hTC_lt, hTC_nonempty, hTC_sub, hTC_fix, hTC_stab, ?_⟩, ?_⟩
+  · intro hcoat
+    set H_T : Subgroup G := (stabilizer (Perm (Fin k)) T_C).comap φ
+    have hGC_le_HT : stabilizer G C ≤ H_T := fun g hg ↦ hTC_stab ⟨g, hg, rfl⟩
+    have hHT_ne_top : H_T ≠ ⊤ := by
+      intro htop
+      obtain ⟨i, hi⟩ := hTC_nonempty
+      have hexj : ∃ j : Fin k, j ∉ T_C := by
+        by_contra hall; push Not at hall
+        have : #T_C = k := by
+          have : T_C = Finset.univ := Finset.eq_univ_iff_forall.mpr hall
+          simp [this]
+        omega
+      obtain ⟨j, hj⟩ := hexj
+      have hexm : ∃ m : Fin k, m ∉ T_C ∧ m ≠ j := by
+        by_contra hall; push Not at hall
+        have : T_C ∪ {j} = Finset.univ := by
+          ext m; simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_univ, iff_true]
+          by_contra hm; push Not at hm; exact hm.2 (hall m hm.1)
+        have hle : k ≤ #T_C + 1 := by
+          calc k = #(Finset.univ : Finset (Fin k)) := by simp
+            _ = #(T_C ∪ {j}) := by rw [this]
+            _ ≤ #T_C + #{j} := Finset.card_union_le _ _
+            _ = #T_C + 1 := by simp
+        omega
+      obtain ⟨m, hm, hmj⟩ := hexm
+      let σ : Perm (Fin k) := Equiv.swap i j * Equiv.swap j m
+      have hσ_alt : σ ∈ alternatingGroup (Fin k) := by
+        rw [Equiv.Perm.mem_alternatingGroup, map_mul,
+          Equiv.Perm.sign_swap (show i ≠ j from fun h ↦ hj (h ▸ hi)),
+          Equiv.Perm.sign_swap hmj.symm]
+        decide
+      obtain ⟨g, hg⟩ := (isGiantRep_iff.mp hgiant) hσ_alt
+      have hgHT : g ∈ H_T := htop ▸ Subgroup.mem_top g
+      have hstabσ : σ ∈ stabilizer (Perm (Fin k)) T_C := hg ▸ hgHT
+      have himg : T_C.image σ = T_C := hstabσ
+      have hσi : σ i ∈ T_C := himg ▸ Finset.mem_image_of_mem σ hi
+      have hσi_eq : σ i = j := by
+        simp only [σ, Perm.mul_apply, Equiv.swap_apply_def]
+        have him : i ≠ m := fun h ↦ hm (h ▸ hi)
+        have hij : i ≠ j := fun h ↦ hj (h ▸ hi)
+        simp [him, hij]
+      exact hj (hσi_eq ▸ hσi)
+    have hGC_eq_HT : stabilizer G C = H_T := by
+      by_contra hne
+      exact hHT_ne_top (hcoat.2 H_T (lt_of_le_of_ne hGC_le_HT hne))
+    have hmap_eq : (stabilizer G C).map φ = φ.range ⊓ stabilizer (Perm (Fin k)) T_C := by
+      rw [hGC_eq_HT]
+      ext σ
+      simp only [Subgroup.mem_map, Subgroup.mem_inf, MonoidHom.mem_range, Subgroup.mem_comap, H_T]
+      constructor
+      · rintro ⟨g, hg, rfl⟩; exact ⟨⟨g, rfl⟩, hg⟩
+      · rintro ⟨⟨g, rfl⟩, hg⟩; exact ⟨g, hg, rfl⟩
+    have hcard_eq : Nat.card (orbit G C) = k.choose #T_C := by
+      let ψ : orbit G C → {U : Finset (Fin k) // #U = #T_C} := fun D ↦
+        ⟨T_C.image (φ (Classical.choose D.2)),
+          Finset.card_image_of_injective _ (φ (Classical.choose D.2)).injective⟩
+      have hψ_inj : Function.Injective ψ := by
+        rintro ⟨D₁, hD₁⟩ ⟨D₂, hD₂⟩ h
+        have h1 : (Classical.choose hD₁) • C = D₁ := Classical.choose_spec hD₁
+        have h2 : (Classical.choose hD₂) • C = D₂ := Classical.choose_spec hD₂
+        have himg : T_C.image (φ (Classical.choose hD₁)) = T_C.image (φ (Classical.choose hD₂)) :=
+          congrArg Subtype.val h
+        have hmemHT : (Classical.choose hD₂)⁻¹ * Classical.choose hD₁ ∈ H_T := by
+          change T_C.image (φ ((Classical.choose hD₂)⁻¹ * Classical.choose hD₁)) = T_C
+          rw [map_mul, map_inv]
+          set τ₁ : Perm (Fin k) := φ (Classical.choose hD₁)
+          set τ₂ : Perm (Fin k) := φ (Classical.choose hD₂)
+          have hcomp : T_C.image (⇑(τ₂⁻¹ * τ₁)) = (T_C.image τ₁).image (⇑τ₂⁻¹) := by
+            rw [Finset.image_image]; rfl
+          rw [hcomp, himg, Finset.image_image]
+          ext a; simp
+        have hmemGC : (Classical.choose hD₂)⁻¹ * Classical.choose hD₁ ∈ stabilizer G C :=
+          hGC_eq_HT ▸ hmemHT
+        have hsmul : ((Classical.choose hD₂)⁻¹ * Classical.choose hD₁) • C = C := hmemGC
+        rw [mul_smul, h1] at hsmul
+        apply Subtype.ext
+        calc D₁ = (Classical.choose hD₂) • ((Classical.choose hD₂)⁻¹ • D₁) := by
+                rw [smul_inv_smul]
+          _ = (Classical.choose hD₂) • C := by rw [hsmul]
+          _ = D₂ := h2
+      have hψ_surj : Function.Surjective ψ := by
+        rintro ⟨U, hU⟩
+        obtain ⟨σ, hσalt, hσimg⟩ :=
+          alternating_transitive_powersetCard (by omega) T_C U rfl hU
+        obtain ⟨g, hg⟩ := (isGiantRep_iff.mp hgiant) hσalt
+        refine ⟨⟨g • C, mem_orbit C g⟩, Subtype.ext ?_⟩
+        set h := Classical.choose (mem_orbit C g)
+        have hh : h • C = g • C := Classical.choose_spec (mem_orbit C g)
+        have hdiff : g⁻¹ * h ∈ stabilizer G C := by
+          rw [mem_stabilizer_iff, mul_smul, hh, inv_smul_smul]
+        have hstab_diff : T_C.image (φ (g⁻¹ * h)) = T_C := by
+          have : g⁻¹ * h ∈ H_T := hGC_eq_HT ▸ hdiff
+          exact this
+        change T_C.image (φ h) = U
+        calc T_C.image (φ h) = T_C.image (φ g * φ (g⁻¹ * h)) := by
+              rw [← map_mul, mul_inv_cancel_left]
+          _ = (T_C.image (φ (g⁻¹ * h))).image (φ g) := by rw [Finset.image_image]; rfl
+          _ = T_C.image (φ g) := by rw [hstab_diff]
+          _ = T_C.image σ := by rw [hg]
+          _ = U := hσimg
+      rw [Nat.card_congr (Equiv.ofBijective ψ ⟨hψ_inj, hψ_surj⟩)]
+      have hcard_pow : Nat.card {U : Finset (Fin k) // #U = #T_C} =
+          #(Finset.powersetCard #T_C (Finset.univ : Finset (Fin k))) := by
+        rw [Nat.card_eq_fintype_card,
+          ← Fintype.card_coe (Finset.powersetCard #T_C (Finset.univ : Finset (Fin k)))]
+        refine Fintype.card_congr
+          ({ toFun := fun ⟨U, hU⟩ ↦
+              ⟨U, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ U, hU⟩⟩
+             invFun := fun ⟨U, hU⟩ ↦ ⟨U, (Finset.mem_powersetCard.mp hU).2⟩
+             left_inv := fun _ ↦ rfl
+             right_inv := fun _ ↦ rfl } :
+            {U : Finset (Fin k) // #U = #T_C} ≃
+              (Finset.powersetCard #T_C (Finset.univ : Finset (Fin k)) : Type))
+      rw [hcard_pow, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+    refine ⟨hmap_eq, hcard_eq, ?_⟩
+    set B : Set Ω := {y : Ω | y ∈ orbit G x ∧
+      standardSubset hk horb φ hgiant y = standardSubset hk horb φ hgiant x}
+    constructor
+    · intro hCB
+      have hstabB : (stabilizer G B).map φ =
+          φ.range ⊓ stabilizer (Perm (Fin k)) (standardSubset hk horb φ hgiant x) :=
+        thm_altquotient_block_stabilizer hk horb φ hgiant x
+      rw [← hCB, hmap_eq] at hstabB
+      have hTx := standardSubset_spec hk horb φ hgiant x
+      have hT_eq : T_C = standardSubset hk horb φ hgiant x := by
+        apply Finset.Subset.antisymm hTC_sub
+        refine obs_unique (by simp; omega) (by simp; omega) (by simp; omega) ?_
+        intro σ ⟨hσalt, hσfix⟩
+        have hmem :
+            σ ∈ φ.range ⊓ stabilizer (Perm (Fin k)) (standardSubset hk horb φ hgiant x) := by
+          rw [← hstabB]
+          have hmemC : σ ∈ (stabilizer G C).map φ := hTC_fix ⟨hσalt, hσfix⟩
+          rwa [hmap_eq] at hmemC
+        exact hmem.2
+      exact hT_eq
+    · intro hTeq
+      ext y
+      constructor
+      · intro hyC
+        have hyorb : y ∈ orbit G x := hCsub hyC
+        obtain ⟨g, rfl⟩ := hyorb
+        refine ⟨mem_orbit x g, ?_⟩
+        have hgC : g ∈ stabilizer G C := hblock g ⟨g • x, Set.mem_inter
+          (Set.smul_mem_smul_set hxC) hyC⟩
+        have hgstab : T_C.image (φ g) = T_C := by
+          have : g ∈ H_T := hGC_eq_HT ▸ hgC
+          exact this
+        rw [standardSubset_smul hk horb φ hgiant g x, ← hTeq, hgstab]
+      · rintro ⟨⟨g, rfl⟩, hyT⟩
+        have hgHT : g ∈ H_T := by
+          change T_C.image (φ g) = T_C
+          rw [hTeq, ← standardSubset_smul hk horb φ hgiant g x, hyT]
+        have hgC : g ∈ stabilizer G C := hGC_eq_HT.symm ▸ hgHT
+        have : g • x ∈ g • C := Set.smul_mem_smul_set hxC
+        rwa [mem_stabilizer_iff.mp hgC] at this
+  · intro U ⟨hUlt, _, _, hUfix, hUstab, _⟩
+    exact hTC_uniq U ⟨hUlt, by rwa [hstab_eq], by rwa [hstab_eq]⟩
 
 end Papers.arxiv_1512_03547
