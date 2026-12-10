@@ -14,6 +14,7 @@ public import Papers.arxiv_1512_03547.Twins
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
+import PaperLib.GroupTheory.Perm.JordanLiebeck
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Linarith
@@ -31,8 +32,9 @@ Sections 7.1–7.2 (`main.tex:3366–3522`) of Babai, *Graph Isomorphism in Quas
     (repaired proof of the bound in `cor:intact` via the union bound / Pascal's identity, since the
     intermediate step `(1 - r/m)^t ≤ C(m-r, t)/C(m, t)` in `main.tex:3414` is reversed).
   - `choose_ge_div_pow`: `(m / r)^r ≤ C(m, r)` for `1 ≤ r ≤ m` (used in `cor:intact`).
-  - `johnsonPerm`, `lem_intact_subscheme_of_fixer`: induced Johnson action on `t`-subsets and
-    intact Johnson subscheme `Γ.powersetCard t` from `Alt(m)_(T) ≤ G`.
+  - `johnsonPerm`, `lem_intact_subscheme_of_fixer`, `lem_intact_subscheme`: induced Johnson action
+    on `t`-subsets and Lemma `lem:intact-subscheme` (intact Johnson subscheme `Γ.powersetCard t`
+    from `G.index < C(m, r + 1)` via the Jordan–Liebeck theorem).
 - **Section 7.2 (Bipartite graphs and semiregular defect):**
   - `nbhdLeft`, `nbhdRight`, `IsSemiregular`, `IsNontrivialBipartite`, `BipTwins`, `bipAutLeft`.
   - `obs_bip_twins_iff`: in a bipartite graph, neighborhood twins, strong twins, and weak twins
@@ -176,6 +178,18 @@ theorem lem_intact_subscheme_of_fixer {m r t : ℕ} {G : Subgroup (Perm (Fin m))
   have hxb : x ≠ b := fun h ↦ (mem_compl.mp hb) (h ▸ hx)
   have hxc : x ≠ c := fun h ↦ (mem_compl.mp hc) (h ▸ hx)
   exact cyc3_apply_of_ne hxa hxb hxc
+
+/-- **Lemma `lem:intact-subscheme` (Intact Johnson subscheme).** Let `G ≤ Sym(Fin m)` with
+`9 ≤ m` and `2 * (r + 1) < m`. If `G.index < m.choose (r + 1)`, then there exists a subset
+`Γ ⊆ Fin m` of size `m - r ≤ #Γ` such that `altOn Γ ≤ G`, inducing an intact Johnson subscheme
+on `Γ.powersetCard t` of size `≥ (m - r).choose t`. -/
+theorem lem_intact_subscheme {m r t : ℕ} (hm : 9 ≤ m) (hrm : 2 * (r + 1) < m)
+    {G : Subgroup (Perm (Fin m))} (hidx : G.index < m.choose (r + 1)) :
+    ∃ Γ : Finset (Fin m),
+      m - r ≤ #Γ ∧ (m - r).choose t ≤ #(Γ.powersetCard t) ∧ altOn Γ ≤ G := by
+  obtain ⟨T, hTlt, hTfix, _⟩ := PaperLib.Equiv.Perm.jordanLiebeck_smallIndex_sym
+    (Ω := Fin m) (by simp; omega) (Nat.succ_pos r) (by simp; omega) G (by simpa using hidx)
+  exact ⟨Tᶜ, lem_intact_subscheme_of_fixer (Nat.lt_succ_iff.mp hTlt) hTfix⟩
 
 /-! ### Section 7.2: Bipartite Graphs and Semiregular Symmetry Defect -/
 
