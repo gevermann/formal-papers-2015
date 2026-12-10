@@ -10,8 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1512_03547.CoherentConfig
 public import Papers.arxiv_1512_03547.Digraph
 public import Papers.arxiv_1512_03547.Hypergraph
+public import Papers.arxiv_1512_03547.JohnsonResilience
+public import Papers.arxiv_1512_03547.Partitions
 public import Papers.arxiv_1512_03547.Quotients
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
@@ -34,6 +37,10 @@ non-degenerate examples:
   decomposition.
 - `cor_affected_hyps`: `G = Sym(Fin 5)` acting on `Fin 5` via the identity homomorphism; `φ` is a
   giant representation and `0` is affected.
+- `classicalCC_hyps`: the directed 3-cycle coherent configuration on `Fin 3`, where `0` and `1`
+  are weak but not strong twins.
+- `prop_semiregular_defect_hyps`: the semiregular bipartite graph on `Fin 4 × Fin 2` with
+  `E x y ↔ x.val % 2 = y.val`, where `{1, 3}` is a defect set.
 -/
 
 public section
@@ -151,5 +158,54 @@ theorem cor_affected_hyps :
     exact MulAction.mem_stabilizer_iff.mp hσ
   revert hfix
   decide
+
+/-- The directed 3-cycle coherent configuration on `Fin 3` with colors `0` (diagonal),
+`1` (`y = x + 1`), and `2` (`y = x + 2`). -/
+@[expose] def directedC3Color (x y : Fin 3) : Fin 3 := y - x
+
+/-- **Non-vacuity of `ClassicalCC` and `lem_wt_char`.** The directed 3-cycle on `Fin 3` forms a
+classical coherent configuration. -/
+def directedC3CC : ClassicalCC (Fin 3) (Fin 3) where
+  color := directedC3Color
+  inv i := -i
+  p i j k := if i + j = k then 1 else 0
+  surj i := ⟨0, i, by simp [directedC3Color]⟩
+  diag_sep := by decide
+  color_swap := by decide
+  coherent := by decide
+
+/-- Non-vacuity of `ClassicalCC`: `0` and `1` are weak (non-strong) twins in `directedC3CC`. -/
+theorem classicalCC_hyps :
+    WeakTwins directedC3CC.ccAut 0 1 ∧ ¬StrongTwins directedC3CC.ccAut 0 1 := by
+  rw [directedC3CC.lem_wt_char (by decide), directedC3CC.outDeg_eq_p, directedC3CC.inDeg_eq_p,
+    directedC3CC.vcolor_def]
+  refine ⟨by decide, by decide, by decide, by decide, by decide, ?_⟩
+  intro j h1 h2 h3
+  revert j h1 h2 h3
+  decide
+
+/-- The semiregular bipartite graph on `Fin 4 × Fin 2` with `E x y ↔ x.val % 2 = y.val`. -/
+@[expose] def parityBipE (x : Fin 4) (y : Fin 2) : Prop := x.val % 2 = y.val
+
+instance : DecidableRel parityBipE := fun x y ↦ inferInstanceAs (Decidable (x.val % 2 = y.val))
+
+/-- **Non-vacuity of `prop_semiregular_defect`.** -/
+theorem prop_semiregular_defect_hyps :
+    IsSemiregular parityBipE ∧ IsNontrivialBipartite parityBipE ∧
+      IsDefectSet (bipAutLeft parityBipE) {1, 3} := by
+  refine ⟨(isSemiregular_iff parityBipE).mpr ⟨1, 2, by decide, by decide⟩,
+    (isNontrivialBipartite_iff parityBipE).mpr ⟨⟨0, 0, by decide⟩, ⟨0, 1, by decide⟩⟩, ?_⟩
+  have hc : ({1, 3} : Finset (Fin 4))ᶜ = {0, 2} := by decide
+  rw [isDefectSet_def, hc, weaklySymmetrical_def]
+  refine ⟨by decide, ?_⟩
+  have hswap : swap (0 : Fin 4) 2 ∈ bipAutLeft parityBipE := by
+    rw [mem_bipAutLeft]
+    decide
+  simp only [mem_insert, mem_singleton]
+  rintro x (rfl | rfl) y (rfl | rfl) hxy
+  · exact absurd rfl hxy
+  · exact (strongTwins_iff.mpr ⟨by decide, hswap⟩).weakTwins
+  · exact (strongTwins_iff.mpr ⟨by decide, by rw [swap_comm]; exact hswap⟩).weakTwins
+  · exact absurd rfl hxy
 
 end Papers.arxiv_1512_03547

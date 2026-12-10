@@ -2,21 +2,32 @@
 
 Standalone Lean 4 formalization of the self-contained, CFSG-free combinatorial and group-theoretic
 core of László Babai's *Graph Isomorphism in Quasipolynomial Time* (`arXiv:1512.03547v2`). It
-covers four parts of the paper:
+covers six parts of the paper:
 
-- **Twins and symmetrical sets (§2.4).** These are the weak/strong twin equivalence relations and
-  the characterization of symmetrical sets via `Sym(Ψ)` and `Alt(Ψ)`. Also included are
-  Proposition 2.4.10 (in a `k`-ary relational structure, `k + 2` pairwise weak twins are
-  pairwise strong twins), Proposition 2.4.12 (independent sets in biregular digraphs), and a
-  repaired Corollary 2.4.13 (the symmetry defect of biregular digraphs).
-- **Hypergraphs (§2.6).** In a hypergraph, weak twins are strong twins (Proposition 2.6.4). The
-  proportion lemma is Proposition 2.6.7.
-- **Colored partitions (§5.2).** This part contains the binomial inequalities (Claim 5.2.4,
-  Proposition 5.2.3 and Corollary 5.2.5), a repaired Lemma 5.2.1 (the effect of a coloring of
-  `Γ` on `(Γ choose t)`), and Corollary 5.2.2.
-- **Alternating quotients (§8), CFSG-free part.** It contains the simple quotient of a subdirect
-  product (Lemma 8.1.1), the orbit lengths of `ker φ` (Proposition 8.3.6), the Affected Orbit
-  Lemma (Corollary 8.3.7), and Observation 8.4.1.
+- **Twins and symmetrical sets (§2.4).** Weak/strong twin equivalence relations, characterization
+  of symmetrical sets via `Sym(Ψ)` and `Alt(Ψ)`, Proposition 2.4.10 (`k + 2` pairwise weak twins
+  in a `k`-ary relational structure are pairwise strong twins), Proposition 2.4.12 (independent
+  sets in biregular digraphs), and a repaired Corollary 2.4.13 (symmetry defect of biregular
+  digraphs for the sharp threshold `n ≥ 4, n ≠ 5`).
+- **Classical coherent configurations (§2.5).** Vertex-color and degree awareness (`obs:vx-color`,
+  `obs:deg-aware`), induced subconfigurations, homogeneous and bipartite connected components
+  (`prop:CChomog`, `prop:CCbipartite`), contracting components (`lem:comp-neighborhood`,
+  `lem:comp-otherside`, `lem:comp-otherside2`, `cor:contract`), and strong/weak twin
+  characterizations, awareness, and equipartition (`obs:weakstrong`, `st-char`, `cor:st-aware`,
+  `cor:st-equi`, `lem:wt-char`, `cor:wt-aware`, `cor:wt-equi`).
+- **Hypergraphs (§2.6).** Random hypergraph support bound (Proposition 2.6.3), weak-is-strong
+  (Proposition 2.6.4), skeleton existence (Proposition 2.6.6), proportion lemma (Proposition
+  2.6.7), and the Skeleton Defect Lemma (Lemma 2.6.8).
+- **Colored partitions (§5.1–5.2).** Colored `α`-partitions and canonical refinement to
+  equipartitions (Proposition 5.1.3 and dominant-class observation), the binomial inequalities
+  (Claim 5.2.4, Proposition 5.2.3, Corollary 5.2.5), a repaired Lemma 5.2.1 (effect of a coloring
+  of `Γ` on `(Γ choose t)`), and Corollary 5.2.2.
+- **Johnson resilience and bipartite defect (§7.1–7.2).** Resilience binomial inequalities and
+  intact Johnson subscheme lifting (`lem:intact-subscheme` structural step), bipartite twin
+  equivalence, and the Semiregular Defect Proposition (`prop:semiregular-defect`).
+- **Alternating quotients (§8), CFSG-free part.** Simple quotient of a subdirect product
+  (Lemma 8.1.1), orbit lengths of `ker φ` (Proposition 8.3.6), the Affected Orbit Lemma
+  (Corollary 8.3.7), and Observation 8.4.1.
 
 ## Source & Attribution
 
@@ -49,9 +60,8 @@ Groups. Neither is formalized here. The following are **out of scope**:
 - the results of §8 that depend on the Classification of Finite Simple Groups, on the
   O'Nan–Scott theorem or on the Jordan–Liebeck theorem, or are algorithmic: Corollary 8.2.3,
   Lemmas 8.2.4, 8.3.1 and 8.3.3, Theorem 8.3.5, Theorems 8.4.2 and 8.5.1, and Proposition 8.5.4;
-- the classical coherent configuration theory of §2.5 and the random-hypergraph and skeleton
-  results of §2.6 (Propositions 2.6.3 and 2.6.6, Lemma 2.6.8);
-- Bochert's theorem (Theorem 2.2.3), which is cited by the paper.
+- Bochert's theorem (Theorem 2.2.3), which is cited by the paper, and the Jordan–Liebeck-dependent
+  part of §7.1 (Corollary 7.1.3 / Proposition 7.1.1).
 
 The statements are faithful to the paper except for the repairs listed under Formalization Notes.
 Two conventions apply:
@@ -78,8 +88,16 @@ Two conventions apply:
 | Proposition 2.4.12 (`prop:digraph-indep`) | `Papers.arxiv_1512_03547.prop_digraph_indep` |
 | Corollary 2.4.13 (`cor:reg-defect`), repaired | `Papers.arxiv_1512_03547.cor_reg_defect` |
 | Corollary 2.4.13, counterexample for `n = 5` | `Papers.arxiv_1512_03547.cor_reg_defect_counterexample` |
+| Observations 2.5.1–2.5.2 (`obs:vx-color`, `obs:deg-aware`) | `Papers.arxiv_1512_03547.ClassicalCC.obs_vx_color_left`, `obs_vx_color_right`, `obs_deg_aware_out`, `obs_deg_aware_in` |
+| Propositions 2.5.3–2.5.5 (induced CC, `prop:CCbipartite`, `prop:CChomog`) | `Papers.arxiv_1512_03547.ClassicalCC.induce`, `prop_CCbipartite`, `prop_CChomog` |
+| Lemmas 2.5.6–2.5.8 & Corollary 2.5.9 (`cor:contract`) | `Papers.arxiv_1512_03547.ClassicalCC.lem_comp_neighborhood`, `lem_comp_otherside`, `lem_comp_otherside2` |
+| Observation 2.5.11, Lemmas 2.5.12 & 2.5.15, Corollaries 2.5.13–2.5.17 (twins in CCs) | `Papers.arxiv_1512_03547.ClassicalCC.obs_weakstrong`, `lem_st_char`, `cor_st_aware`, `cor_st_equi`, `lem_wt_char`, `cor_wt_aware`, `cor_wt_equi` |
+| Proposition 2.6.3 (`prop:random-hyp`) | `Papers.arxiv_1512_03547.prop_random_hyp` |
 | Proposition 2.6.4 (`prop:weak-is-strong`) | `Papers.arxiv_1512_03547.prop_weak_is_strong` |
+| Proposition 2.6.6 (`prop:skeleton`) | `Papers.arxiv_1512_03547.prop_skeleton` |
 | Proposition 2.6.7 (`prop:proportion`) | `Papers.arxiv_1512_03547.prop_proportion` |
+| Lemma 2.6.8 (`lem:skeleton-defect`) | `Papers.arxiv_1512_03547.lem_skeleton_defect` |
+| Proposition 5.1.3 (`prop:equipartition1`) & dominant-class observation | `Papers.arxiv_1512_03547.ColoredPartition.prop_equipartition1`, `obs_alpha_partition_of_equipartition` |
 | Lemma 5.2.1(a) (`lem:effect-on-tuples`), repaired | `Papers.arxiv_1512_03547.lem_effect_on_tuples_a`, `Papers.arxiv_1512_03547.lem_effect_on_tuples_a_unique` |
 | Lemma 5.2.1(a), counterexample without `t ≤ m/2` | `Papers.arxiv_1512_03547.lem_effect_on_tuples_a_counterexample` |
 | Lemma 5.2.1(b) | `Papers.arxiv_1512_03547.lem_effect_on_tuples_b` |
@@ -87,6 +105,8 @@ Two conventions apply:
 | Proposition 5.2.3 (`prop:binom-ineq`) | `Papers.arxiv_1512_03547.prop_binom_ineq` |
 | Claim 5.2.4 (`claim:binom`) | `Papers.arxiv_1512_03547.claim_binom` |
 | Corollary 5.2.5 (`cor:binom-ineq`) | `Papers.arxiv_1512_03547.cor_binom_ineq` |
+| Section 7.1 resilience inequalities & intact subscheme step | `Papers.arxiv_1512_03547.choose_sub_ge_one_sub_mul`, `choose_ge_div_pow`, `lem_intact_subscheme_of_fixer` |
+| Proposition 7.2.5 (`prop:semiregular-defect`) & bipartite twin equivalence | `Papers.arxiv_1512_03547.obs_bip_twins_iff`, `prop_semiregular_defect` |
 | Lemma 8.1.1 (`lem:topfactor`) | `Papers.arxiv_1512_03547.lem_topfactor` |
 | Proposition 8.3.6 (`prop:affected-orbit`) | `Papers.arxiv_1512_03547.prop_affected_orbit` |
 | Corollary 8.3.7 (`cor:affected`, Affected Orbit Lemma) | `Papers.arxiv_1512_03547.cor_affected` |
@@ -148,7 +168,14 @@ Non-vacuity witnesses for the theorems with custom predicates are in
    makes the `|Ψ| ≥ 2` requirement from Definition 2.4.5 explicit. In Proposition 2.6.7
    (`prop:proportion`), `prop_proportion` includes `[Nonempty V]` to guard the division by `|V|`.
 
-5. **Generality.** Proposition 8.3.6 and Corollary 8.3.7 are stated for an arbitrary group action
+5. **Minor proof slip in Corollary 7.1.3 (`cor:intact`, `main.tex:3414`).** The proof writes
+   `C(m - r, t) / C(m, t) ≥ (1 - r / m)^t > 1 - r t / m`. The intermediate inequality
+   `C(m - r, t) / C(m, t) ≥ (1 - r / m)^t` is reversed (e.g., for `m = 4, r = 1, t = 2`,
+   `C(3, 2) / C(4, 2) = 1/2 < 9/16 = (3/4)^2`, and in fact `C(m - r, t) / C(m, t) ≤ (1 - r / m)^t`
+   by Lemma 5.2.1(b)). However, the final bound `C(m - r, t) / C(m, t) ≥ 1 - r t / m` is correct
+   and is proved directly via Pascal's identity / union bound (`choose_sub_ge_one_sub_mul`).
+
+6. **Generality.** Proposition 8.3.6 and Corollary 8.3.7 are stated for an arbitrary group action
    of `G` on `Ω`, not only for subgroups `G ≤ Sym(Ω)`. Lemma 8.1.1 describes the subdirect product
    `G ≤ K₁ × ⋯ × K_m` by surjections `G → K_i` with trivial common kernel. Proposition 2.6.4
    holds for arbitrary hypergraphs `H ⊆ 2^V`, as stated.

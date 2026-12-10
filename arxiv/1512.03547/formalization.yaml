@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1512.03547"
-  description: "Lean 4 formalization of the CFSG-free combinatorial and group-theoretic core of Babai's Graph Isomorphism in Quasipolynomial Time (arXiv:1512.03547v2): twins and symmetrical sets (Section 2.4, including Proposition 2.4.10 and a repaired Corollary 2.4.13 with a counterexample to the original), hypergraph twins and the proportion lemma (Section 2.6), the binomial inequalities of Section 5 (with a repaired Lemma 5.2.1 and Corollary 5.2.2), and the CFSG-free lemmas of Section 8 (Lemma 8.1.1, Proposition 8.3.6, Corollary 8.3.7, Observation 8.4.1)."
+  description: "Lean 4 formalization of the CFSG-free combinatorial and group-theoretic core of Babai's Graph Isomorphism in Quasipolynomial Time (arXiv:1512.03547v2): twins and symmetrical sets (Section 2.4, including Proposition 2.4.10 and a repaired Corollary 2.4.13 with a counterexample to the original), classical coherent configurations (Section 2.5), hypergraphs and skeletons (Section 2.6), colored partitions and binomial inequalities (Section 5, with a repaired Lemma 5.2.1 and Corollary 5.2.2), Johnson resilience bounds and bipartite semiregular defect (Sections 7.1–7.2), and the CFSG-free lemmas of Section 8 (Lemma 8.1.1, Proposition 8.3.6, Corollary 8.3.7, Observation 8.4.1)."
   authors:
     - "Formal Papers Contributor"
   license: "Apache-2.0"

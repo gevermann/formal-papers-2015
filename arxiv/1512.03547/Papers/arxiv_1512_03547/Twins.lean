@@ -322,6 +322,10 @@ theorem ofSubtype_cyc3 {Ψ : Finset Ω} (a b c : Ψ) :
     Perm.ofSubtype (cyc3 a b c) = cyc3 (a : Ω) b c := by
   simp [cyc3, ofSubtype_swap_eq]
 
+/-- `Perm.ofSubtype σ` belongs to `symOn Ψ`. -/
+theorem ofSubtype_mem_symOn {Ψ : Finset Ω} (σ : Perm Ψ) : Perm.ofSubtype σ ∈ symOn Ψ :=
+  ⟨σ, rfl⟩
+
 /-- `Sym(Ψ) ≤ G` iff all transpositions of points of `Ψ` lie in `G`. -/
 theorem symOn_le_iff {Ψ : Finset Ω} :
     symOn Ψ ≤ G ↔ ∀ x ∈ Ψ, ∀ y ∈ Ψ, x ≠ y → swap x y ∈ G := by
