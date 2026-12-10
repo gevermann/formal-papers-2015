@@ -46,6 +46,9 @@ namespace Papers.arxiv_1512_03547
 def strAct {G Ω A : Type*} [Group G] [MulAction G Ω] (g : G) (x : Ω → A) : Ω → A :=
   fun ω ↦ x (g⁻¹ • ω)
 
+theorem strAct_apply {G Ω A : Type*} [Group G] [MulAction G Ω] (g : G) (x : Ω → A) (ω : Ω) :
+    strAct g x ω = x (g⁻¹ • ω) := by rfl
+
 theorem strAct_one {G Ω A : Type*} [Group G] [MulAction G Ω] (x : Ω → A) :
     strAct (1 : G) x = x := by
   ext ω

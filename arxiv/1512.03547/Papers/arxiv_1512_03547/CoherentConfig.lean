@@ -83,11 +83,20 @@ theorem vcolor_def (x : Ω) : X.vcolor x = X.color x x := by rfl
 /-- The vertex-color class of color `l`. -/
 def vcolorClass (l : ι) : Finset Ω := univ.filter fun x ↦ X.vcolor x = l
 
+theorem mem_vcolorClass {l : ι} {x : Ω} : x ∈ X.vcolorClass l ↔ X.vcolor x = l := by
+  simp [vcolorClass]
+
 /-- The out-degree of `x` in constituent `i`. -/
 def outDeg (i : ι) (x : Ω) : ℕ := #(univ.filter fun z : Ω ↦ X.color x z = i)
 
+theorem outDeg_def (i : ι) (x : Ω) :
+    X.outDeg i x = #(univ.filter fun z : Ω ↦ X.color x z = i) := by rfl
+
 /-- The in-degree of `y` in constituent `i`. -/
 def inDeg (i : ι) (y : Ω) : ℕ := #(univ.filter fun z : Ω ↦ X.color z y = i)
+
+theorem inDeg_def (i : ι) (y : Ω) :
+    X.inDeg i y = #(univ.filter fun z : Ω ↦ X.color z y = i) := by rfl
 
 /-- The automorphism group of `X` as a binary relational structure. -/
 def ccAut : Subgroup (Perm Ω) :=
@@ -237,6 +246,14 @@ def induce (Δ : Finset Ω) (hΔ : ∀ x ∈ Δ, ∀ y : Ω, X.vcolor y = X.vcol
       simp only [mem_filter, mem_univ, true_and, Subtype.ext_iff]
       exact hz
 
+theorem induce_color_val (Δ : Finset Ω)
+    (hΔ : ∀ x ∈ Δ, ∀ y : Ω, X.vcolor y = X.vcolor x → y ∈ Δ) (a b : Δ) :
+    ((X.induce Δ hΔ).color a b).val = X.color a.1 b.1 := by rfl
+
+theorem induce_vcolor_val (Δ : Finset Ω)
+    (hΔ : ∀ x ∈ Δ, ∀ y : Ω, X.vcolor y = X.vcolor x → y ∈ Δ) (a : Δ) :
+    ((X.induce Δ hΔ).vcolor a).val = X.vcolor a.1 := by rfl
+
 /-! ### Walk counts and connected components of constituents -/
 
 /-- Number of directed walks of length `k` from `x` to `y` using edges in `S : Finset ι`. -/
@@ -371,6 +388,13 @@ def StrongReach (i : ι) (x y : Ω) : Prop :=
 
 theorem weakReach_refl (i : ι) (x : Ω) : X.WeakReach i x x :=
   Relation.ReflTransGen.refl
+
+theorem weakReach_def (i : ι) (x y : Ω) :
+    X.WeakReach i x y ↔
+      Relation.ReflTransGen (fun u v ↦ X.color u v ∈ ({i, X.inv i} : Finset ι)) x y := Iff.rfl
+
+theorem weakReach_single (i : ι) {x y : Ω} (h : X.color x y = i) : X.WeakReach i x y :=
+  Relation.ReflTransGen.single (by simp [h])
 
 theorem weakReach_trans (i : ι) {x y z : Ω} (h1 : X.WeakReach i x y) (h2 : X.WeakReach i y z) :
     X.WeakReach i x z :=

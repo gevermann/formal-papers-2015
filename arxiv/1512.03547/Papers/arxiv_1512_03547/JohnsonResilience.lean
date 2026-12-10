@@ -225,6 +225,10 @@ theorem isNontrivialBipartite_iff :
 def BipTwins (x₁ x₂ : V₁) : Prop := x₁ ≠ x₂ ∧ ∀ y : V₂, E x₁ y ↔ E x₂ y
 
 omit [Fintype V₁] [Fintype V₂] [DecidableEq V₁] [DecidableEq V₂] [DecidableRel E] in
+theorem bipTwins_iff {x₁ x₂ : V₁} : BipTwins E x₁ x₂ ↔ x₁ ≠ x₂ ∧ ∀ y : V₂, E x₁ y ↔ E x₂ y :=
+  Iff.rfl
+
+omit [Fintype V₁] [Fintype V₂] [DecidableEq V₁] [DecidableEq V₂] [DecidableRel E] in
 /-- Left-part automorphisms of `(V₁, V₂; E)` fixing `V₂` pointwise (or equivalently permutations of
 `V₁` that extend to an automorphism of `(V₁, V₂; E)` fixing `V₂` pointwise). -/
 def bipAutLeft : Subgroup (Perm V₁) where

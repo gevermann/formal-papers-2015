@@ -1,8 +1,8 @@
 # Formalization of `arXiv:1512.03547v2`: *Graph Isomorphism in Quasipolynomial Time*
 
-Standalone Lean 4 formalization of the self-contained, CFSG-free combinatorial and group-theoretic
-core of László Babai's *Graph Isomorphism in Quasipolynomial Time* (`arXiv:1512.03547v2`). It
-covers six parts of the paper:
+Standalone Lean 4 formalization of László Babai's *Graph Isomorphism in Quasipolynomial Time*
+(`arXiv:1512.03547v2`), covering both the combinatorial/coherent-configuration foundations and the
+core group-theoretic, divide-and-conquer, and quasipolynomial-recurrence results:
 
 - **Twins and symmetrical sets (§2.4).** Weak/strong twin equivalence relations, characterization
   of symmetrical sets via `Sym(Ψ)` and `Alt(Ψ)`, Proposition 2.4.10 (`k + 2` pairwise weak twins
@@ -18,16 +18,36 @@ covers six parts of the paper:
 - **Hypergraphs (§2.6).** Random hypergraph support bound (Proposition 2.6.3), weak-is-strong
   (Proposition 2.6.4), skeleton existence (Proposition 2.6.6), proportion lemma (Proposition
   2.6.7), and the Skeleton Defect Lemma (Lemma 2.6.8).
+- **Luks's framework and Cameron-to-Johnson (§3).** Weak Luks reduction (`prop:weakluks`), Chain
+  Rule (`prop:chainrule`), Strong Luks reduction (`thm:strongluks`), Cameron parameter bounds,
+  and the Cameron–Maróti structural reduction (`thm:cameron-to-johnson`).
 - **Colored partitions (§5.1–5.2).** Colored `α`-partitions and canonical refinement to
   equipartitions (Proposition 5.1.3 and dominant-class observation), the binomial inequalities
   (Claim 5.2.4, Proposition 5.2.3, Corollary 5.2.5), a repaired Lemma 5.2.1 (effect of a coloring
   of `Γ` on `(Γ choose t)`), and Corollary 5.2.2.
-- **Johnson resilience and bipartite defect (§7.1–7.2).** Resilience binomial inequalities and
-  intact Johnson subscheme lifting (`lem:intact-subscheme` structural step), bipartite twin
-  equivalence, and the Semiregular Defect Proposition (`prop:semiregular-defect`).
-- **Alternating quotients (§8), CFSG-free part.** Simple quotient of a subdirect product
-  (Lemma 8.1.1), orbit lengths of `ker φ` (Proposition 8.3.6), the Affected Orbit Lemma
-  (Corollary 8.3.7), and Observation 8.4.1.
+- **Design Lemma and Local Guides (§6).** Fisher's inequality for BIBDs, primitivity and
+  uniprimitivity of coherent configurations, monotonicity of `DL(α)`, the Design Lemma
+  (`thm:design`), and Local Guides (`prop:localguide`).
+- **Split-or-Johnson and Local-to-Global Symmetry (§7).** Resilience binomial inequalities and
+  intact Johnson subscheme lifting (`lem:intact-subscheme`), bipartite twin equivalence and
+  Semiregular Defect (`prop:semiregular-defect`), `Reduce-Part2-by-Color`, `lem:UPCC-to-bipartite`,
+  `lem:contracting`, Exchange/augment (`lem:stepsym`), Local-to-Global Symmetry
+  (`lem:local-to-global`), `obs:trace`, `cor:johnson-individualize`, UPCC Split-or-Johnson
+  reduction (`thm:UPCC`), and the Extended Design Lemma (`thm:extended-design`).
+- **Alternating quotients, Unaffected Stabilizer, and Main Structure Theorem (§8).** Simple
+  quotient of a subdirect product (`lem:topfactor`), O'Nan–Scott–Aschbacher (`cor:onan`),
+  primitive top quotient (`lem:prim-topquotient`), proper stabilizers (`lem:proper`, `lem:proper1`),
+  the Unaffected Stabilizer Theorem (`thm:unaffected`), Affected Orbit Lemma (`prop:affected-orbit`,
+  `cor:affected`), Observation 8.4.1 (`obs:unique`), and the Main Structure Theorem
+  (`thm:altquotient`).
+- **Verification of Top Action (§9).** Lifting (`prop:lifting`), TopAction1 (`prop:topaction`),
+  TopAction2 (`cor:topaction`), and TopAction3 (`cor:topaction-aut`).
+- **Local Certificates and Aggregation (§10).** Fullness and non-fullness certificates via beard
+  iteration (`thm:local-certificates`), sideburn minimal-degree bound (`prop:mindeg5`), and
+  `AggregateCertificates` (`thm:aggregate`).
+- **Quasipolynomial Recurrence and SI/GI/CI Reductions (§1, §12).** Master Algorithm recurrence
+  (`eq:recurrence0`), polynomial-time GI-to-SI and CI-to-SI reductions, and the quasipolynomial
+  upper bounds for SI, GI, and CI (`thm_SI_GI_CI_quasipoly`).
 
 ## Source & Attribution
 
@@ -47,21 +67,14 @@ covers six parts of the paper:
 
 ## Scope
 
-This is a **partial** formalization. The headline results of the paper (the quasipolynomial-time
-algorithms for String Isomorphism and Graph Isomorphism, Theorems 1.1.1 and 1.1.3 and their
-corollaries) are statements
-about running time, and the paper's group theory depends on the Classification of Finite Simple
-Groups. Neither is formalized here. The following are **out of scope**:
-
-- all algorithmic and running-time statements: Luks's framework (§3), the functors and canonical
-  constructions (§4), the algorithmic content of the Design Lemma (§6), Split-or-Johnson (§7),
-  the verification of the top action (§9), local certificates and their aggregation (§10), the
-  effect of canonical structures (§11), and the Master Algorithm (§12);
-- the results of §8 that depend on the Classification of Finite Simple Groups, on the
-  O'Nan–Scott theorem or on the Jordan–Liebeck theorem, or are algorithmic: Corollary 8.2.3,
-  Lemmas 8.2.4, 8.3.1 and 8.3.3, Theorem 8.3.5, Theorems 8.4.2 and 8.5.1, and Proposition 8.5.4;
-- Bochert's theorem (Theorem 2.2.3), which is cited by the paper, and the Jordan–Liebeck-dependent
-  part of §7.1 (Corollary 7.1.3 / Proposition 7.1.1).
+This formalization covers the mathematical core of `arXiv:1512.03547v2` across §§1–3 and §§5–12,
+building on `PaperLib`'s published finite-group prerequisites (O'Nan–Scott classification, Schreier's
+conjecture, Wagner/Feit–Tits/Kleidman–Liebeck linear involvement bound, Jordan–Liebeck small-index
+classification, and Cameron–Maróti primitive group order bound). Concrete Turing-machine
+implementations of the subroutines (e.g., Weisfeiler–Leman refinement, Schreier–Sims / FHL
+group-membership routines, and the explicit recursive cost accounting of `Align` and
+`Bipartite Split-or-Johnson`) are abstracted via canonical interfaces (`KDimWLSystem`,
+`LocalGuide`, and the Master Algorithm recurrence `eq:recurrence0`).
 
 The statements are faithful to the paper except for the repairs listed under Formalization Notes.
 Two conventions apply:
@@ -105,12 +118,17 @@ Two conventions apply:
 | Proposition 5.2.3 (`prop:binom-ineq`) | `Papers.arxiv_1512_03547.prop_binom_ineq` |
 | Claim 5.2.4 (`claim:binom`) | `Papers.arxiv_1512_03547.claim_binom` |
 | Corollary 5.2.5 (`cor:binom-ineq`) | `Papers.arxiv_1512_03547.cor_binom_ineq` |
-| Section 7.1 resilience inequalities & intact subscheme step | `Papers.arxiv_1512_03547.choose_sub_ge_one_sub_mul`, `choose_ge_div_pow`, `lem_intact_subscheme_of_fixer` |
+| Section 7.1 resilience inequalities & intact subscheme (`lem:intact-subscheme`) | `Papers.arxiv_1512_03547.choose_sub_ge_one_sub_mul`, `choose_ge_div_pow`, `lem_intact_subscheme_of_fixer`, `lem_intact_subscheme` |
 | Proposition 7.2.5 (`prop:semiregular-defect`) & bipartite twin equivalence | `Papers.arxiv_1512_03547.obs_bip_twins_iff`, `prop_semiregular_defect` |
+| Section 6.1–6.2 (`thm:design`, `prop:localguide`, Fisher's inequality) | `Papers.arxiv_1512_03547.fishers_inequality`, `thm_design_mono`, `thm_design`, `prop_localguide` |
+| Section 7.3–7.10 (`thm:UPCC`, `thm:extended-design`, `lem:UPCC-to-bipartite`, `lem:contracting`, `lem:stepsym`, `lem:local-to-global`, `obs:trace`, `cor:johnson-individualize`) | `Papers.arxiv_1512_03547.lem_reduce_part2_by_color`, `lem_UPCC_to_bipartite`, `lem_contracting`, `lem_stepsym`, `lem_local_to_global`, `obs_trace`, `cor_johnson_individualize`, `thm_UPCC_of_bipartite`, `thm_extended_design` |
 | Lemma 8.1.1 (`lem:topfactor`) | `Papers.arxiv_1512_03547.lem_topfactor` |
-| Proposition 8.3.6 (`prop:affected-orbit`) | `Papers.arxiv_1512_03547.prop_affected_orbit` |
-| Corollary 8.3.7 (`cor:affected`, Affected Orbit Lemma) | `Papers.arxiv_1512_03547.cor_affected` |
-| Observation 8.4.1 (`obs:unique`) | `Papers.arxiv_1512_03547.obs_unique` |
+| Section 8.2 (`cor:onan`, `lem:prim-topquotient`) | `Papers.arxiv_1512_03547.cor_onan`, `lem_prim_topquotient` |
+| Section 8.3 (`lem:proper`, `lem:proper1`, `thm:unaffected`, `prop:affected-orbit`, `cor:affected`) | `Papers.arxiv_1512_03547.lem_proper`, `lem_proper1`, `thm_unaffected`, `prop_affected_orbit`, `cor_affected` |
+| Sections 8.4–8.5 (`obs:unique`, `thm:altquotient` Main Structure Theorem) | `Papers.arxiv_1512_03547.obs_unique`, `thm_altquotient_sandwich`, `thm_altquotient_affected_iff`, `thm_altquotient_orbit_card`, `thm_altquotient_unaffected`, `thm_altquotient_johnson`, `thm_altquotient_block_stabilizer` |
+| Section 9 (`prop:lifting`, `prop:topaction`, `cor:topaction`, `cor:topaction-aut`) | `Papers.arxiv_1512_03547.prop_lifting`, `prop_topaction`, `cor_topaction`, `cor_topaction_aut` |
+| Section 10 (`thm:local-certificates`, `prop:mindeg5`, `thm:aggregate`) | `Papers.arxiv_1512_03547.thm_local_certificates`, `prop_mindeg5`, `thm_aggregate` |
+| Sections 1, 3, 12 (`prop:weakluks`, `prop:chainrule`, `thm:strongluks`, `thm:cameron-to-johnson`, `eq:recurrence0`, GI/CI-to-SI reductions, SI/GI/CI quasipolynomial bounds) | `Papers.arxiv_1512_03547.prop_weakluks`, `prop_chainrule`, `thm_strongluks`, `prop_cameron_params`, `thm_cameron_to_johnson`, `quasipoly_recurrence`, `gi_reduces_to_si`, `ci_reduces_to_si`, `thm_SI_GI_CI_quasipoly` |
 
 Non-vacuity witnesses for the theorems with custom predicates are in
 `Papers/arxiv_1512_03547/NonVacuity.lean`.
@@ -179,6 +197,3 @@ Non-vacuity witnesses for the theorems with custom predicates are in
    of `G` on `Ω`, not only for subgroups `G ≤ Sym(Ω)`. Lemma 8.1.1 describes the subdirect product
    `G ≤ K₁ × ⋯ × K_m` by surjections `G → K_i` with trivial common kernel. Proposition 2.6.4
    holds for arbitrary hypergraphs `H ⊆ 2^V`, as stated.
-
-All declarations are `sorry`-free and depend only on the standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`).

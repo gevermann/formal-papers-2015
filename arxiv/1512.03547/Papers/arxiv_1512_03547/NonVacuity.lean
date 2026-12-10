@@ -11,11 +11,15 @@ module
 -/
 
 public import Papers.arxiv_1512_03547.CoherentConfig
+public import Papers.arxiv_1512_03547.DesignLemma
 public import Papers.arxiv_1512_03547.Digraph
 public import Papers.arxiv_1512_03547.Hypergraph
 public import Papers.arxiv_1512_03547.JohnsonResilience
+public import Papers.arxiv_1512_03547.LocalCertificates
+public import Papers.arxiv_1512_03547.MasterAlgorithm
 public import Papers.arxiv_1512_03547.Partitions
 public import Papers.arxiv_1512_03547.Quotients
+public import Papers.arxiv_1512_03547.SplitOrJohnson
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 /-!
@@ -41,6 +45,12 @@ non-degenerate examples:
   are weak but not strong twins.
 - `prop_semiregular_defect_hyps`: the semiregular bipartite graph on `Fin 4 × Fin 2` with
   `E x y ↔ x.val % 2 = y.val`, where `{1, 3}` is a defect set.
+- `uniprimitive_hyps`: the directed 3-cycle `directedC3CC` is uniprimitive (`IsUniprimitive`).
+- `johnsonScheme_hyps`: `powersetCard 2 (univ : Finset (Fin 5))` witnesses `IsJohnsonSchemeOn`
+  for `J(5, 2)`.
+- `fullnessCert_hyps`: `G = Perm (Fin 5)` with identity action and constant string `x ≡ 0`
+  certifies fullness of `univ : Finset (Fin 5)`.
+- `quasipoly_hyps`: the constant function `n ↦ 1` is quasipolynomially bounded.
 -/
 
 public section
@@ -207,5 +217,65 @@ theorem prop_semiregular_defect_hyps :
   · exact (strongTwins_iff.mpr ⟨by decide, hswap⟩).weakTwins
   · exact (strongTwins_iff.mpr ⟨by decide, by rw [swap_comm]; exact hswap⟩).weakTwins
   · exact absurd rfl hxy
+
+/-- **Non-vacuity of `ClassicalCC.IsUniprimitive`.** The directed 3-cycle `directedC3CC` is
+homogeneous, primitive, and not a clique. -/
+theorem uniprimitive_hyps : directedC3CC.IsUniprimitive := by
+  rw [directedC3CC.isUniprimitive_iff, directedC3CC.isPrimitive_iff, directedC3CC.isHomogeneous_iff,
+    directedC3CC.isClique_iff]
+  refine ⟨⟨fun x y ↦ ?_, fun i ⟨x₀, y₀, hxy₀, hcol₀⟩ x y ↦ ?_⟩, fun ⟨_, hclq⟩ ↦ ?_⟩
+  · rw [directedC3CC.vcolor_def, directedC3CC.vcolor_def]
+    change directedC3Color x x = directedC3Color y y
+    simp [directedC3Color]
+  · have hi_ne : i ≠ 0 := by
+      intro h0
+      have : y₀ - x₀ = 0 := hcol₀.trans h0
+      exact hxy₀ (sub_eq_zero.mp this).symm
+    have hstep1 : ∀ a : Fin 3, directedC3CC.WeakReach i a (a + i) := fun a ↦
+      directedC3CC.weakReach_single i (by change (a + i) - a = i; simp)
+    have hstep2 : ∀ a : Fin 3, directedC3CC.WeakReach i a (a + i + i) := fun a ↦
+      directedC3CC.weakReach_trans i (hstep1 a) (hstep1 (a + i))
+    have hcases : ∀ a b c : Fin 3, c ≠ 0 → b = a ∨ b = a + c ∨ b = a + c + c := by decide
+    rcases hcases x y i hi_ne with h | h | h
+    · rw [h]; exact directedC3CC.weakReach_refl i x
+    · rw [h]; exact hstep1 x
+    · rw [h]; exact hstep2 x
+  · have h := hclq 0 1 1 0 (by decide) (by decide)
+    change directedC3Color 0 1 = directedC3Color 1 0 at h
+    revert h; decide
+
+/-- **Non-vacuity of `IsJohnsonSchemeOn`.** The 2-subsets of `Fin 5` form `J(5, 2)`. -/
+theorem johnsonScheme_hyps :
+    IsJohnsonSchemeOn (univ : Finset (powersetCard 2 (univ : Finset (Fin 5)))) 5 2 :=
+  isJohnsonSchemeOn_iff.mpr ⟨by decide, by decide, ⟨Equiv.subtypeUnivEquiv fun _ ↦ mem_univ _⟩⟩
+
+/-- **Non-vacuity of `FullnessCert`.** For `G = Perm (Fin 5)` acting on `Fin 5` and the constant
+string `fun _ ↦ ()`, `K = ⊤` is a fullness certificate for `univ : Finset (Fin 5)`. -/
+theorem fullnessCert_hyps :
+    FullnessCert (G := Perm (Fin 5)) (MonoidHom.id (Perm (Fin 5)))
+      (fun _ : Fin 5 ↦ ()) (univ : Finset (Fin 5)) ⊤ := by
+  rw [fullnessCert_iff]
+  refine ⟨fun g _ ↦ (mem_stringAut_iff).mpr (Subsingleton.elim _ _),
+    fun g _ ↦ mem_setStab.mpr fun _ ↦ by simp, fun σ _ ↦ ?_⟩
+  let τ : Perm (Fin 5) :=
+    { toFun := fun a ↦ (σ ⟨a, mem_univ a⟩).1
+      invFun := fun a ↦ (σ.symm ⟨a, mem_univ a⟩).1
+      left_inv := fun a ↦ congrArg Subtype.val (σ.symm_apply_apply ⟨a, mem_univ a⟩)
+      right_inv := fun a ↦ congrArg Subtype.val (σ.apply_symm_apply ⟨a, mem_univ a⟩) }
+  refine Subgroup.mem_map.mpr ⟨⟨τ, mem_setStab.mpr fun _ ↦ by simp⟩, trivial, ?_⟩
+  ext ⟨a, _⟩
+  rw [restrictToSubset_apply]
+  rfl
+
+/-- **Non-vacuity of `IsQuasipolyBounded`.** The constant function `n ↦ 1` is quasipolynomially
+bounded. -/
+theorem quasipoly_hyps : IsQuasipolyBounded (fun _ ↦ (1 : ℝ)) := by
+  rw [isQuasipolyBounded_iff]
+  refine ⟨1, 1, zero_lt_one, zero_lt_one, fun n hn ↦ ?_⟩
+  have hlog : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ n))
+  have h1 : (1 : ℝ) ≤ Real.exp (1 * (Real.log (n : ℝ)) ^ (1 : ℝ)) := by
+    rw [one_mul, Real.rpow_one]
+    exact Real.one_le_exp hlog
+  exact h1
 
 end Papers.arxiv_1512_03547
