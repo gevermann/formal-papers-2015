@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_1512_03547.CFSGPrerequisites
-public import Papers.arxiv_1512_03547.Quotients
 public import PaperLib.GroupTheory.FiniteSimpleGroup.Basic
 public import Mathlib.GroupTheory.GroupAction.Primitive
+import Papers.arxiv_1512_03547.Quotients
 import PaperLib.GroupTheory.FiniteSimpleGroup.Classification
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.Solvable

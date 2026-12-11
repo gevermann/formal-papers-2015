@@ -124,7 +124,7 @@ assume that for every `x ∈ A` there exists `u ∈ B` such that `Sym((A \ {x}) 
 Then there exists `v ∈ B` such that `Sym(A ∪ {v}) ≤ Aut(H)`. -/
 theorem lem_stepsym {t : ℕ} {H : Finset (Finset V)} {A B : Finset V}
     (hunif : ∀ E ∈ H, #E = t) (hsupp : ∀ E ∈ H, E ⊆ A ∪ B)
-    (hdisj : Disjoint A B) (_hB : 1 ≤ #B) (hA : (t + 1) * #B < #A)
+    (hdisj : Disjoint A B) (hA : (t + 1) * #B < #A)
     (hSymA : StronglySymmetrical (hypAut H) A)
     (haug : ∀ x ∈ A, ∃ u ∈ B,
       StronglySymmetrical (hypAut (inducedHyp H ((A ∪ B).erase x)))
@@ -390,7 +390,7 @@ theorem lem_local_to_global [Fintype V] {s t : ℕ} (ht : 2 ≤ t)
           (H := inducedHyp H K)
           (fun E hE ↦ hunif E (mem_inducedHyp.mp hE).1)
           (fun E hE ↦ by rw [hAB_union]; exact (mem_inducedHyp.mp hE).2)
-          hAB_disj hBpos hAcard hSymB haug
+          hAB_disj hAcard hSymB haug
         -- Contradict minimality of `B` using `B.erase v`.
         have hBv_eq : K \ B.erase v = insert v A := by
           ext z

@@ -11,7 +11,8 @@ module
 -/
 
 public import Papers.arxiv_1512_03547.CFSGPrerequisites
-public import Papers.arxiv_1512_03547.Unaffected
+public import Papers.arxiv_1512_03547.Quotients
+import Papers.arxiv_1512_03547.Unaffected
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Linarith
 
@@ -242,11 +243,12 @@ theorem cor_topaction {G : Type u} {Ω : Type v} {A : Type*} [Group G] [Finite G
     exact Set.ncard_image_of_injective _ (MulAction.injective g)
   · have horb_univ : orbit G a = Set.univ := by
       ext b; simp only [Set.mem_univ, iff_true]; exact exists_smul_eq G a b
-    have ⟨hle, hne⟩ := cor_affected φ hgiant (by omega) (haff a) (mem_orbit_self a)
+    have ⟨hle, hne⟩ := cor_affected φ hgiant (by omega)
+      (horb_univ ▸ Set.finite_univ) (haff a) (mem_orbit_self a)
     rw [horb_univ] at hle hne
     have hncard : (Set.univ : Set Ω).ncard = Nat.card Ω := Set.ncard_univ Ω
     rw [hncard] at hle
-    exact ⟨hle, hne Set.finite_univ⟩
+    exact ⟨hle, hne⟩
   · constructor
     · rintro ⟨τ, hτ⟩
       obtain ⟨g₀, hg₀, hφg₀⟩ := hτ 1 (one_mem _)

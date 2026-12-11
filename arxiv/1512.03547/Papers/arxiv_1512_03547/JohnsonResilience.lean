@@ -189,12 +189,12 @@ theorem lem_intact_subscheme_of_fixer {m r t : ℕ} {G : Subgroup (Perm (Fin m))
     Subgroup.map_mono halt⟩
 
 /-- **Lemma `lem:intact-subscheme` (Intact Johnson subscheme).** Let `G ≤ Sym(Fin m)` with
-`9 ≤ m` and `2 * (r + 1) < m`. If `G.index < m.choose (r + 1)`, then there exists a subset
+`9 ≤ m` and `4 * (r + 1) ≤ m`. If `G.index < m.choose (r + 1)`, then there exists a subset
 `Γ ⊆ Fin m` of size `m - r ≤ #Γ` such that `altOn Γ ≤ G` and
 `(altOn Γ).map (johnsonPerm t) ≤ G.map (johnsonPerm t)` on the intact Johnson subscheme
 `Γ.powersetCard t` of size `≥ (m - r).choose t`. -/
 theorem lem_intact_subscheme (hJL : JordanLiebeckHyp) {m r t : ℕ} (hm : 9 ≤ m)
-    (hrm : 2 * (r + 1) < m)
+    (hrm : 4 * (r + 1) ≤ m)
     {G : Subgroup (Perm (Fin m))} (hidx : G.index < m.choose (r + 1)) :
     ∃ Γ : Finset (Fin m),
       m - r ≤ #Γ ∧ (m - r).choose t ≤ #(Γ.powersetCard t) ∧ altOn Γ ≤ G ∧
@@ -203,14 +203,14 @@ theorem lem_intact_subscheme (hJL : JordanLiebeckHyp) {m r t : ℕ} (hm : 9 ≤ 
   exact ⟨Tᶜ, lem_intact_subscheme_of_fixer (Nat.lt_succ_iff.mp hTlt) hTfix⟩
 
 /-- **Corollary `cor:intact` (Large intact Johnson subscheme).** Let `G ≤ Sym(Fin m)` with `9 ≤ m`,
-`1 ≤ t`, `0 < ε`, and `r : ℕ` satisfying `(r : ℝ) * t ≤ ε * m`, `2 * (r + 1) < m`, and
+`1 ≤ t`, `0 < ε`, and `r : ℕ` satisfying `(r : ℝ) * t ≤ ε * m`, `4 * (r + 1) ≤ m`, and
 `r + t ≤ m`. If `G.index < m.choose (r + 1)` (in particular, if
 `(G.index : ℝ) < (m / (r + 1)) ^ (r + 1)` via `choose_ge_div_pow`), then `G` contains `altOn Γ`
 and `G.map (johnsonPerm t)` contains `(altOn Γ).map (johnsonPerm t)` for a subset `Γ ⊆ Fin m`
 whose `t`-subsets have relative size at least `1 - ε`. -/
 theorem cor_intact (hJL : JordanLiebeckHyp) {m r t : ℕ} {ε : ℝ} (hm : 9 ≤ m)
     (hrε : (r : ℝ) * (t : ℝ) ≤ ε * (m : ℝ))
-    (hrm : 2 * (r + 1) < m) (hrt : r + t ≤ m)
+    (hrm : 4 * (r + 1) ≤ m) (hrt : r + t ≤ m)
     {G : Subgroup (Perm (Fin m))} (hidx : G.index < m.choose (r + 1)) :
     ∃ Γ : Finset (Fin m),
       altOn Γ ≤ G ∧

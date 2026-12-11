@@ -68,11 +68,11 @@ abbrev AltInvolvementGLHyp : Prop :=
       Function.Surjective φ → k ≤ s + 2
 
 /-- **Jordan–Liebeck Small-Index Subgroup Theorem** (Liebeck 1984; Dixon–Mortimer Thm. 5.2A–B)
-on `Fin n`: for `9 ≤ n`, `1 ≤ t`, `2 * t < n`, every `H ≤ Sym(Fin n)` with
+on `Fin n`: for `9 ≤ n`, `1 ≤ t`, `4 * t ≤ n`, every `H ≤ Sym(Fin n)` with
 `|Alt(Fin n) : H ∩ Alt(Fin n)| < C(n, t)` is sandwiched between `Alt(Fin n)_(T)` and
 `Sym(Fin n)_T` for some `T : Finset (Fin n)` with `#T < t`. -/
 abbrev JordanLiebeckHyp : Prop :=
-  ∀ {n t : ℕ}, 9 ≤ n → 1 ≤ t → 2 * t < n →
+  ∀ {n t : ℕ}, 9 ≤ n → 1 ≤ t → 4 * t ≤ n →
     ∀ (H : Subgroup (Equiv.Perm (Fin n))),
       (H.subgroupOf (alternatingGroup (Fin n))).index < n.choose t →
       ∃ T : Finset (Fin n), T.card < t ∧
@@ -81,7 +81,7 @@ abbrev JordanLiebeckHyp : Prop :=
 
 /-- Specialization of `JordanLiebeckHyp` to `H.index < n.choose t` in `Sym(Fin n)`. -/
 theorem jordanLiebeck_smallIndex_sym (hJL : JordanLiebeckHyp) {n t : ℕ}
-    (hn : 9 ≤ n) (ht : 1 ≤ t) (h2t : 2 * t < n)
+    (hn : 9 ≤ n) (ht : 1 ≤ t) (h4t : 4 * t ≤ n)
     (H : Subgroup (Equiv.Perm (Fin n))) (hidx : H.index < n.choose t) :
     ∃ T : Finset (Fin n), T.card < t ∧
       alternatingGroup (Fin n) ⊓ fixingSubgroup (Equiv.Perm (Fin n)) (T : Set (Fin n)) ≤ H ∧
@@ -108,7 +108,7 @@ theorem jordanLiebeck_smallIndex_sym (hJL : JordanLiebeckHyp) {n t : ℕ}
     rw [Subgroup.index_eq_card, Subgroup.index_eq_card, Nat.card_eq_fintype_card,
       Nat.card_eq_fintype_card]
     exact Fintype.card_le_of_injective f hf
-  exact hJL hn ht h2t H (lt_of_le_of_lt hle hidx)
+  exact hJL hn ht h4t H (lt_of_le_of_lt hle hidx)
 
 /-- **Cameron–Maróti Primitive Group Order Bound** (Cameron 1981; Maróti 2002): every finite
 faithful primitive permutation group `(G, Ω)` of degree `n > 24` with `|G| > n ^ (1 + log₂ n)`

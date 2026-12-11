@@ -13,7 +13,8 @@ module
 public import Papers.arxiv_1512_03547.CFSGPrerequisites
 public import Papers.arxiv_1512_03547.TopAction
 public import Papers.arxiv_1512_03547.Digraph
-public import Papers.arxiv_1512_03547.DesignLemma
+public import Papers.arxiv_1512_03547.Partitions
+import Papers.arxiv_1512_03547.Unaffected
 import Mathlib.GroupTheory.GroupAction.FixingSubgroup
 import Mathlib.Tactic.Linarith
 

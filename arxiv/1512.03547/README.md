@@ -65,6 +65,21 @@ core group-theoretic, divide-and-conquer, and quasipolynomial-recurrence results
   statement repairs, which are documented below under Formalization Notes. No endorsement by or
   affiliation with the original authors or copyright holders is implied.
 
+## Conditional Hypotheses
+
+Several theorems in this package are conditional on explicit hypotheses rather than proved unconditionally:
+
+- **Group-theoretic / CFSG prerequisites (`Papers/arxiv_1512_03547/CFSGPrerequisites.lean`):**
+  `ONanScottHyp`, `SchreierHyp`, `AltInvolvementGLHyp`, `JordanLiebeckHyp`, and `CameronMarotiHyp`
+  are parameterized as `: Prop` hypotheses and threaded into `cor_onan`, `lem_prim_topquotient`,
+  `thm_unaffected`, the `thm_altquotient_*` family, `lem_intact_subscheme`, `cor_intact`,
+  `cor_topaction`, `thm_local_certificates`, `prop_mindeg5`, and `thm_cameron_to_johnson`.
+- **Abstract `k`-dimensional WL interface (`Papers/arxiv_1512_03547/DesignLemma.lean`):**
+  `thm_design` and `thm_extended_design` are proved over the abstract `KDimWLSystem` structure.
+- **Split-or-Johnson reductions (`Papers/arxiv_1512_03547/SplitOrJohnson.lean`):**
+  `thm_UPCC_of_bipartite` takes an explicit `hbip` hypothesis for the bipartite case, and
+  `thm_extended_design` takes an explicit `hUPCC` hypothesis for the UPCC case.
+
 ## Scope
 
 This formalization covers the mathematical core of `arXiv:1512.03547v2` across §§1.1, 2.4–2.6, 3,
@@ -106,10 +121,10 @@ under Formalization Notes. Two conventions apply:
 | Proposition 2.4.12 (`prop:digraph-indep`) | `Papers.arxiv_1512_03547.prop_digraph_indep` |
 | Corollary 2.4.13 (`cor:reg-defect`), repaired | `Papers.arxiv_1512_03547.cor_reg_defect` |
 | Corollary 2.4.13, counterexample for `n = 5` | `Papers.arxiv_1512_03547.cor_reg_defect_counterexample` |
-| Observations 2.5.1–2.5.2 (`obs:vx-color`, `obs:deg-aware`) | `Papers.arxiv_1512_03547.ClassicalCC.obs_vx_color_left`, `obs_vx_color_right`, `obs_deg_aware_out`, `obs_deg_aware_in` |
-| Propositions 2.5.3–2.5.5 (induced CC, `prop:CCbipartite`, `prop:CChomog`) | `Papers.arxiv_1512_03547.ClassicalCC.induce`, `prop_CCbipartite`, `prop_CChomog` |
-| Lemmas 2.5.6–2.5.8 & Corollary 2.5.9 (`cor:contract`) | `Papers.arxiv_1512_03547.ClassicalCC.lem_comp_neighborhood`, `lem_comp_otherside`, `lem_comp_otherside2` |
-| Observation 2.5.11, Lemmas 2.5.12 & 2.5.15, Corollaries 2.5.13–2.5.17 (twins in CCs) | `Papers.arxiv_1512_03547.ClassicalCC.obs_weakstrong`, `lem_st_char`, `cor_st_aware`, `cor_st_equi`, `lem_wt_char`, `cor_wt_aware`, `cor_wt_equi` |
+| Observations 2.5.2–2.5.3 (vertex color & degree awareness) | `Papers.arxiv_1512_03547.ClassicalCC.obs_vx_color_left`, `obs_vx_color_right`, `obs_deg_aware_out`, `obs_deg_aware_in` |
+| Propositions 2.5.5, 2.5.7, 2.5.8 (induced, bipartite, homogeneous CCs) | `Papers.arxiv_1512_03547.ClassicalCC.induce`, `prop_CCbipartite`, `prop_CChomog` |
+| Lemmas 2.5.9–2.5.11 & Corollary 2.5.12 (contraction; Corollary 2.5.12 follows from `lem_comp_neighborhood` and `lem_comp_otherside2`) | `Papers.arxiv_1512_03547.ClassicalCC.lem_comp_neighborhood`, `lem_comp_otherside`, `lem_comp_otherside2` |
+| Observation 2.5.14, Lemma 2.5.15, Corollaries 2.5.16–2.5.17, Lemma 2.5.18, Corollaries 2.5.19–2.5.20 (twins in CCs) | `Papers.arxiv_1512_03547.ClassicalCC.obs_weakstrong`, `lem_st_char`, `cor_st_aware`, `cor_st_equi`, `lem_wt_char`, `cor_wt_aware`, `cor_wt_equi` |
 | Proposition 2.6.3 (`prop:random-hyp`) | `Papers.arxiv_1512_03547.prop_random_hyp` |
 | Proposition 2.6.4 (`prop:weak-is-strong`) | `Papers.arxiv_1512_03547.prop_weak_is_strong` |
 | Proposition 2.6.6 (`prop:skeleton`) | `Papers.arxiv_1512_03547.prop_skeleton` |
@@ -123,17 +138,17 @@ under Formalization Notes. Two conventions apply:
 | Proposition 5.2.3 (`prop:binom-ineq`) | `Papers.arxiv_1512_03547.prop_binom_ineq` |
 | Claim 5.2.4 (`claim:binom`) | `Papers.arxiv_1512_03547.claim_binom` |
 | Corollary 5.2.5 (`cor:binom-ineq`) | `Papers.arxiv_1512_03547.cor_binom_ineq` |
-| Section 7.1 resilience inequalities, intact subscheme (`lem:intact-subscheme`, `cor:intact`) | `Papers.arxiv_1512_03547.choose_sub_ge_one_sub_mul`, `choose_ge_div_pow`, `lem_intact_subscheme_of_fixer`, `lem_intact_subscheme`, `cor_intact` |
-| Proposition 7.2.5 (`prop:semiregular-defect`) & bipartite twin equivalence | `Papers.arxiv_1512_03547.obs_bip_twins_iff`, `prop_semiregular_defect` |
-| Section 6.1–6.2 (`thm:design`, `prop:localguide`, Fisher's inequality) | `Papers.arxiv_1512_03547.fishers_inequality`, `thm_design_mono`, `thm_design`, `prop_localguide` |
-| Section 7.3–7.10 (`lem:UPCC-to-bipartite`, `lem:contracting`, `lem:stepsym`, `lem:local-to-global`, `obs:trace`, `cor:johnson-individualize`, reductions for `thm:UPCC` and `thm:extended-design`) | `Papers.arxiv_1512_03547.lem_reduce_part2_by_color`, `lem_UPCC_to_bipartite`, `lem_contracting`, `lem_stepsym`, `lem_local_to_global`, `obs_trace`, `cor_johnson_individualize`, `thm_UPCC_of_bipartite`, `thm_extended_design` |
-| Lemma 8.1.1 (`lem:topfactor`) | `Papers.arxiv_1512_03547.lem_topfactor` |
-| Section 8.2 (`cor:onan`, `lem:prim-topquotient`) | `Papers.arxiv_1512_03547.cor_onan`, `lem_prim_topquotient` |
-| Section 8.3 (`lem:proper`, `lem:proper1`, `thm:unaffected`, `prop:affected-orbit`, `cor:affected`) | `Papers.arxiv_1512_03547.lem_proper`, `lem_proper1`, `thm_unaffected`, `prop_affected_orbit`, `cor_affected` |
-| Sections 8.4–8.5 (`obs:unique`, `thm:altquotient` Main Structure Theorem (a)–(g)) | `Papers.arxiv_1512_03547.obs_unique`, `thm_altquotient_sandwich`, `thm_altquotient_affected_iff`, `thm_altquotient_orbit_card`, `thm_altquotient_unaffected`, `thm_altquotient_exists_affected`, `thm_altquotient_johnson`, `thm_altquotient_block_stabilizer`, `thm_altquotient_other_systems` |
-| Section 9 (`prop:lifting`, `prop:topaction`, `cor:topaction`, `cor:topaction-aut` — algebraic characterizations) | `Papers.arxiv_1512_03547.prop_lifting`, `prop_topaction`, `cor_topaction`, `cor_topaction_aut` |
-| Section 10 (`thm:local-certificates`, `prop:mindeg5`, `thm:aggregate`) | `Papers.arxiv_1512_03547.thm_local_certificates`, `prop_mindeg5`, `thm_aggregate` |
-| Sections 1.1, 3, 12 (`prop:weakluks`, `prop:chainrule`, `thm:strongluks`, `thm:cameron-to-johnson`, `eq:recurrence0`, logical GI/CI-to-SI reductions) | `Papers.arxiv_1512_03547.prop_weakluks`, `prop_chainrule`, `thm_strongluks`, `prop_cameron_params`, `thm_cameron_to_johnson`, `quasipoly_recurrence`, `quasipoly_recurrence_quadratic`, `gi_reduces_to_si`, `ci_reduces_to_si` |
+| Section 7.1 resilience inequalities, intact subscheme (Lemma 7.1.2, Corollary 7.1.3 `[conditional]`) | `Papers.arxiv_1512_03547.choose_sub_ge_one_sub_mul`, `choose_ge_div_pow`, `lem_intact_subscheme_of_fixer`, `lem_intact_subscheme`, `cor_intact` |
+| Proposition 7.2.6 (semiregular defect) & bipartite twin equivalence | `Papers.arxiv_1512_03547.obs_bip_twins_iff`, `prop_semiregular_defect` |
+| Section 6.1–6.2 (Design Lemma `[conditional]`, Local Guide, Fisher's inequality) | `Papers.arxiv_1512_03547.fishers_inequality`, `thm_design_mono`, `thm_design`, `prop_localguide` |
+| Section 7.3–7.10 (bipartite/UPCC/step-symmetry/local-to-global lemmas; reductions `[conditional]`) | `Papers.arxiv_1512_03547.lem_reduce_part2_by_color`, `lem_UPCC_to_bipartite`, `lem_contracting`, `lem_stepsym`, `lem_local_to_global`, `obs_trace`, `cor_johnson_individualize`, `thm_UPCC_of_bipartite`, `thm_extended_design` |
+| Lemma 8.1.1 (top factor) | `Papers.arxiv_1512_03547.lem_topfactor` |
+| Section 8.2 (O'Nan–Scott & primitive top quotient `[conditional]`) | `Papers.arxiv_1512_03547.cor_onan`, `lem_prim_topquotient` |
+| Section 8.3 (Unaffected Stabilizers Theorem `[conditional]`, affected orbits) | `Papers.arxiv_1512_03547.lem_proper`, `lem_proper1`, `thm_unaffected`, `prop_affected_orbit`, `cor_affected` |
+| Sections 8.4–8.5 (Main Structure Theorem (a)–(g) `[conditional]`, (g) repaired) | `Papers.arxiv_1512_03547.obs_unique`, `thm_altquotient_sandwich`, `thm_altquotient_affected_iff`, `thm_altquotient_orbit_card`, `thm_altquotient_unaffected`, `thm_altquotient_exists_affected`, `thm_altquotient_johnson`, `thm_altquotient_block_stabilizer`, `thm_altquotient_other_systems` |
+| Section 9 (top-action lifting & characterizations; `cor_topaction` `[conditional]`) | `Papers.arxiv_1512_03547.prop_lifting`, `prop_topaction`, `cor_topaction`, `cor_topaction_aut` |
+| Section 10 (Local Certificates, Aggregate Theorem; `thm_local_certificates`, `prop_mindeg5` `[conditional]`) | `Papers.arxiv_1512_03547.thm_local_certificates`, `prop_mindeg5`, `thm_aggregate` |
+| Sections 1.1, 3, 12 (Weak/Strong Luks, Cameron–Maróti `[conditional]`, recurrence, GI/CI-to-SI) | `Papers.arxiv_1512_03547.prop_weakluks`, `prop_chainrule`, `thm_strongluks`, `prop_cameron_params`, `thm_cameron_to_johnson`, `quasipoly_recurrence`, `quasipoly_recurrence_quadratic`, `gi_reduces_to_si`, `ci_reduces_to_si` |
 
 Non-vacuity witnesses for the theorems with custom predicates are in
 `Papers/arxiv_1512_03547/NonVacuity.lean`.
@@ -191,7 +206,7 @@ Non-vacuity witnesses for the theorems with custom predicates are in
    makes the `|Ψ| ≥ 2` requirement from Definition 2.4.5 explicit. In Proposition 2.6.7
    (`prop:proportion`), `prop_proportion` includes `[Nonempty V]` to guard the division by `|V|`.
 
-5. **Minor proof slip in Corollary 7.1.3 (`cor:intact`, `main.tex:3414`).** The proof writes
+5. **Minor proof slip in Corollary 7.1.3 (in the proof of Corollary 7.1.3).** The proof writes
    `C(m - r, t) / C(m, t) ≥ (1 - r / m)^t > 1 - r t / m`. The intermediate inequality
    `C(m - r, t) / C(m, t) ≥ (1 - r / m)^t` is reversed (e.g., for `m = 4, r = 1, t = 2`,
    `C(3, 2) / C(4, 2) = 1/2 < 9/16 = (3/4)^2`, and in fact `C(m - r, t) / C(m, t) ≤ (1 - r / m)^t`
@@ -202,3 +217,19 @@ Non-vacuity witnesses for the theorems with custom predicates are in
    of `G` on `Ω`, not only for subgroups `G ≤ Sym(Ω)`. Lemma 8.1.1 describes the subdirect product
    `G ≤ K₁ × ⋯ × K_m` by surjections `G → K_i` with trivial common kernel. Proposition 2.6.4
    holds for arbitrary hypergraphs `H ⊆ 2^V`, as stated.
+
+7. **Theorem 8.5.1(g) (`thm_altquotient_other_systems`) requires primitivity on `Ψ`.**
+   Non-maximal block systems (for example, ordered pairs inside ordered triples) can share the
+   kernel `ker φ` without having cardinality `C(k, t')`; `thm_altquotient_other_systems` makes
+   the primitivity hypothesis `IsCoatom (stabilizer G C)` explicit.
+
+8. **Scope & adjustments in `thm_cameron_to_johnson`, `cor_intact`, and `thm_aggregate`.**
+   - `thm_cameron_to_johnson` states the `IsAltProductAction` and normal-subgroup index bound
+     (`N.index ≤ s! < |Ω|`) without exposing the induced Johnson-group action on an
+     imprimitivity system, and corrects the source paper's `|G| ≥ 2^{1 + log₂ n}` typo to
+     `|G| > n^{1 + log₂ n}`.
+   - `cor_intact` states the `r`-parameterized form (`r * t ≤ ε * m`, `4 * (r + 1) ≤ m`,
+     `r + t ≤ m`, `G.index < m.choose (r + 1)`) without the primitivity conclusion on `Γ`.
+   - `thm_aggregate` (`AggregateOutcome`) formalizes the orbit-structure case split under an
+     explicit `8 ≤ |Γ|` guard (excluding `|C| = 5` in Corollary 2.4.13) without Bochert's theorem,
+     `prop_localguide` construction, or SI-size reduction.

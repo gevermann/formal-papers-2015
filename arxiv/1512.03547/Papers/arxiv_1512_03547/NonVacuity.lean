@@ -11,13 +11,11 @@ module
 -/
 
 public import Papers.arxiv_1512_03547.CoherentConfig
-public import Papers.arxiv_1512_03547.DesignLemma
 public import Papers.arxiv_1512_03547.Digraph
 public import Papers.arxiv_1512_03547.Hypergraph
 public import Papers.arxiv_1512_03547.JohnsonResilience
 public import Papers.arxiv_1512_03547.LocalCertificates
 public import Papers.arxiv_1512_03547.MasterAlgorithm
-public import Papers.arxiv_1512_03547.Partitions
 public import Papers.arxiv_1512_03547.Quotients
 public import Papers.arxiv_1512_03547.SplitOrJohnson
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
@@ -48,9 +46,9 @@ non-degenerate examples:
 - `uniprimitive_hyps`: the directed 3-cycle `directedC3CC` is uniprimitive (`IsUniprimitive`).
 - `johnsonScheme_hyps`: `powersetCard 2 (univ : Finset (Fin 5))` witnesses `IsJohnsonSchemeOn`
   for `J(5, 2)`.
-- `fullnessCert_hyps`: `G = Perm (Fin 5)` with identity action and constant string `x ≡ 0`
-  certifies fullness of `univ : Finset (Fin 5)`.
-- `quasipoly_hyps`: the constant function `n ↦ 1` is quasipolynomially bounded.
+- `fullnessCert_hyps`: `G = Perm (Fin 9)` acting on `Fin 10` fixing `9`, with the non-constant
+  `Bool`-valued string `i ↦ decide (i.val < 9)`, certifies fullness of `{i | i.val < 9}`.
+- `quasipoly_hyps`: the non-constant function `n ↦ n` is quasipolynomially bounded.
 -/
 
 public section
@@ -257,25 +255,46 @@ theorem johnsonScheme_hyps :
   rw [← Finset.image_inter _ _ σ.injective, Finset.card_image_of_injective _ σ.injective]
 
 /-- **Non-vacuity of `FullnessCert` and `thm_local_certificates` joint hypotheses.** For
-`G = Perm (Fin 9)` acting on `Fin 9` (`k = 9 ≥ 9`, `|Ω| = 9 < 2^(9-2) = 128`) and the constant
-string `fun _ ↦ ()`, `K = ⊤` is a fullness certificate for `univ : Finset (Fin 9)`. -/
+`G = Sym(Fin 10)_{Γ}` acting on `Fin 10` (`k = 9 ≥ 9`, `|Ω| = 10 < 2^(9-2) = 128`) and the
+non-constant `Bool` string `x i := decide (i.val < 9)`, `K = ⊤` is a fullness certificate for
+`Γ = {i : Fin 10 | i.val < 9}`. -/
 theorem fullnessCert_hyps :
-    9 ≤ 9 ∧ Nat.card (Fin 9) < 2 ^ (9 - 2) ∧
-    FullnessCert (G := Perm (Fin 9)) (MonoidHom.id (Perm (Fin 9)))
-      (fun _ : Fin 9 ↦ ()) (univ : Finset (Fin 9)) ⊤ := by
-  refine ⟨le_rfl, by simp, ?_⟩
+    let x : Fin 10 → Bool := fun i ↦ decide (i.val < 9)
+    let Γ : Finset (Fin 10) := univ.filter fun i : Fin 10 ↦ i.val < 9
+    let G : Subgroup (Perm (Fin 10)) := fixingSubgroup (Perm (Fin 10)) ({(9 : Fin 10)} : Set _)
+    9 ≤ 9 ∧ Nat.card (Fin 10) < 2 ^ (9 - 2) ∧ x 0 ≠ x 9 ∧
+    FullnessCert (G := G) G.subtype x Γ ⊤ := by
+  intro x Γ G
+  refine ⟨le_rfl, by simp, by decide, ?_⟩
+  have hmemΓ : ∀ {g : Perm (Fin 10)}, g ∈ G → ∀ i : Fin 10, g i ∈ Γ ↔ i ∈ Γ := by
+    intro g hg i
+    have hg9 : g 9 = 9 := hg ⟨9, Set.mem_singleton 9⟩
+    simp only [Γ, mem_filter, mem_univ, true_and]
+    constructor
+    · intro hi
+      by_contra h
+      have hi9 : i = 9 := Fin.ext (by omega)
+      rw [hi9, hg9] at hi
+      omega
+    · intro hi
+      by_contra h
+      have hgi9 : g i = 9 := Fin.ext (by omega)
+      have : i = 9 := g.injective (hgi9.trans hg9.symm)
+      omega
   rw [fullnessCert_iff]
-  refine ⟨fun g _ ↦ (mem_stringAut_iff).mpr (Subsingleton.elim _ _),
-    fun g _ ↦ mem_setStab.mpr fun _ ↦ by simp, fun σ _ ↦ ?_⟩
-  let τ : Perm (Fin 9) :=
-    { toFun := fun a ↦ (σ ⟨a, mem_univ a⟩).1
-      invFun := fun a ↦ (σ.symm ⟨a, mem_univ a⟩).1
-      left_inv := fun a ↦ congrArg Subtype.val (σ.symm_apply_apply ⟨a, mem_univ a⟩)
-      right_inv := fun a ↦ congrArg Subtype.val (σ.apply_symm_apply ⟨a, mem_univ a⟩) }
-  refine Subgroup.mem_map.mpr ⟨⟨τ, mem_setStab.mpr fun _ ↦ by simp⟩, trivial, ?_⟩
-  ext ⟨a, _⟩
+  refine ⟨fun g _ ↦ (mem_stringAut_iff).mpr (by
+    funext i
+    simp only [strAct_apply, x, Subgroup.smul_def, Perm.smul_def]
+    exact decide_eq_decide.mpr (by simpa [Γ] using hmemΓ (G.inv_mem g.2) i)),
+    fun g _ ↦ mem_setStab.mpr fun i ↦ (hmemΓ g.2 i).symm,
+    fun σ _ ↦ ?_⟩
+  let τ : Perm (Fin 10) := Perm.ofSubtype σ
+  have hτ9 : τ 9 = 9 := Perm.ofSubtype_apply_of_not_mem σ (by simp [Γ])
+  have hτG : τ ∈ G := by rintro ⟨y, rfl⟩; exact hτ9
+  refine Subgroup.mem_map.mpr ⟨⟨⟨τ, hτG⟩, mem_setStab.mpr fun i ↦ (hmemΓ hτG i).symm⟩, trivial, ?_⟩
+  ext ⟨a, ha⟩
   rw [restrictToSubset_apply]
-  rfl
+  exact congrArg Fin.val (Perm.ofSubtype_apply_of_mem σ ha)
 
 /-- **Non-vacuity of `IsQuasipolyBounded`.** The non-constant function `n ↦ (n : ℝ)` is
 quasipolynomially bounded (with `C = 1, c = 1`). -/

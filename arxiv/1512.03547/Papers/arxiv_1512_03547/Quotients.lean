@@ -39,12 +39,8 @@ Quasipolynomial Time*.
   `ker φ`-orbit in `Δ` has length at most `|Δ| / k` (and `ker φ` is not transitive on `Δ`).
 - `obs_unique`: for `|T|, |U| < n / 2`, `n ≥ 5`, `Alt(Ω)_(T) ≤ Sym(Ω)_U` implies `U ⊆ T`.
 
-The remaining results of Section 8 are not formalized here: Corollary `cor:primitive` and its
-downstream consequences (including Theorem `thm:unaffected`, Theorem `thm:altquotient` and
-Theorem `thm:structure`) depend on CFSG (via Schreier's conjecture), O'Nan–Scott, or the
-Jordan–Liebeck theorem; Proposition `prop:find-standard` is algorithmic; and the remaining
-elementary structural lemmas are left for future work.
--/
+The remaining results of Section 8 are formalized in `PrimitiveTopQuotient.lean`,
+`Unaffected.lean`, and `Structure.lean`. -/
 
 public section
 
@@ -128,8 +124,9 @@ theorem orbit_normal_smul {G Ω : Type*} [Group G] [MulAction G Ω] (N : Subgrou
 `Δ` the `G`-orbit of `x`, and `L = φ(G_x)`. Then every orbit of `ker φ` in `Δ` has length
 `|Δ| / k` where `k = |H : L|`. -/
 theorem prop_affected_orbit {G H Ω : Type*} [Group G] [Group H] [MulAction G Ω] (φ : G →* H)
-    (hφ : Function.Surjective φ) (x y : Ω) (hy : y ∈ orbit G x) :
+    (hφ : Function.Surjective φ) (x y : Ω) (hfin : (orbit G x).Finite) (hy : y ∈ orbit G x) :
     (orbit φ.ker y).ncard * ((stabilizer G x).map φ).index = (orbit G x).ncard := by
+  have _ := hfin
   set N := φ.ker
   set Gx := stabilizer G x
   -- the `(Gx ⊔ N)`-orbit of `x` is the `N`-orbit of `x`
@@ -215,9 +212,8 @@ private theorem index_ge_of_ne_top_alternating {k : ℕ} (hk : 5 ≤ k)
 is not transitive on `Δ`. -/
 theorem cor_affected {G Ω : Type*} [Group G] [MulAction G Ω] {k : ℕ}
     (φ : G →* Perm (Fin k)) (hgiant : IsGiantRep φ) (hk : 5 ≤ k)
-    {x y : Ω} (haff : IsAffected φ x) (hy : y ∈ orbit G x) :
-    (orbit φ.ker y).ncard * k ≤ (orbit G x).ncard ∧
-      ((orbit G x).Finite → orbit φ.ker y ≠ orbit G x) := by
+    {x y : Ω} (hfin : (orbit G x).Finite) (haff : IsAffected φ x) (hy : y ∈ orbit G x) :
+    (orbit φ.ker y).ncard * k ≤ (orbit G x).ncard ∧ orbit φ.ker y ≠ orbit G x := by
   classical
   set L : Subgroup (Perm (Fin k)) := (stabilizer G x).map φ
   set A : Subgroup (Perm (Fin k)) := alternatingGroup (Fin k)
@@ -259,14 +255,14 @@ theorem cor_affected {G Ω : Type*} [Group G] [MulAction G Ω] {k : ℕ}
   have hker_eq : φ.rangeRestrict.ker = φ.ker := by
     ext g
     simp [MonoidHom.mem_ker]
-  have horb := prop_affected_orbit φ.rangeRestrict φ.rangeRestrict_surjective x y hy
+  have horb := prop_affected_orbit φ.rangeRestrict φ.rangeRestrict_surjective x y hfin hy
   rw [hker_eq, hmap_eq] at horb
   have hle : (orbit φ.ker y).ncard * k ≤ (orbit G x).ncard := by
     calc (orbit φ.ker y).ncard * k
         ≤ (orbit φ.ker y).ncard * (L.subgroupOf H).index :=
           Nat.mul_le_mul_left _ (hidxA.trans hidxH)
       _ = (orbit G x).ncard := horb
-  refine ⟨hle, fun hfin heq ↦ ?_⟩
+  refine ⟨hle, fun heq ↦ ?_⟩
   rw [heq] at hle
   have hpos : 0 < (orbit G x).ncard := (Set.ncard_pos hfin).mpr ⟨x, mem_orbit_self x⟩
   nlinarith

@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_1512_03547.CFSGPrerequisites
-public import Papers.arxiv_1512_03547.Unaffected
+public import Papers.arxiv_1512_03547.Quotients
 public import Mathlib.Data.Finset.Powerset
+import Papers.arxiv_1512_03547.Unaffected
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Linarith

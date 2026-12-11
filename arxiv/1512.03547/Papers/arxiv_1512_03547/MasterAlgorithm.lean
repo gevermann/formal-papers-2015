@@ -11,12 +11,12 @@ module
 -/
 
 public import Papers.arxiv_1512_03547.CFSGPrerequisites
-public import Papers.arxiv_1512_03547.LocalCertificates
-public import Papers.arxiv_1512_03547.SplitOrJohnson
+public import Papers.arxiv_1512_03547.TopAction
 public import PaperLib.GroupTheory.FiniteSimpleGroup.FixedPointRatio.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.GroupTheory.GroupAction.Primitive
+import Mathlib.Data.Finset.Powerset
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Nat.Log

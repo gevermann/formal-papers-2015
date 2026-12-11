@@ -676,11 +676,12 @@ refinement system `WLS`, there exists `S ⊆ Ω` with `|S| ≤ k - 1` yielding e
 of `WLS.skel S` of size `≥ α |Ω|`. -/
 theorem thm_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
     {R : I → Set (Fin k → Ω)} (WLS : KDimWLSystem k R)
-    {α : ℝ} (hα : (1 / 2 : ℝ) ≤ α) (_hα1 : α < 1) (hk : 2 ≤ k) (hkn : 2 * k ≤ Fintype.card Ω)
+    {α : ℝ} (hα : (1 / 2 : ℝ) ≤ α) (hkn : 2 * k ≤ Fintype.card Ω)
     (hdefect : ∀ U : Finset Ω, StronglySymmetrical (relAut R) U →
       (#U : ℝ) ≤ α * (Fintype.card Ω : ℝ)) :
     DesignLemmaOutcome WLS α := by
   classical
+  have hk := WLS.hk
   have hn4 : 4 ≤ Fintype.card Ω := by omega
   have hαn_ge2 : (2 : ℝ) ≤ α * (Fintype.card Ω : ℝ) := by
     have : (4 : ℝ) ≤ (Fintype.card Ω : ℝ) := by exact_mod_cast hn4

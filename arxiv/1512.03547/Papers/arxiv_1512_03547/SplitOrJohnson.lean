@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_1512_03547.DesignLemma
 public import Papers.arxiv_1512_03547.JohnsonResilience
-public import Papers.arxiv_1512_03547.LocalToGlobal
+public import Papers.arxiv_1512_03547.Hypergraph
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -857,7 +857,7 @@ subgroup `G ≤ Perm V₁` preserving `E` via its action on `(V₁, V₂)`), UPC
 (`thm:UPCC`) holds for every UPCC `X` and `2/3 ≤ β < 1`, relative to individualizing `x₀`. -/
 theorem thm_UPCC_of_bipartite {V ι : Type*} [Fintype V] [DecidableEq V] [DecidableEq ι]
     (X : ClassicalCC V ι) (hupcc : X.IsUniprimitive) {β : ℝ} (hβ : (2 / 3 : ℝ) ≤ β)
-    (_hβ1 : β < 1) (x₀ : V)
+    (x₀ : V)
     (hbip : ∀ (V₁ V₂ : Finset V) (E : V₁ → V₂ → Prop) [DecidableRel E]
       (G₁ : Subgroup (Perm V₁)) (α : ℝ),
       (2 / 3 : ℝ) ≤ α → α < 1 →
@@ -943,7 +943,7 @@ Split-or-Johnson (`thm:UPCC`) yields an individualized set `S ⊆ Ω` (`|S| ≤ 
 `(relAut R ⊓ fixingSubgroup (Perm Ω) S)`-invariant Split-or-Johnson outcome at threshold `α`. -/
 theorem thm_extended_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
     {R : I → Set (Fin k → Ω)} (WLS : KDimWLSystem k R)
-    {α : ℝ} (hα : (3 / 4 : ℝ) ≤ α) (hα1 : α < 1) (hk : 2 ≤ k) (hkn : 2 * k ≤ Fintype.card Ω)
+    {α : ℝ} (hα : (3 / 4 : ℝ) ≤ α) (hkn : 2 * k ≤ Fintype.card Ω)
     (hdefect : ∀ U : Finset Ω, StronglySymmetrical (relAut R) U →
       (#U : ℝ) ≤ α * (Fintype.card Ω : ℝ))
     (hUPCC : ∀ (W : Finset Ω) (ι : Type) [DecidableEq ι] (X : ClassicalCC W ι),
@@ -952,7 +952,8 @@ theorem thm_extended_design {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] {k : �
     ∃ S : Finset Ω, #S ≤ k ∧
       SplitOrJohnsonOutcome (relAut R ⊓ fixingSubgroup (Perm Ω) (S : Set Ω)) α := by
   classical
-  have hdl := (designLemmaOutcome_iff WLS α).mp (thm_design WLS (by linarith) hα1 hk hkn hdefect)
+  have hk := WLS.hk
+  have hdl := (designLemmaOutcome_iff WLS α).mp (thm_design WLS (by linarith) hkn hdefect)
   obtain ⟨S, hSk, hpart | ⟨c, hc_size, hc_upcc⟩⟩ := hdl
   · exact ⟨S, by omega, Or.inl hpart⟩
   · set W := (WLS.skel S).vcolorClass c with hW_def
